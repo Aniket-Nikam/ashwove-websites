@@ -110,6 +110,7 @@
         for(const el of document.querySelectorAll('main,.site-footer'))el.inert=open;
         if(open)setTimeout(()=>navigation.querySelector('a')?.focus(),50);
         menuButton.setAttribute('aria-expanded', String(open));
+        menuButton.firstChild.textContent = open ? 'Close ' : 'Menu ';
         menuButton.querySelector('span').textContent = open ? '−' : '+';
         if (!smallScreen.matches) {
             navigation.hidden = false;
@@ -137,6 +138,7 @@
         document.body.classList.remove('menu-is-open');
         for(const el of document.querySelectorAll('main,.site-footer'))el.inert=false;
         menuButton.setAttribute('aria-expanded', 'false');
+        menuButton.firstChild.textContent = 'Menu ';
         menuButton.querySelector('span').textContent = '+';
         navigation.hidden = smallScreen.matches;
     }
