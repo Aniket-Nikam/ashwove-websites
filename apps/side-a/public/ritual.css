@@ -122,3 +122,26 @@ body{font-size:var(--reading)}
 @media(max-width:760px){.music-hero .hero-copy{padding:30px 24px 30px}.hero-label{margin-bottom:26px}.hero-label-mark{width:40px;height:40px;font-size:24px}.music-hero .hero-copy .hero-label .eyebrow{font-size:14px}.hero-label-edition{font-size:12px}.music-hero h1{font-size:clamp(58px,14vw,100px);line-height:.96;max-width:none;margin-bottom:22px}.hero-title-company{margin:8px 0 0}.music-hero .hero-copy>.hero-description{font-size:18px;line-height:1.65;max-width:34ch}.music-hero .hero-copy>.hero-description br{display:none}.hero-invitation{gap:16px;flex-wrap:wrap;margin-top:24px}.music-hero .hero-invitation .hero-listen{min-height:56px;padding:10px 16px;font-size:16px;gap:12px}.hero-invitation-note{font-size:14px}.hero-invitation-note br{display:none}.hero-pressing{margin-top:24px}.music-hero .hero-room{height:320px}}
 @media(max-width:360px){.music-hero .hero-copy{padding-left:20px;padding-right:20px}.hero-label-edition{display:none}.music-hero h1{font-size:55px}.hero-small-break{display:block}.hero-invitation{gap:18px}.hero-pressing{display:none}}
 @media(prefers-reduced-motion:reduce){.button-vinyl,.hero-arrow{transition:none}.hero-listen:hover .button-vinyl{transform:none}}
+
+/* Compact listening invitation; no frozen form height or sound-choice menu. */
+.visit{gap:32px;padding-top:36px;padding-bottom:36px}
+.visit h2{font-size:clamp(60px,5.4vw,78px);margin-bottom:16px}
+.visit-heading>.eyebrow{margin-bottom:18px}.visit-heading>p:last-of-type{margin-bottom:14px}
+.spin-station{max-width:340px;margin-top:18px}.spin-heading{padding-top:12px}
+.spin-station .visit-disc{width:240px;margin:14px auto}
+.spin-station .ritual-label{width:50%;height:50%}.spin-station .ritual-label b{font-size:24px;line-height:1;white-space:nowrap}
+#spin-help{margin-bottom:10px}.spin-options{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.spin-options>span{font:14px/1.5 Space,sans-serif;max-width:23ch}.spin-options .text-link{white-space:nowrap}
+.visit-paper{align-self:start}.visit-paper .confirmation{padding-top:24px;padding-bottom:0}
+.confirmation-record{width:56px;height:56px;margin-bottom:18px}.confirmation h3{font-size:clamp(44px,4.5vw,64px);line-height:1;margin-bottom:20px}
+.confirmation .eyebrow{margin-bottom:16px}.confirmation>p{margin-bottom:18px}.confirmation .text-link{margin-bottom:0}
+@media(min-width:1200px){.visit-heading{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:0 20px;align-items:start}.visit-heading>.eyebrow,.visit-heading>h2,.visit-heading>p{grid-column:1}.visit-heading .spin-station{grid-column:2;grid-row:1/5;margin-top:0}.visit-heading .spin-heading{padding-top:0;border-top:0}.visit-heading>h2{font-size:70px}.visit-heading>p:last-of-type br{display:none}}
+@media(max-width:760px){
+ .sleeve-wall{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;padding:8px 24px 16px;overflow:visible;scroll-snap-type:none;max-width:none;margin:0}
+ .sleeve-wall .sleeve,.sleeve-wall .sleeve:nth-child(n){display:grid;grid-template-columns:clamp(110px,34vw,148px) minmax(0,1fr);align-items:center;gap:20px;padding:16px 0;min-width:0;text-align:left;scroll-snap-align:none;transform:none}
+ .sleeve-wall .sleeve-art{width:100%;aspect-ratio:1}.sleeve-wall .sleeve-caption{padding:0;transform:none;min-width:0}
+ .sleeve-wall .sleeve-caption b{font-size:18px;line-height:1.3;display:block;margin-bottom:8px}.sleeve-wall .sleeve-caption small{font-size:14px;line-height:1.6;display:block}
+ .sleeve-wall .aria-sleeve .sleeve-print b{font-size:30px;padding:5px 7px}.sleeve-wall .aria-sleeve .sleeve-print small{display:none}
+ .visit{gap:24px}.visit h2{font-size:64px}.spin-station{max-width:340px}.spin-station .visit-disc{width:230px}
+}
+@media(max-width:360px){.sleeve-wall{padding-left:20px;padding-right:20px}.sleeve-wall .sleeve:nth-child(n){gap:18px;grid-template-columns:110px minmax(0,1fr)}.sleeve-wall .sleeve-caption b{font-size:18px}}

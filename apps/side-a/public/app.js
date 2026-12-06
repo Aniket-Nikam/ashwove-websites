@@ -158,7 +158,7 @@
     let stored=true;try{localStorage.setItem('side-a-plan',JSON.stringify(selection));}catch{stored=false;}
     $('#confirmation-detail').textContent=`${selection.gathering} · ${selection.party}`;
     $('#confirmation > p:nth-last-of-type(1)').textContent=stored?'A little time set aside for a whole lot of music. This sample plan is saved on this device; no real seat has been reserved.':'A little time set aside for a whole lot of music. Your browser could not save this sample plan; no real seat has been reserved.';
-    const paper=$('.visit-paper');paper.style.minHeight=`${paper.offsetHeight}px`;form.hidden=true;$('#confirmation').hidden=false;$('#confirmation').focus({preventScroll:true});
+    const paper=$('.visit-paper');paper.style.minHeight='';form.hidden=true;$('#confirmation').hidden=false;$('#confirmation').focus({preventScroll:true});
     if(!reduced.matches)$('#confirmation').animate([{opacity:0,transform:'translateY(15px) rotate(-1deg)'},{opacity:1,transform:'translateY(0) rotate(-1deg)'}],{duration:650,easing:'cubic-bezier(.2,.8,.2,1)'});
   });
   $('#plan-again').addEventListener('click',()=>{$('#confirmation').hidden=true;form.hidden=false;$('.visit-paper').style.minHeight='';gathering.focus({preventScroll:true});});
