@@ -64,7 +64,7 @@ html{scroll-padding-top:120px;scrollbar-color:auto}body{overflow-x:clip}.site-he
     .day-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
     .day-tabs .day-tab{display:flex;align-items:center;justify-content:center;text-align:center;gap:0;min-width:0;min-height:52px;padding:10px 8px;font-size:16px;line-height:1.25;white-space:nowrap}
     .day-tabs .day-tab .day-marker{display:none}
-    .day-tabs .day-tab[aria-selected="true"]{color:var(--ink)}
+    .day-tabs .day-tab[aria-selected="true"]{background:#f3ad92!important;color:#173e32;border-color:#173e32}
 }
 
 /* The river bank is repainted above the boat, using the same source geometry. */
