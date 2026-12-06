@@ -58,3 +58,9 @@ Final local evidence: `evidence/garden-final/` includes full desktop/mobile view
 Programme cards reset inherited WordPress flow margins and share equal grid rows, preserving their content and paper colours. The parent's supporting sentence now sits below its heading; the moon/star rendering hook and styles are removed. The garden bank extends to the scene's right boundary on desktop, tablet and mobile, eliminating the exposed vertical cut inside the illustration.
 
 The giraffe neck matches the body's vector attachment width and horizontal position. Its lower endpoint and head travel derive from the actual body's offset rather than a separate viewport constant. The vector's straight upper neck has an open attachment edge to avoid a seam across the join. Local evidence in `evidence/alignment/` records seven-width equal-card, parent-heading and bank-edge checks, full/short neck attachments and a zero-violation sampled axe WCAG A/AA scan. No database or SIDE A changes.
+
+## Continuous giraffe silhouette
+
+The separate CSS neck and body image still left a visible join despite matching their measured bounds. The live scrollbar now draws the stretching neck, shoulders and torso with one continuous SVG path. Moving the head changes only the top of this outline; the curved shoulders, body and feet remain anchored. Existing head artwork and keyboard/drag/native scrolling behaviour remain. The earlier body SVG is retained as source artwork but is no longer composited into the live control.
+
+Local close-ups and checks are in `evidence/giraffe-continuous/`: full/short neck views, a filled continuous shoulder join, Home/End/Home restoration, fixed body position and actual dragging at 1440×1000, 1024×720 and 901×600. Mobile keeps native scrolling. Source checks and browser-error checks passed.
