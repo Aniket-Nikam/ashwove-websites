@@ -99,3 +99,26 @@ body{font-size:var(--reading)}
 @media(max-width:1000px){.deck-grid>.record-info{padding:24px}.liner-emblem{width:110px;height:110px;right:-20px;top:60px}.record-info #record-title{max-width:calc(100% - 62px)}.record-info #record-artist{max-width:calc(100% - 62px)}.record-info .native-panel{padding:16px;gap:14px}.edition-stamp{width:58px;height:76px}}
 @media(max-width:760px){.record-info #record-title{font-size:52px}.liner-emblem{opacity:.75}.record-info #record-artist{font-size:22px}.record-info .native-panel{margin-top:auto}.record-info #record-description{font-size:18px}}
 @media(prefers-reduced-motion:reduce){.is-playing .liner-wave i{animation:none}.record-info a{transition:none!important}}
+
+/* Opening sleeve: two display voices, a centre label and a tactile record CTA. */
+.music-hero .hero-copy{padding-top:40px;padding-bottom:40px;position:relative;overflow:hidden}
+.hero-label{display:flex;align-items:center;gap:14px;margin-bottom:30px;max-width:520px}
+.hero-label-mark{display:grid;place-items:center;width:46px;height:46px;flex-shrink:0;border-radius:50%;background:var(--blue);color:white;font:600 27px/1 Space,sans-serif;transform:rotate(-12deg)}
+.music-hero .hero-copy .hero-label .eyebrow{font:500 16px/1.4 Space,sans-serif;margin:0;letter-spacing:0}
+.hero-label-edition{margin-left:auto;font:14px/1.5 Space,sans-serif;letter-spacing:.04em;color:#525d57;text-align:right}
+.music-hero h1{font-size:clamp(64px,7vw,108px);line-height:.95;letter-spacing:-.025em;margin:0 0 24px}
+.hero-title-line{display:block;position:relative}.hero-title-company{color:var(--ink);margin:5px 0 0 18px}.hero-small-break{display:none}
+.music-hero .hero-copy>.hero-description{font-size:20px;line-height:1.6;max-width:37ch;color:#414a43;margin:0}
+.hero-invitation{display:flex;align-items:center;gap:24px;margin-top:28px}
+.music-hero .hero-invitation .hero-listen{margin:0;padding:12px 18px;gap:14px;min-height:60px;font-size:16px;box-shadow:0 4px 0 #162a88}
+.button-vinyl{display:grid;place-items:center;width:32px;height:32px;flex-shrink:0;border-radius:50%;background:repeating-radial-gradient(circle,#20231f 0 3px,#5b6159 3px 4px,#20231f 4px 5px);transition:transform .7s cubic-bezier(.2,.8,.2,1)}
+.button-vinyl i{display:block;width:10px;height:10px;border-radius:50%;background:#f4f5f2;position:relative}.button-vinyl i::after{content:'';position:absolute;inset:4px;background:var(--blue);border-radius:50%}
+.hero-listen:hover .button-vinyl,.hero-listen:focus-visible .button-vinyl{transform:rotate(160deg)}.hero-arrow{font-size:24px;font-weight:400;transition:transform .3s}.hero-listen:hover .hero-arrow{transform:translate(2px,-2px)}
+.hero-invitation-note{font:14px/1.6 Space,sans-serif;color:#525d57}
+.hero-pressing{display:flex;align-items:center;gap:12px;margin-top:30px;color:#525d57;font:12px/1.4 Space,sans-serif;letter-spacing:.08em}
+.hero-groove{width:72px;height:28px;display:block;background:repeating-radial-gradient(ellipse at 50% 50%,transparent 0 5px,#293fe550 5px 6px);border-radius:50%;transform:rotate(-10deg)}
+@media(prefers-reduced-motion:no-preference){.hero-label,.hero-title-line,.hero-description,.hero-invitation{animation:hero-sleeve-enter .85s cubic-bezier(.2,.8,.2,1) both}.hero-title-line{animation-delay:.1s}.hero-title-company{animation-delay:.2s}.hero-description{animation-delay:.3s}.hero-invitation{animation-delay:.4s}@keyframes hero-sleeve-enter{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}}
+@media(max-width:1100px) and (min-width:761px){.hero-invitation{gap:14px;flex-wrap:wrap}.hero-invitation-note{font-size:14px}.music-hero .hero-copy{padding-right:24px}.hero-label-edition{display:none}.music-hero h1{font-size:clamp(58px,7.2vw,78px)}.music-hero .hero-copy>.hero-description{font-size:18px}.hero-title-company{margin-left:0}}
+@media(max-width:760px){.music-hero .hero-copy{padding:30px 24px 30px}.hero-label{margin-bottom:26px}.hero-label-mark{width:40px;height:40px;font-size:24px}.music-hero .hero-copy .hero-label .eyebrow{font-size:14px}.hero-label-edition{font-size:12px}.music-hero h1{font-size:clamp(58px,14vw,100px);line-height:.96;max-width:none;margin-bottom:22px}.hero-title-company{margin:8px 0 0}.music-hero .hero-copy>.hero-description{font-size:18px;line-height:1.65;max-width:34ch}.music-hero .hero-copy>.hero-description br{display:none}.hero-invitation{gap:16px;flex-wrap:wrap;margin-top:24px}.music-hero .hero-invitation .hero-listen{min-height:56px;padding:10px 16px;font-size:16px;gap:12px}.hero-invitation-note{font-size:14px}.hero-invitation-note br{display:none}.hero-pressing{margin-top:24px}.music-hero .hero-room{height:320px}}
+@media(max-width:360px){.music-hero .hero-copy{padding-left:20px;padding-right:20px}.hero-label-edition{display:none}.music-hero h1{font-size:55px}.hero-small-break{display:block}.hero-invitation{gap:18px}.hero-pressing{display:none}}
+@media(prefers-reduced-motion:reduce){.button-vinyl,.hero-arrow{transition:none}.hero-listen:hover .button-vinyl{transform:none}}
