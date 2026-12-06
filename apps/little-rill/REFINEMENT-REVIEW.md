@@ -76,3 +76,7 @@ The giraffe no longer reserves a 52px page gutter or paints a cream rail. Page s
 Following founder review, the 52px reserved gutter and cream rail are restored for the giraffe only. The duplicate water overlay remains removed. The previous 901px/fine-pointer enable condition is removed: the giraffe now stays active at all viewport widths and on touch devices whenever the page can scroll. Resize cancels an active drag and recalculates the continuous shape from native document progress. Without JavaScript the native scrollbar remains available.
 
 `evidence/giraffe-resize/` records continuous resizing across 901/900/899px and down to 320px, then back to 1440px, without a native-scrollbar fallback or horizontal overflow. Cream rail/gutter, keyboard Home/End at shorter window heights, mobile menu access, real touch-head dragging and native page swiping passed. No database, artwork or SIDE A changes.
+
+## Phone-width refinement
+
+The founder subsequently requested reclaiming space on small phone screens. At 650px and below, the giraffe and its 52px gutter are disabled together, restoring normal mobile scrolling and full content width. From 651px upward, the cream giraffe rail remains active, including narrower desktop/tablet windows around the former 900px cutoff. Local `evidence/giraffe-phone/` covers repeated resizing across both boundaries, a 390px screenshot, menu access, wider-screen Home/End operation and a real mobile touch swipe. The water-overlay removal remains intact.

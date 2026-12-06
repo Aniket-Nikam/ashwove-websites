@@ -1,5 +1,6 @@
 /* A real page scrollbar. Native document scrolling remains the source of truth. */
 (() => {
+    const roomForGiraffe = matchMedia('(min-width:651px)');
     const root = document.documentElement;
     const bar = document.createElement('div');
     bar.className = 'giraffe-scrollbar';
@@ -34,7 +35,7 @@
     function update() {
         scheduled = false;
         const max = maximum(), progress = max ? Math.max(0, Math.min(1, scrollY / max)) : 0;
-        const active = max > 0;
+        const active = roomForGiraffe.matches && max > 0;
         root.classList.toggle('has-giraffe-scrollbar', active);
         bar.hidden = !active;
         if (!active) return;
@@ -85,6 +86,7 @@
     });
     addEventListener('scroll', schedule, { passive: true });
     addEventListener('resize', () => { end(); schedule(); });
+    roomForGiraffe.addEventListener('change', () => { end(); schedule(); });
     new ResizeObserver(schedule).observe(document.body);
     update();
 })();
