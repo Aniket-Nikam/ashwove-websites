@@ -145,3 +145,23 @@ body{font-size:var(--reading)}
  .visit{gap:24px}.visit h2{font-size:64px}.spin-station{max-width:340px}.spin-station .visit-disc{width:230px}
 }
 @media(max-width:360px){.sleeve-wall{padding-left:20px;padding-right:20px}.sleeve-wall .sleeve:nth-child(n){gap:18px;grid-template-columns:110px minmax(0,1fr)}.sleeve-wall .sleeve-caption b{font-size:18px}}
+
+/* Preserve the side-by-side invitation; balance the copy, disc and form heights. */
+@media(min-width:761px){
+ .visit{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,5vw,72px);padding-left:max(var(--space),calc((100vw - 1180px)/2));padding-right:max(var(--space),calc((100vw - 1180px)/2));align-items:center}
+ .visit .visit-heading{display:block;max-width:480px;align-self:center}
+ .visit .visit-heading>h2{font-size:68px;margin-bottom:16px}
+ .visit .visit-heading>.eyebrow{margin-bottom:16px}
+ .visit .visit-heading>p:last-of-type{margin-bottom:0;max-width:38ch}
+ .visit .visit-heading .spin-station{display:grid;grid-template-columns:210px minmax(0,1fr);gap:10px 20px;align-items:center;max-width:none;margin:24px 0 0}
+ .visit .spin-heading{grid-column:1/-1;padding:0;border:0}
+ .visit .spin-station .visit-disc{grid-column:1;grid-row:2/4;width:210px;margin:0}
+ .visit #spin-help{grid-column:2;align-self:end;text-align:left;margin:0;font-size:17px}
+ .visit .spin-options{grid-column:2;align-self:start;display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+ .visit .spin-options>span{max-width:20ch}
+ .visit .visit-paper{max-width:560px;align-self:center}
+ .visit .visit-paper .eyebrow{margin-bottom:16px}.visit .form-masthead{margin-bottom:20px;padding-top:12px;padding-bottom:12px}
+ .visit .visit-paper fieldset{margin:18px 0}.visit .seat-ticket{margin:18px 0;padding:16px 20px}.visit .seat-ticket>b{font-size:28px;margin:6px 0}
+ .visit .visit-paper .form-note{margin-top:16px}.visit .visit-paper .confirmation{padding-top:24px}.visit .confirmation>p{margin-bottom:16px}
+}
+@media(min-width:761px) and (max-width:1000px){.visit .visit-heading .spin-station{grid-template-columns:160px minmax(0,1fr);gap:10px 14px}.visit .spin-station .visit-disc{width:160px}.visit .ritual-label b{font-size:18px}.visit .ritual-label{font-size:11px;gap:4px}}
