@@ -14,7 +14,7 @@
     <nav id="primary-navigation" class="primary-navigation" aria-label="Main navigation">
         <div class="mobile-menu-intro"><p>Explore Little Rill</p><span>Where shall we wander?</span></div>
         <?php wp_nav_menu(['theme_location' => 'primary', 'container' => false, 'menu_class' => 'nav-links', 'fallback_cb' => false, 'depth' => 1]); ?>
-        <a class="button mobile-visit" href="<?php echo little_rill_home_link('plan-a-visit'); ?>">Plan a visit</a>
+        <a class="button mobile-visit" href="<?php echo esc_url(home_url('/plan-a-visit/')); ?>">Plan a visit</a>
     </nav>
-    <a class="button header-visit" href="<?php echo little_rill_home_link('plan-a-visit'); ?>">Plan a visit</a>
+    <a class="button header-visit" href="<?php echo esc_url(home_url('/plan-a-visit/')); ?>">Plan a visit</a>
 </header>

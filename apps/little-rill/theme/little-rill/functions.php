@@ -7,7 +7,7 @@ add_action('after_setup_theme', static function () {
     add_theme_support('responsive-embeds');
     add_theme_support('align-wide');
     add_theme_support('editor-styles');
-    add_editor_style(['assets/site.css', 'assets/taste-refinement.css', 'assets/interaction-fixes.css', 'assets/garden-theatre.css']);
+    add_editor_style('assets/editor.css');
     register_nav_menus(['primary' => 'Primary navigation']);
 });
 
@@ -25,7 +25,8 @@ add_action('wp_enqueue_scripts', static function () {
 });
 
 add_action('wp_head', static function () {
-    echo '<meta name="description" content="Step into Little Rill, an illustrated Ashwove Studio kindergarten concept for ages 3 to 5. Explore a school day and try planning a visit.">';
+    $description = is_singular() && has_excerpt() ? get_the_excerpt() : 'Step into Little Rill, an illustrated Ashwove Studio kindergarten concept for ages 3 to 5. Explore a school day and try planning a visit.';
+    echo '<meta name="description" content="' . esc_attr(wp_strip_all_tags($description)) . '">';
     echo '<meta name="theme-color" content="#fffdf6">';
 });
 
@@ -99,7 +100,7 @@ function little_rill_visit_result() {
     }
     $programme = little_rill_post_value('programme');
     $preference = little_rill_post_value('visit_preference');
-    $programmes = ['Little explorers (ages 3–4)', 'Growing together (ages 4–5)', 'Help me choose'];
+    $programmes = little_rill_programme_choices();
     $preferences = ['A morning visit', 'An afternoon visit'];
     $fields = [];
     if (!in_array($programme, $programmes, true)) $fields['programme'] = 'Choose a programme, or select “Help me choose”.';
@@ -107,13 +108,18 @@ function little_rill_visit_result() {
     if ($fields) {
         return ['ok' => false, 'status' => 422, 'fields' => $fields, 'message' => 'Choose a programme and a time of day to try the visit request.'];
     }
-    $sent = true;
+    $guard = little_rill_request_guard();
+    if (is_array($guard)) return $guard;
+    $sent = false;
     if (defined('LITTLE_RILL_PRIVATE_DEMO')) {
         $sent = wp_mail('visits@example.invalid', 'Little Rill synthetic visit request', 'Sample parent. Programme: ' . $programme . '. Preference: ' . $preference . '. Synthetic concept demonstration.');
     }
-    return $sent
+    $result = $sent
         ? ['ok' => true, 'message' => 'Your sample visit is planned. In a real enquiry, the school would reply to arrange a date.']
         : ['ok' => false, 'status' => 503, 'message' => 'The sample request could not be completed. Please try again.'];
+    if ($sent) update_option($guard, ['expires' => time() + 600, 'signature' => hash('sha256', $programme . '|' . $preference), 'result' => $result], false);
+    else delete_option($guard);
+    return $result;
 }
 
 function little_rill_ajax_visit() {
@@ -127,17 +133,20 @@ add_action('wp_ajax_nopriv_little_rill_visit', 'little_rill_ajax_visit');
 add_shortcode('little_rill_visit', static function () {
     $result = little_rill_visit_result();
     $errors = $result['fields'] ?? [];
+    $form_url = is_page('plan-a-visit') ? home_url('/plan-a-visit/#visit-form') : little_rill_home_link('visit-form');
+    $chosen_programme = little_rill_post_value('programme');
+    if (!$chosen_programme && isset($_GET['programme']) && is_string($_GET['programme'])) $chosen_programme = sanitize_text_field(wp_unslash($_GET['programme']));
     ob_start();
     ?>
-    <form id="visit-form" class="visit-form" method="post" action="<?php echo little_rill_home_link('visit-form'); ?>" data-visit-endpoint="<?php echo esc_url(admin_url('admin-ajax.php')); ?>">
+    <form id="visit-form" class="visit-form" method="post" action="<?php echo esc_url($form_url); ?>" data-visit-endpoint="<?php echo esc_url(admin_url('admin-ajax.php')); ?>">
         <p class="form-note" id="demo-note">Try a sample visit request. This concept uses sample details and sends no email.</p>
         <?php if (!$result || !$result['ok']) : ?>
             <div class="form-fields">
                 <label for="programme">I’m interested in</label>
                 <select name="programme" id="programme" required aria-describedby="demo-note<?php echo isset($errors['programme']) ? ' programme-error' : ''; ?>"<?php echo isset($errors['programme']) ? ' aria-invalid="true"' : ''; ?>>
                     <option value="">Choose a programme</option>
-                    <?php foreach (['Little explorers (ages 3–4)', 'Growing together (ages 4–5)', 'Help me choose'] as $option) : ?>
-                        <option value="<?php echo esc_attr($option); ?>" <?php selected(little_rill_post_value('programme'), $option); ?>><?php echo esc_html($option); ?></option>
+                    <?php foreach (little_rill_programme_choices() as $option) : ?>
+                        <option value="<?php echo esc_attr($option); ?>" <?php selected($chosen_programme, $option); ?>><?php echo esc_html($option); ?></option>
                     <?php endforeach; ?>
                 </select>
                 <p class="field-error" id="programme-error" <?php echo isset($errors['programme']) ? '' : 'hidden'; ?>>Choose a programme, or select “Help me choose”.</p>
@@ -156,12 +165,16 @@ add_shortcode('little_rill_visit', static function () {
                 <p class="visit-preview-note">Sample visit · no booking is made</p>
             </div>
             <?php wp_nonce_field('little_rill_visit'); ?>
+            <input type="hidden" name="request_id" value="<?php echo esc_attr(wp_generate_uuid4()); ?>">
+            <input type="text" name="website" value="" tabindex="-1" autocomplete="off" hidden aria-hidden="true">
             <button class="button" type="submit" name="little_rill_visit" value="1">Try a visit request</button>
         <?php else : ?>
-            <a class="text-link" href="<?php echo little_rill_home_link('visit-form'); ?>">Try another sample request</a>
+            <a class="text-link" href="<?php echo esc_url($form_url); ?>">Try another sample request</a>
         <?php endif; ?>
         <div class="form-result <?php echo $result && $result['ok'] ? 'success' : 'error'; ?>" id="visit-result" role="status" tabindex="-1" <?php echo $result ? '' : 'hidden'; ?>><?php echo $result ? esc_html($result['message']) : ''; ?></div>
     </form>
     <?php
     return ob_get_clean();
 });
+
+require_once get_template_directory() . '/inc/programmes.php';

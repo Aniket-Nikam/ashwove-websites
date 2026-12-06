@@ -1,5 +1,11 @@
 # Little Rill runtime and release status
 
+## Current representative milestone
+
+Same populated 8091 instance and canonical theme mount. New `/programmes/` and `/plan-a-visit/` are native WordPress routes, not another build. `scripts/representative-pages.php` adds only missing owned content; never reseeds Home. Current source revision is recorded in `REPRESENTATIVE-REVIEW.md` / the HQ milestone receipt. Pre-change backup and independent restore evidence are in `evidence/representative-pages/2026-12-07/`; later entries need a fresh current-data release snapshot before further rollout. No public deployment or database replacement. The runtime audit below is retained historically; its 71ce2ce source identifier is not the new implementation head.
+
+## Original runtime audit
+
 7 December 2026: **local only; public deployment not authorized**.
 
 Working preview <http://127.0.0.1:8091/> on the founder's Windows machine. It is loopback, not an internet share link. Another device needs a separately authorized preview/tunnel or local setup; no public URL is evidenced.

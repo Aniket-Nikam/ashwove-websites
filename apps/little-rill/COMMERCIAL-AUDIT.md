@@ -1,5 +1,23 @@
 # Little Rill commercial capability audit
 
+## Current representative milestone (7 December, after founder approval)
+
+Three designed routes now run locally: `/`, `/programmes/`, `/plan-a-visit/`; two stock published URLs remain separately preserved. The approved eventual 11 designed routes plus privacy are **not all built**. Stop for founder visual approval before replication.
+
+| Capability | Current demonstrated state / remaining gate |
+|---|---|
+| Representative inner-page art direction | Implemented: illustrated programme chapters and a distinct visit/postcard/planner page, preserving island navigation, rounded colours and homepage composition. Full desktop/mobile captures and 36 shared browser cases across Chromium/Firefox/WebKit; founder visual approval pending. |
+| Structured CMS | Two private-route programme records with native title/body and metadata; page titles/leads/excerpts editable. Actual native metadata input → Save → reload → frontend proof passed; synthetic edits restored. Form choices come from these same records. Existing administrator used, no new account; constrained-role acceptance pending authorization. |
+| Visit reliability | Real concurrent three-request test creates exactly one private synthetic receipt; completed replay creates none; mismatched reuse 409. Invalid nonce 403, invalid choices/honeypot 422. Isolated rate fixture proves ninth unique request 429 and expired-lock reacquisition. UI 503 fixture retry/new-sample token reset passed. No external delivery or appointment. |
+| Editor preview | Dedicated authoring styles replace frontend layout styles on editor chrome. Home preview has readable text and a current garden illustration with explicit Preview guidance for live layers/motion; no Home content save. Native programme/record metadata drawer tested by keyboard. |
+| Recovery | Pre-change snapshot independently restored: five original entries/status/content hashes, 35 upload files and 56 receipt files match. Original live volumes untouched. Later representative entries need their own subsequent release snapshot/restore acceptance. |
+| SEO / performance | Route-specific native titles, excerpts/descriptions and canonicals; fictional noindex retained. One desktop Lighthouse 13.7.0 run: performance 99, accessibility 100, best practices 100, SEO 69 with indexing intentionally blocked. Scores are local lab results, not certification/field data. |
+| Remaining scope | Other approved pages, fuller content editing/role walkthrough, final current-data restore/release rehearsal, public hosting/HTTPS/provider rights and any real delivery remain unfinished or authorization-dependent. No complete Advanced/public readiness claim. |
+
+Current milestone details: `REPRESENTATIVE-REVIEW.md`; fresh reports `../../evidence/representative-pages/2026-12-07/`. The original audit below is retained as the **historical ce0112e-era baseline**, not current feature status.
+
+## Historical baseline audit
+
 Audited 7 December 2026, IST. Owner: Engineering. Decision: **strong illustrated native-CMS homepage; not yet a complete Advanced website**. This is an audit, not visual acceptance or permission to build the proposed pages.
 
 Audience: parents of children aged 3–5. Primary action: Plan a visit. Artistic premise: a richly illustrated paper-cut garden, rounded colourful controls, Fraunces reading hierarchy and island navigation. Preserve these choices and the founder's mobile/giraffe constraints. Inner pages should feel like different chapters of this school, not duplicated hero compositions.

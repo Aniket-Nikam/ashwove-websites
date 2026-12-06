@@ -1,5 +1,11 @@
 # Little Rill test results — 7 December 2026
 
+## Current representative implementation
+
+See `REPRESENTATIVE-REVIEW.md` and `../../evidence/representative-pages/2026-12-07/` for the later implementation from approved baseline ce0112e. Programmes/visit routes, real CMS editing, actual concurrent receipt deduplication, rate/expiry fixtures, independent pre-change restore and three-engine rendered QA now pass within the stated bounds. No public delivery, full remaining architecture, limited-role certification or current full-release acceptance is claimed. The following audit is historical and its duplicate/editor findings have been addressed in the representative batch.
+
+## Prior audit baseline
+
 Audited source `71ce2ce`, exact preview <http://127.0.0.1:8091/>. This is bounded local audit evidence, not completed Advanced acceptance. See COMMERCIAL-AUDIT.md for gaps and proposed scope.
 
 | Fresh check | Result |

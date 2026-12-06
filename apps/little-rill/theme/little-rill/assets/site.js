@@ -382,6 +382,10 @@
         visitForm.append(reset);
         function clearOutcome() {
             if (submitting) return;
+            if (completed && window.crypto?.randomUUID) {
+                const request = visitForm.querySelector('[name="request_id"]');
+                if (request) request.value = request.defaultValue = crypto.randomUUID();
+            }
             completed = false;
             if (submit) {
                 submit.disabled = false;
