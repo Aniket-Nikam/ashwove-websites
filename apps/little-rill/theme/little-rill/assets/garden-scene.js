@@ -4,10 +4,9 @@
     const stage = hero?.querySelector('.paper-theatre');
     if (!stage) return;
     const preference = matchMedia('(prefers-reduced-motion: reduce)');
-    const effects = new Set();
     const rigs = [];
     let ready = false, visible = false, autoReady = false, frame = 0, started = -Infinity;
-    const duration = 4800;
+    const duration = 8000;
 
     function makeRig(actor, kind) {
         const image = actor.querySelector('img');
@@ -89,45 +88,22 @@
         } catch { canvas.remove(); return null; }
     }
 
-    function effect(selector, keys, options={}) {
-        const target=stage.querySelector(selector);
-        if(!target||preference.matches) return;
-        const animation=target.animate(keys,{duration,easing:'ease-in-out',...options});
-        effects.add(animation); animation.finished.catch(()=>{}).finally(()=>effects.delete(animation));
-    }
-    function stop() {
-        cancelAnimationFrame(frame); frame=0;
-        for(const animation of effects) animation.cancel(); effects.clear();
-        for(const rig of rigs) rig.draw();
-        stage.querySelector('.pouring-water').style.opacity='0';
-        stage.dataset.playing='false';
-    }
-    function play() {
-        if(!ready||!visible||document.hidden||preference.matches||performance.now()-started<1200) return;
-        stop(); started=performance.now(); stage.dataset.playing='true';
-        effect('.actor-boat',[{transform:'translate(0,0) rotate(0deg)'},{transform:'translate(8px,-7px) rotate(-4deg)',offset:.28},{transform:'translate(18px,1px) rotate(3deg)',offset:.65},{transform:'translate(0,0) rotate(0deg)'}]);
-        effect('.actor-bird-one',[{transform:'translate(0,0) rotate(-4deg)'},{transform:'translate(85px,-34px) rotate(6deg) scaleY(.88)',offset:.4},{transform:'translate(120px,-5px) rotate(-3deg)',offset:.72},{transform:'translate(0,0) rotate(0deg)'}]);
-        effect('.actor-bird-two',[{transform:'translate(0,0)'},{transform:'translate(-48px,22px) rotate(-9deg)',offset:.5},{transform:'translate(0,0)'}]);
-        effect('.actor-canopy',[{transform:'rotate(0deg)'},{transform:'rotate(2.3deg)',offset:.35},{transform:'rotate(-1.2deg)',offset:.72},{transform:'rotate(0deg)'}]);
-        effect('.actor-poppies',[{transform:'rotate(0deg)'},{transform:'rotate(-3deg)',offset:.45},{transform:'rotate(1.8deg)',offset:.76},{transform:'rotate(0deg)'}]);
-        effect('.actor-sprig',[{transform:'rotate(0deg)'},{transform:'rotate(5deg)',offset:.4},{transform:'rotate(-3deg)',offset:.7},{transform:'rotate(0deg)'}]);
-        for(const actor of stage.querySelectorAll('.actor-boy:not(.is-rigged), .actor-pink:not(.is-rigged), .actor-yellow:not(.is-rigged)')) effect(`.actor-${actor.dataset.puppet}`,[{transform:'rotate(0deg)'},{transform:'rotate(-2deg)',offset:.45},{transform:'rotate(0deg)'}]);
-        const water=stage.querySelector('.pouring-water');
-        function paint(now) {
-            const p=Math.min(1,(now-started)/duration), envelope=Math.sin(p*Math.PI);
-            rigs.forEach((rig,index)=>{
-                const wave=Math.sin(p*Math.PI*2+index*.7)*envelope;
-                rig.draw(wave*.055,rig.restArm+Math.sin(p*Math.PI)*[.06,-.075,-.09][rig.kind],Math.sin(p*Math.PI*3)*envelope*.006);
-            });
-            water.style.opacity=String(Math.max(0,Math.sin(p*Math.PI))*0.9);
-            water.style.strokeDashoffset=String(-p*55);
-            if(p<1&&!preference.matches&&visible&&!document.hidden) frame=requestAnimationFrame(paint);
-            else {frame=0;for(const rig of rigs)rig.draw();water.style.opacity='0';stage.dataset.playing='false';}
-        }
-        frame=requestAnimationFrame(paint);
+    function stop(){cancelAnimationFrame(frame);frame=0;for(const rig of rigs)rig.draw();stage.dataset.playing='false';stage.querySelector('.pouring-water').style.opacity='0';}
+    function play(){
+      if(!ready||!visible||document.hidden||preference.matches||frame)return;
+      started=performance.now();stage.dataset.playing='true';
+      const water=stage.querySelector('.pouring-water');
+      function paint(now){
+        const p=((now-started)%duration)/duration,a=p*Math.PI*2,w=stage.clientWidth;
+        rigs.forEach((rig,i)=>rig.draw(Math.sin(a+i)*.035,rig.restArm+Math.sin(a)*.04,Math.sin(a)*.003));
+        const transforms={boat:'translate('+Math.sin(a)*8+'px,'+Math.cos(a)*3+'px) rotate('+Math.sin(a)*2+'deg)',canopy:'rotate('+Math.sin(a)*1.2+'deg)',poppies:'rotate('+Math.sin(a+.6)*1.5+'deg)',sprig:'rotate('+Math.sin(a+.4)*2+'deg)',yellow:'rotate('+Math.sin(a)*1.5+'deg)','bird-one':'translate('+(-w*.75+p*w*1.8)+'px,'+Math.sin(a*2)*14+'px)','bird-two':'translate('+(w*.65-p*w*1.8)+'px,'+Math.sin(a*2)*10+'px)'};
+        for(const [name,value] of Object.entries(transforms))stage.querySelector('.actor-'+name).style.transform=value;
+        water.style.opacity=String(.45+.35*(Math.sin(a)+1)/2);water.style.strokeDashoffset=String(-p*144);
+        stage.dataset.phase=p.toFixed(4);frame=requestAnimationFrame(paint);
+      }frame=requestAnimationFrame(paint);
     }
     Promise.all(Array.from(stage.querySelectorAll('img')).map(image=>image.decode())).then(()=>{
-        ['boy','pink','yellow'].forEach((name,index)=>{const rig=makeRig(stage.querySelector(`.actor-${name}`),index);if(rig)rigs.push(rig);});
+        ['boy','pink'].forEach((name,index)=>{const rig=makeRig(stage.querySelector(`.actor-${name}`),index);if(rig)rigs.push(rig);});
         ready=true;hero.querySelector('.hero-art').classList.add('theatre-ready');stage.dataset.rigs=String(rigs.length);if(autoReady)play();
     }).catch(()=>{}); // The saved WordPress illustration remains if any asset fails.
     if('IntersectionObserver' in window)new IntersectionObserver(entries=>{

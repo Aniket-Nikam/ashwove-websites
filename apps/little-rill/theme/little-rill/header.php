@@ -13,6 +13,7 @@
     <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-navigation" hidden>Menu <span aria-hidden="true">+</span></button>
     <nav id="primary-navigation" class="primary-navigation" aria-label="Main navigation">
         <?php wp_nav_menu(['theme_location' => 'primary', 'container' => false, 'menu_class' => 'nav-links', 'fallback_cb' => false, 'depth' => 1]); ?>
+        <a class="button mobile-visit" href="<?php echo little_rill_home_link('plan-a-visit'); ?>">Plan a visit</a>
     </nav>
     <a class="button header-visit" href="<?php echo little_rill_home_link('plan-a-visit'); ?>">Plan a visit</a>
 </header>

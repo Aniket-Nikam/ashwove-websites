@@ -36,13 +36,20 @@ function little_rill_home_link($anchor) {
     return esc_url(home_url('/#' . $anchor));
 }
 
+add_filter('render_block_core/group', static function ($html, $block) {
+    if (str_contains($block['attrs']['className'] ?? '', 'spaces-copy')) {
+        $html = preg_replace('/(<div\b[^>]*>)/', '$1<span class="learning-letters" aria-hidden="true">Aa Bb Cc</span>', $html, 1);
+    }
+    return $html;
+}, 10, 2);
+
 function little_rill_garden_theatre() {
     $base = get_template_directory_uri() . '/assets/images/';
     $parts = ['canopy' => 'puppet-canopy', 'stones' => 'puppet-stones', 'boy' => 'puppet-boy', 'pink' => 'puppet-pink', 'yellow' => 'puppet-yellow', 'boat' => 'paper-boat', 'poppies' => 'puppet-poppies', 'sprig' => 'paper-sprig', 'bird-one' => 'paper-bird', 'bird-two' => 'paper-bird'];
     $html = '<div class="paper-theatre" aria-hidden="true"><img class="theatre-background" src="' . esc_url($base . 'garden-stage.webp') . '" alt="" width="1536" height="1024" decoding="async">';
     foreach ($parts as $part => $asset) {
         $html .= '<div class="theatre-actor actor-' . esc_attr($part) . '" data-puppet="' . esc_attr($part) . '"><img src="' . esc_url($base . $asset . '.webp') . '" alt="" decoding="async" draggable="false">';
-        if ($part === 'yellow') $html .= '<svg class="pouring-water" viewBox="0 0 100 100"><path d="M64 5 Q38 22 25 82 M76 9 Q57 32 49 96 M85 14 Q76 42 71 87"/></svg>';
+        if ($part === 'yellow') $html .= '<svg class="pouring-water" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M2 66 Q-10 76 -12 98 M4 67 Q-5 80 -6 100 M6 68 Q0 82 1 100"/></svg>';
         $html .= '</div>';
     }
     return $html . '</div>';
