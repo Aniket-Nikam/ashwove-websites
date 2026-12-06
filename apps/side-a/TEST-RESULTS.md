@@ -1,5 +1,11 @@
 # SIDE A test results — 7 December 2026
 
+## Current representative implementation
+
+`REPRESENTATIVE-REVIEW.md` and `../../evidence/representative-pages/2026-12-07/` record the later catalogue/Aria/CMS batch from approved ce0112e. Real CMS editing, real paused-CMS timeout/fallback/retry, search/query/empty states, read-only contracts, three-engine layout checks, final nine playback races and MP3 compatibility playback are verified. Current 1024px repeat layout-shift observations are zero; do not infer all conditions or public readiness. The audit below is historical and retains the original issues for comparison.
+
+## Prior audit baseline
+
 Fresh audit at <http://127.0.0.1:8096/#main>, source `71ce2ce` on `codex/refine-two-homepages`. No application changes in this batch. See AUDIT-FIX-REVIEW.md for preceding fixes; this file separates fresh reruns from historical claims.
 
 | Check | Fresh result |

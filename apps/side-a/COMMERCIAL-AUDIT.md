@@ -1,5 +1,23 @@
 # SIDE A commercial capability audit
 
+## Current representative milestone (7 December, after founder approval)
+
+Three designed routes now run: `/`, `/records/`, `/records/aria/`, plus existing `/credits.html` utility. Familiar catalogue entries return to the preserved homepage player with the right record selected; their detail routes await visual approval. The full nine-designed-plus-two-utilities scope is not completed.
+
+| Capability | Current demonstrated state / remaining gate |
+|---|---|
+| Catalogue / release art direction | Actual object-led catalogue and Aria liner-note/listening page, readable typography, original genre sleeve labels and mobile compositions. 36 shared browser cases passed in Chromium/Firefox/WebKit; founder visual approval pending. |
+| Native editorial CMS/API | Isolated WP/PHP/MariaDB on 8106, separate DB/volumes. Four real editable records; native metadata input → Save → reload → actual frontend proof passed and test values restored. Existing local identity restored, no extra user/external account. Read-only schema/proxy/cache/timeout/fallback documented; no administrative credentials in frontend. Homepage metadata and gathering editing are not yet connected. |
+| Reliability / discovery | Real genre/search/empty/reset/query reload tests; read-only API rejects POST; anonymous CMS edit context denied. Real CMS pause causes timeout + saved-content notice, then Retry resumes live data. Unit cases cover malformed contract, network failure, empty data and missing release. |
+| Media compatibility | Original human CC0 Ogg retained; MP3 compatibility encode of same complete performance added after Windows WebKit decoder failure. Actual Firefox and WebKit MP3 playback advances. Final nine existing controller regression cases pass in Chromium. No generated audio; rights/provenance updated. Spotify public/commercial permission remains a release gate. |
+| Layout shift / performance | Preloaded body/UI fonts and optional font swapping remove the observed delayed-font swap in three repeated 1024px runs (all measured shift sums 0). Local Aria mobile Lighthouse 13.7.0: performance 98, accessibility 100, best practices 100, SEO 66; noindex retained and lab limits disclosed. Not a universal stability/field guarantee. |
+| Enquiry / booking | Existing plan still saves local preferences only. No server enquiry endpoint, real reservation or inbox claimed; this is the later visit/gatherings batch after visual approval. |
+| Remaining scope | Remaining approved routes/content types, full home CMS integration, current backend release/restore rehearsal, supported production host/HTTPS, real delivery/consent and public rights remain unfinished or unapproved. |
+
+See `REPRESENTATIVE-REVIEW.md`, `cms/README.md` and fresh reports `../../evidence/representative-pages/2026-12-07/`. Original audit below is the **historical baseline**, not current feature status.
+
+## Historical baseline audit
+
 Audited 7 December 2026, IST. Owner: Engineering. Decision: **strong interactive listening-room homepage plus credits utility; not yet a complete Advanced website**. Existing playback fixes passed fresh regression; no substantial redesign or new integration was performed.
 
 Audience: curious music listeners. Primary journey: discover a record → listen → choose a fictional gathering. Artistic premise: a tactile cobalt/vinyl listening room, editorial typography, animated sleeves and movie tickets. Retain this identity, readable type, compact grouping, local human piano and truthful provider limitations. No furniture-led replacement, generic SaaS cards or invented AI music.

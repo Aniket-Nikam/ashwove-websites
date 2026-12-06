@@ -4,7 +4,7 @@
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const $ = selector => document.querySelector(selector);
   const records = [
-    {"title":"Aria","artist":"Kimiko Ishizaka","album":"The Open Goldberg Variations","file":"aria-kimiko-ishizaka.ogg","description":"Bach, played by human hands. Kimiko Ishizaka’s beautifully recorded piano performance opens a little space in the day.","mood":"Piano · J. S. Bach · Human performance","source":"https://opengoldbergvariations.org/","licence":"https://creativecommons.org/publicdomain/zero/1.0/"},
+    {"title":"Aria","artist":"Kimiko Ishizaka","album":"The Open Goldberg Variations","file":"aria-kimiko-ishizaka.mp3","description":"Bach, played by human hands. Kimiko Ishizaka’s beautifully recorded piano performance opens a little space in the day.","mood":"Piano · J. S. Bach · Human performance","source":"https://opengoldbergvariations.org/","licence":"https://creativecommons.org/publicdomain/zero/1.0/"},
     {title:'Basket Case',artist:'Green Day',album:'Dookie',spotifyId:'6L89mwZXSOwYl76YXfX13s',description:'Three minutes of restless guitar energy. Start with the volume low, find your favourite seat, and let the room wake up.',mood:'Rock · Pop-punk · Turn it up',source:'https://open.spotify.com/track/6L89mwZXSOwYl76YXfX13s'},
     {title:'Wake Me Up',artist:'Avicii',album:'True',spotifyId:'0nrRP2bk19rLc0orkWPQk2',description:'A little acoustic warmth, then a wide-open dance floor. A familiar lift for the moment the evening changes gear.',mood:'EDM · Open-hearted · Hands up',source:'https://open.spotify.com/track/0nrRP2bk19rLc0orkWPQk2'},
     {title:'Treasure',artist:'Bruno Mars',album:'Unorthodox Jukebox',spotifyId:'55h7vJchibLdUkxdlX3fK7',description:'Bright, easy-going pop with a generous dose of funk. For the friend who says they came to listen, then starts dancing.',mood:'Pop · Funk · Good company',source:'https://open.spotify.com/track/55h7vJchibLdUkxdlX3fK7'},
@@ -329,5 +329,7 @@
   try{const saved=JSON.parse(localStorage.getItem('side-a-plan'));if(saved&&[...gathering.options].some(o=>o.value===saved.gathering)){gathering.value=saved.gathering;const radio=[...form.querySelectorAll('input[name=party]')].find(i=>i.value===saved.party);if(radio)radio.checked=true;updateTicket();}}catch{}
   const revealObserver=new IntersectionObserver(entries=>{entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('visible');revealObserver.unobserve(entry.target);}});},{threshold:.12});
   document.querySelectorAll('.reveal').forEach(element=>revealObserver.observe(element));
+  const requestedRecord = new URL(location.href).searchParams.get('record');
+  if (requestedRecord !== null && /^[0-3]$/.test(requestedRecord)) chooseRecord(Number(requestedRecord));
   window.addEventListener('pagehide',()=>{pause();revealObserver.disconnect();});
 })();

@@ -2,6 +2,8 @@ const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),asse
 const root=path.resolve(__dirname,'..'),pub=path.join(root,'apps/side-a/public');
 new vm.Script(fs.readFileSync(path.join(pub,'app.js'),'utf8'));
 new vm.Script(fs.readFileSync(path.join(pub,'ritual-disc.js'),'utf8'));
+new vm.Script(fs.readFileSync(path.join(pub,'catalogue.js'),'utf8'));
+require('node:child_process').execFileSync(process.execPath, ['apps/side-a/tests/catalogue.node.cjs'], {cwd:root,stdio:'inherit'});
 const html=fs.readFileSync(path.join(pub,'index.html'),'utf8');
 for(const m of html.matchAll(/(?:src|href)="(assets[/][^"?#]+|[^"/]+\.(?:css|js))"/g))assert(fs.existsSync(path.join(pub,m[1])),m[1]);
 assert.equal((html.match(/data-record=/g)||[]).length,4);

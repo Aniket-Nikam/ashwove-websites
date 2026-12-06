@@ -1,5 +1,7 @@
 # SIDE A audit handover
 
+Current representative work: read `REPRESENTATIVE-REVIEW.md` and `cms/README.md` first. Catalogue/detail metadata now comes from an actual native editorial CMS, while the existing homepage controller and plan remain intact. A compatibility MP3 of the same human recording is now used; original Ogg/provenance retained. Remaining home/gathering CMS integration, enquiry and route rollout wait for visual approval. The audit snapshot below predates these improvements.
+
 7 December 2026. Engineering owns audit/implementation; founder owns content, scope and visual/public-release approval. ₹0 expenditure; no new integration, account or website redesign in this batch.
 
 Start with COMMERCIAL-AUDIT.md and TEST-RESULTS.md; DEPLOYMENT.md identifies the exact current source/runtime. Preserve AUDIT-FIX-REVIEW.md as history and `docs/MUSIC-RIGHTS.md`, `music-sources.json`, `aria-provenance.json` and existing licence/asset records as provenance. Artist/provider ownership is not transferred by an embed.

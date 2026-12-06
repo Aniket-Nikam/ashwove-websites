@@ -1,5 +1,11 @@
 # SIDE A runtime and release status
 
+## Current representative milestone
+
+Same Node frontend URL 8096, now also server-renders `/records/` and `/records/aria/` and exposes read-only `/api/records`. No build step. Restart the verified Node service after changing `server.cjs` / `lib/`; public asset files continue to read directly. Current process/revision is in the milestone receipt; historical PID 7820 below has been replaced. Isolated CMS/admin is 8106 (8098 was occupied and left untouched); no admin token in frontend. See `cms/README.md` / `cms/compose.yaml` for contract, guarded bootstrap, separate volumes, configuration and explicit production/recovery gates. Pre-change restore proof is bounded and does not certify a later production deployment. No publication authorized.
+
+## Original runtime audit
+
 7 December 2026: **local only; no public deployment authorized**.
 
 Preview <http://127.0.0.1:8096/#main> is served on the founder's Windows machine by Node PID 7820 at audit, command `node C:/Users/Aniket/Documents/ChatGPT/Project/ashwove-websites/apps/side-a/server.cjs`. Source is `apps/side-a/public`, not the older standalone SIDE A copy. No build directory exists; the running server reads static files directly. HTTP hashes and `Cache-Control: no-cache` were verified. Revision `71ce2ce` is the application baseline; later audit-doc commits do not change its output.

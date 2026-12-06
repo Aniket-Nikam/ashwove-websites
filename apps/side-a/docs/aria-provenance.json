@@ -14,5 +14,14 @@
   "bytes": 9064070,
   "sha256": "70e465253efee94dada9e0f545b7eda68966d8744ba6d1bf64a2d081fc65a1f3",
   "retrieved": "2026-12-06",
-  "modifications": "None; original Ogg retained."
+  "modifications": "None; original Ogg retained.",
+  "compatibilityEncode": {
+    "file": "public/assets/aria-kimiko-ishizaka.mp3",
+    "sourceSha256": "70e465253efee94dada9e0f545b7eda68966d8744ba6d1bf64a2d081fc65a1f3",
+    "bytes": 5600365,
+    "sha256": "e90b6173373c07de2528421ff8a46dfae7f0f2171401236e1c177a9cab7662f6",
+    "date": "2026-12-07",
+    "tool": "FFmpeg 8.1.1, libmp3lame -q:a 2, metadata stripped",
+    "reason": "Windows WebKit does not decode this original Ogg. Same complete human performance, format conversion only, no generated audio."
+  }
 }

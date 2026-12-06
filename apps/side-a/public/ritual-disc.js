@@ -3,7 +3,7 @@
   'use strict';
   const disc=document.querySelector('#ritual-disc'),rotor=disc.querySelector('.visit-disc-rotor'),status=document.querySelector('#spin-status'),rpm=document.querySelector('#spin-rpm');
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-  const piano=new Audio('assets/aria-kimiko-ishizaka.ogg');piano.preload='none';piano.loop=true;piano.volume=0;
+  const piano=new Audio('assets/aria-kimiko-ishizaka.mp3');piano.preload='none';piano.loop=true;piano.volume=0;
   let angle=0,velocity=0,dragging=false,pointer=null,lastAngle=0,lastTime=0,lastMove=0,frame=0,lastFrame=0,generation=0,ready=false,lastPassage=-1,soundAllowed=false,renderTime=0;
   const gain=()=>Number(document.querySelector('#volume').value)/100;
   function paint(now){rotor.style.transform=`rotate(${angle%360}deg)`;if(now-renderTime>100){rpm.textContent=`${Math.round(Math.abs(velocity)/6)} RPM`;renderTime=now;}}
