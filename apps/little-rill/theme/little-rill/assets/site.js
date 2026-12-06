@@ -23,22 +23,8 @@
     updateMotion();
     reducedMotion.addEventListener('change', updateMotion);
 
-    const illustrationEffects = new WeakMap();
     function animateIllustration(scene) {
-        const image = scene.querySelector('figure img');
-        if (!image) return;
-        illustrationEffects.get(scene)?.cancel();
-        const middle = {
-            outdoors: 'scale(1.055) translate(-1%, -.5%)',
-            making: 'scale(1.055) translate(.6%, -.4%) rotate(.5deg)',
-            stories: 'scale(1.045) translate(-.6%, .4%)',
-        }[scene.id] || 'scale(1.04)';
-        const effect = animate(image, [
-            { transform: 'scale(1) translate(0,0)' },
-            { transform: middle, offset: .55 },
-            { transform: 'scale(1) translate(0,0)' },
-        ], { duration: 4600, easing: 'cubic-bezier(.35,0,.35,1)' });
-        if (effect) illustrationEffects.set(scene, effect);
+        scene.querySelector('figure')?.classList.add('is-image-awake');
     }
 
     const sparkleLayer = document.createElement('div');
@@ -205,7 +191,6 @@
             pageEffects.clear();
             departingPage?.remove();
             const previous = scenes[activeIndex];
-            if (previous) illustrationEffects.get(previous)?.cancel();
             const ghost = previous && motionAllowed() ? previous.cloneNode(true) : null;
             scenes.forEach((scene, sceneIndex) => {
                 const selected = index === sceneIndex;
@@ -550,4 +535,14 @@
     }
 })();
 
-(()=>{const observer=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){if(!matchMedia('(prefers-reduced-motion: reduce)').matches)e.target.animate([{opacity:.3,transform:'translateY(16px)'},{opacity:1,transform:'none'}],{duration:700,easing:'ease-out'});observer.unobserve(e.target);}}));document.querySelectorAll('.spaces-art,.day-scene figure').forEach(el=>observer.observe(el));})();
+(()=>{
+    const preference=matchMedia('(prefers-reduced-motion: reduce)');
+    const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{
+        entry.target.classList.toggle('is-image-awake',entry.isIntersecting);
+        if(entry.isIntersecting&&!entry.target.dataset.revealed){
+            entry.target.dataset.revealed='true';
+            if(!preference.matches)entry.target.animate([{opacity:.35,translate:'0 18px'},{opacity:1,translate:'0 0'}],{duration:650,easing:'ease-out'});
+        }
+    }),{threshold:.1});
+    document.querySelectorAll('.spaces-art,.day-scene figure').forEach(el=>observer.observe(el));
+})();

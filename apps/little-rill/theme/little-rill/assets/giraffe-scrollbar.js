@@ -9,6 +9,7 @@
         '<div class="giraffe-scroll-head" role="scrollbar" tabindex="0" aria-label="Page scroll — drag the giraffe head" aria-controls="main" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="giraffe-ear" aria-hidden="true"></span><span class="giraffe-face" aria-hidden="true"></span></div>';
     document.body.append(bar);
     const head = bar.querySelector('[role=scrollbar]');
+    const neck = bar.querySelector('.giraffe-scroll-neck');
     let dragging = null, offset = 0, scheduled = false;
     const maximum = () => Math.max(0, root.scrollHeight - innerHeight);
     const geometry = () => {
@@ -22,7 +23,10 @@
         root.classList.toggle('has-giraffe-scrollbar', active);
         bar.hidden = !active;
         if (!active) return;
-        head.style.top = (10 + progress * geometry().length) + 'px';
+        const headTop=10+progress*geometry().length;
+        head.style.top=headTop+'px';
+        neck.style.top=(headTop+26)+'px';
+        neck.style.height=Math.max(8,bar.clientHeight-48-headTop-26)+'px';
         head.setAttribute('aria-valuenow', String(Math.round(progress * 100)));
         head.setAttribute('aria-valuetext', Math.round(progress * 100) + '% of page');
     }

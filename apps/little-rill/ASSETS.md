@@ -94,3 +94,9 @@ Create ONE isolated foreground garden sprig cut from textured paper on a genuine
 # Garden depth and scroll control refinement
 
 The foreground river-bank overlay reuses `garden-stage.webp` through a CSS clipping mask and matching responsive cover geometry. No new raster asset or third-party material was added. The giraffe scrollbar is original HTML/CSS artwork with native-scroll interaction code. Water emitters use the existing `puppet-yellow.webp` image's 726×936 pixel coordinate system.
+
+## Collaborative garden and discovery corner
+
+The later founder refinement adds two original built-in image_gen assets: `theme/little-rill/assets/images/builders-master.png` / `builders.webp` and `discovery-corner-master.png` / `discovery-corner.webp`. The first uses the existing fictional children as character/material references and shows both building one block structure. The second is a different nature-learning still life. Exact prompts, references, paths and export settings are in `theme/little-rill/assets/story-artwork-prompts.json`. The PNG masters are retained; WebP exports preserve transparency where present. No paid asset or API was used.
+
+The new discovery corner was also imported into the local WordPress Media Library and only its native homepage image block changed. The garden pair replaces the previous two separate floating-hand puppets. Existing paper bird artwork is animated with a wing-weighted WebGL mesh; no third-party bird asset was added.

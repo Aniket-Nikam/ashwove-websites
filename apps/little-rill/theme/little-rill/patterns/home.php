@@ -64,7 +64,7 @@ $assets = get_template_directory_uri() . '/assets/images/';
         </div><!-- /wp:group -->
         <!-- wp:group {"className":"day-scene","anchor":"stories"} -->
         <div class="wp-block-group day-scene" id="stories">
-            <!-- wp:image {"sizeSlug":"full","linkDestination":"none"} --><figure class="wp-block-image size-full"><img src="<?php echo esc_url($assets . 'making.webp'); ?>" alt="A small group gathers with an adult around a picture book under a leafy reading canopy."></figure><!-- /wp:image -->
+            <!-- wp:image {"sizeSlug":"full","linkDestination":"none"} --><figure class="wp-block-image size-full"><img src="<?php echo esc_url($assets . 'stories.webp'); ?>" alt="A small group gathers with an adult around a picture book under a leafy reading canopy."></figure><!-- /wp:image -->
             <!-- wp:group {"className":"scene-copy"} --><div class="wp-block-group scene-copy">
                 <!-- wp:heading {"level":3} --><h3 class="wp-block-heading">One more story, please</h3><!-- /wp:heading -->
                 <!-- wp:paragraph --><p>We find a cosy spot, open a book and travel somewhere new. Familiar stories give children space to listen, join in and tell a tale of their own.</p><!-- /wp:paragraph -->
@@ -107,7 +107,7 @@ $assets = get_template_directory_uri() . '/assets/images/';
         <!-- wp:paragraph --><p>Busy tables for making. A garden for noticing. Quiet corners for slowing down. Our illustrated spaces invite children to choose how they play.</p><!-- /wp:paragraph -->
         <!-- wp:paragraph --><p><a href="#school-day">Explore the school day</a></p><!-- /wp:paragraph -->
     </div><!-- /wp:group -->
-    <!-- wp:image {"sizeSlug":"full","linkDestination":"none","className":"spaces-art"} --><figure class="wp-block-image size-full spaces-art"><img src="<?php echo esc_url($assets . 'stories.webp'); ?>" alt="An imagined making space with blocks, paper birds and a garden beyond."></figure><!-- /wp:image -->
+    <!-- wp:image {"sizeSlug":"full","linkDestination":"none","className":"spaces-art"} --><figure class="wp-block-image size-full spaces-art"><img src="<?php echo esc_url($assets . 'discovery-corner.webp'); ?>" alt="An illustrated nature discovery table with a magnifier, snail, alphabet blocks and books."></figure><!-- /wp:image -->
 </section><!-- /wp:group -->
 
 <!-- wp:group {"tagName":"section","className":"parent-info section-wrap","anchor":"for-parents"} -->
