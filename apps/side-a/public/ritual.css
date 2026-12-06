@@ -165,3 +165,16 @@ body{font-size:var(--reading)}
  .visit .visit-paper .form-note{margin-top:16px}.visit .visit-paper .confirmation{padding-top:24px}.visit .confirmation>p{margin-bottom:16px}
 }
 @media(min-width:761px) and (max-width:1000px){.visit .visit-heading .spin-station{grid-template-columns:160px minmax(0,1fr);gap:10px 14px}.visit .spin-station .visit-disc{width:160px}.visit .ritual-label b{font-size:18px}.visit .ritual-label{font-size:11px;gap:4px}}
+
+/* Bring the two introduction columns into one compact reading spread. */
+.intro{grid-template-columns:repeat(2,minmax(0,1fr));gap:40px;align-items:start;padding:32px max(var(--space),calc((100vw - 1180px)/2))}
+.intro-title .eyebrow{margin-bottom:18px}.intro .intro-title h2{font-size:clamp(48px,4.2vw,64px);line-height:1.02;max-width:19ch}
+.intro .intro-note{display:grid;grid-template-columns:42px minmax(0,1fr);column-gap:16px;row-gap:14px;max-width:none;justify-self:stretch;margin:0;padding:0}
+.intro-note .little-record{grid-column:1;grid-row:1;position:relative;inset:auto;width:42px;height:42px;margin:4px 0 0}
+.intro-note .little-record span{width:19px;height:19px;font-size:12px;line-height:19px}
+.intro .intro-note>p,.intro .intro-note>.text-link{grid-column:2;margin:0}
+.intro .intro-note>p:first-of-type{font-size:22px;line-height:1.45;letter-spacing:-.02em}
+.intro .intro-note>p:nth-of-type(2){font-size:18px;line-height:1.65}
+.intro .intro-note>.text-link{justify-self:start;font-size:16px;min-height:40px}
+@media(max-width:900px){.intro{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;padding:28px var(--space)}.intro .intro-title h2{font-size:clamp(46px,7vw,60px);max-width:19ch}.intro .intro-note{column-gap:14px;row-gap:12px}.intro .intro-note>p:first-of-type{font-size:21px}.intro .intro-note>p:nth-of-type(2),.intro .intro-note>.text-link{grid-column:1/-1}}
+.session .session-book:hover,.session .session-book:focus-visible{color:inherit}
