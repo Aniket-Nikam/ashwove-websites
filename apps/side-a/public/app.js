@@ -44,6 +44,11 @@
           controller.addListener('playback_update',event=>{
             const current=records[selected];if(!current.spotifyId)return;
             const state=event.data;if(state.playingURI&&state.playingURI!==`spotify:track:${current.spotifyId}`)return;
+            if(state.duration>0&&state.position>=state.duration){
+              playing=false;loading=false;paintPlayback();
+              $('#spotify-status').textContent='The record has finished. Choose another, or play it again.';
+              return;
+            }
             loading=Boolean(state.isBuffering);playing=state.isPaused===false&&!loading;paintPlayback();
             if(playing){$('#spotify-status').textContent='Playing through Spotify.';$('#audio-status').textContent=`Playing ${current.title} by ${current.artist} through Spotify.`;}
             else if(!loading)$('#spotify-status').textContent='Use Spotify’s play button if playback has not started.';
@@ -74,7 +79,7 @@
   $('#room-sound').addEventListener('click',toggle);
   $('#sound-off').addEventListener('click',toggle);
   function chooseRecord(index){
-    if(index===selected)return;
+    if(index===selected){$('.deck-grid').scrollIntoView({behavior:reduced.matches?'instant':'smooth',block:'start'});return;}
     const wasPlaying=playing||loading;pause();selected=index;
     sleeves.forEach((sleeve,i)=>{sleeve.classList.toggle('selected',i===index);sleeve.setAttribute('aria-pressed',String(i===index));});
     const record=records[index];
@@ -88,6 +93,7 @@
     $('#playback-message').hidden=true;
     $('#disc-cover').src=`assets/${record.art}-thumb.webp`;$('#disc-title').textContent=record.title.toUpperCase();paintPlayback();
     if(!reduced.matches){$('.record-notes').animate([{opacity:.2,transform:'translateY(8px)'},{opacity:1,transform:'translateY(0)'}],{duration:450,easing:'cubic-bezier(.2,.8,.2,1)'});$('.platter').animate([{transform:'scale(.95)',opacity:.6},{transform:'scale(1)',opacity:1}],{duration:650,easing:'cubic-bezier(.2,.8,.2,1)'});}
+    $('.deck-grid').scrollIntoView({behavior:reduced.matches?'instant':'smooth',block:'start'});
     if(wasPlaying)play();
   }
   sleeves.forEach((sleeve,index)=>{
