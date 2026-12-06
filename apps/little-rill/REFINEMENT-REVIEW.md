@@ -70,3 +70,9 @@ Local close-ups and checks are in `evidence/giraffe-continuous/`: full/short nec
 The can's droplets are already painted into `garden-play-bank.webp`. The duplicate SVG water overlay, its animation updates and unused water styles are removed. Other garden motion remains.
 
 The giraffe no longer reserves a 52px page gutter or paints a cream rail. Page surfaces extend to the viewport edge beneath the transparent control. Its head and painted neck retain pointer interaction; unpainted rail space passes clicks through to the page. Keyboard operation and mobile native scrolling remain. Local evidence in `evidence/fullwidth-water/` includes desktop/mobile full-page views, a water detail and eight-width checks for full-width imagery, absent water SVG, rail click-through, neck clicking, head dragging, existing motion and reduced-motion behaviour. The existing WordPress containers were restarted after Docker was found stopped; their theme mount and saved database were preserved.
+
+## Persistent giraffe and restored cream rail
+
+Following founder review, the 52px reserved gutter and cream rail are restored for the giraffe only. The duplicate water overlay remains removed. The previous 901px/fine-pointer enable condition is removed: the giraffe now stays active at all viewport widths and on touch devices whenever the page can scroll. Resize cancels an active drag and recalculates the continuous shape from native document progress. Without JavaScript the native scrollbar remains available.
+
+`evidence/giraffe-resize/` records continuous resizing across 901/900/899px and down to 320px, then back to 1440px, without a native-scrollbar fallback or horizontal overflow. Cream rail/gutter, keyboard Home/End at shorter window heights, mobile menu access, real touch-head dragging and native page swiping passed. No database, artwork or SIDE A changes.
