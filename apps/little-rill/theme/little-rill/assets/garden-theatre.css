@@ -29,7 +29,6 @@ html[data-motion] .hero .paper-sprig { animation: none; translate: none; rotate:
 .actor-bird-one { left: 52%; top: 13%; width: 9%; z-index: 3; }
 .actor-bird-two { left: 79%; top: 9%; width: 6%; z-index: 3; }
 .actor-bird-two > img { transform: scaleX(-1); }
-.pouring-water { position:absolute;inset:0;width:100%;height:100%;overflow:visible;opacity:0;fill:none;stroke:#e3ffff;stroke-width:3;stroke-linecap:round;stroke-dasharray:7 11;pointer-events:none; }
 @media (max-width: 1000px) and (min-width: 651px) {
     .hero { min-height: 620px; }
     .hero-copy { padding-top: 60px; padding-bottom: 80px; }

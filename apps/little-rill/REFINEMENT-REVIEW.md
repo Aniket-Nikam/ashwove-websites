@@ -64,3 +64,9 @@ The giraffe neck matches the body's vector attachment width and horizontal posit
 The separate CSS neck and body image still left a visible join despite matching their measured bounds. The live scrollbar now draws the stretching neck, shoulders and torso with one continuous SVG path. Moving the head changes only the top of this outline; the curved shoulders, body and feet remain anchored. Existing head artwork and keyboard/drag/native scrolling behaviour remain. The earlier body SVG is retained as source artwork but is no longer composited into the live control.
 
 Local close-ups and checks are in `evidence/giraffe-continuous/`: full/short neck views, a filled continuous shoulder join, Home/End/Home restoration, fixed body position and actual dragging at 1440×1000, 1024×720 and 901×600. Mobile keeps native scrolling. Source checks and browser-error checks passed.
+
+## Full-width artwork and one water treatment
+
+The can's droplets are already painted into `garden-play-bank.webp`. The duplicate SVG water overlay, its animation updates and unused water styles are removed. Other garden motion remains.
+
+The giraffe no longer reserves a 52px page gutter or paints a cream rail. Page surfaces extend to the viewport edge beneath the transparent control. Its head and painted neck retain pointer interaction; unpainted rail space passes clicks through to the page. Keyboard operation and mobile native scrolling remain. Local evidence in `evidence/fullwidth-water/` includes desktop/mobile full-page views, a water detail and eight-width checks for full-width imagery, absent water SVG, rail click-through, neck clicking, head dragging, existing motion and reduced-motion behaviour. The existing WordPress containers were restarted after Docker was found stopped; their theme mount and saved database were preserved.

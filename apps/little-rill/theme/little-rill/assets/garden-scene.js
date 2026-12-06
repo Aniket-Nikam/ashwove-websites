@@ -118,11 +118,10 @@
         } catch { canvas.remove(); return null; }
     }
 
-    function stop(){cancelAnimationFrame(frame);frame=0;for(const rig of rigs)rig.draw();stage.dataset.playing='false';stage.querySelector('.pouring-water').style.opacity='1';}
+    function stop(){cancelAnimationFrame(frame);frame=0;for(const rig of rigs)rig.draw();stage.dataset.playing='false';}
     function play(){
       if(!ready||!visible||document.hidden||preference.matches||frame)return;
       started=performance.now();stage.dataset.playing='true';
-      const water=stage.querySelector('.pouring-water');
       function paint(now){
         const p=((now-started)%duration)/duration,a=p*Math.PI*2,w=stage.clientWidth;
         rigs.forEach((rig,i)=>{
@@ -131,14 +130,13 @@
         });
         const transforms={boat:'translate('+Math.sin(a)*8+'px,'+Math.cos(a)*3+'px) rotate('+Math.sin(a)*2+'deg)',canopy:'rotate('+Math.sin(a)*1.2+'deg)',poppies:'rotate('+Math.sin(a+.6)*1.5+'deg)',sprig:'rotate('+Math.sin(a+.4)*2+'deg)','bird-one':'translate('+(-w*.75+p*w*1.8)+'px,'+Math.sin(a*2)*14+'px)','bird-two':'translate('+(w*.65-p*w*1.8)+'px,'+Math.sin(a*2)*10+'px)'};
         for(const [name,value] of Object.entries(transforms))stage.querySelector('.actor-'+name).style.transform=value;
-        water.style.opacity='1';water.style.strokeDashoffset=String(-p*144);
         stage.dataset.phase=p.toFixed(4);frame=requestAnimationFrame(paint);
       }frame=requestAnimationFrame(paint);
     }
     Promise.all(Array.from(stage.querySelectorAll('img')).map(image=>image.decode())).then(()=>{
         ['bird-one','bird-two'].forEach((name,index)=>{const rig=makeRig(stage.querySelector(`.actor-${name}`),3);if(rig)rigs.push(rig);});
         const playRig=makeRig(stage.querySelector('.actor-play-bank'),4);if(playRig)rigs.push(playRig);
-        ready=true;stage.querySelector('.pouring-water').style.opacity='1';hero.querySelector('.hero-art').classList.add('theatre-ready');stage.dataset.rigs=String(rigs.length);if(autoReady)play();
+        ready=true;hero.querySelector('.hero-art').classList.add('theatre-ready');stage.dataset.rigs=String(rigs.length);if(autoReady)play();
     }).catch(()=>{}); // The saved WordPress illustration remains if any asset fails.
     if('IntersectionObserver' in window)new IntersectionObserver(entries=>{
         const ratio=entries[0].intersectionRatio;

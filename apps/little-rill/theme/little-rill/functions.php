@@ -52,7 +52,6 @@ function little_rill_garden_theatre() {
     $html = '<div class="paper-theatre" aria-hidden="true"><img class="theatre-background" src="' . esc_url($base . 'garden-stage.webp') . '" alt="" width="1536" height="1024" decoding="async">';
     foreach ($parts as $part => $asset) {
         $html .= '<div class="theatre-actor actor-' . esc_attr($part) . '" data-puppet="' . esc_attr($part) . '"><img src="' . esc_url($base . $asset . '.webp') . '" alt="" decoding="async" draggable="false">';
-        if ($part === 'play-bank') $html .= '<svg class="pouring-water" viewBox="0 0 1683 935" preserveAspectRatio="none"><path class="water-streams" d="M1178 534 Q1110 558 1098 647 M1181 544 Q1134 578 1139 670 M1186 553 Q1154 586 1160 639"/><path class="water-jets" d="M1178 534 l-17 9 M1181 544 l-15 11 M1186 553 l-12 12"/></svg>';
         $html .= '</div>';
     }
     return $html . '</div><noscript><style>.hero-art .paper-theatre{opacity:1}.hero-art>picture,.hero-art>.garden-life{opacity:0}</style></noscript>';

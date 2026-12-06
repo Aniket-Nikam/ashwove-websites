@@ -6,9 +6,6 @@
 .actor-sprig{left:21%;width:15%}
 .actor-poppies{left:86%;bottom:-18%;width:26%}
 .actor-bird-two>img,.actor-bird-two>canvas{transform:scaleX(-1)}
-.pouring-water{opacity:1;stroke:#b6f0ed;stroke-width:5;filter:drop-shadow(0 1px 0 #397e8c)}
-.pouring-water .water-jets{stroke-dasharray:none;stroke-width:4}
-.pouring-water .water-streams{stroke-dasharray:10 18}
 .actor-bird-one canvas,.actor-bird-two canvas{will-change:contents}
 .sparkle-layer{z-index:120}
 .parent-heading{display:block;margin-bottom:30px}
@@ -49,7 +46,6 @@
 @media(max-width:650px){
  .hero{min-height:0}.hero-art picture>img{aspect-ratio:2 / 3.25}
  .actor-play-bank{left:1%;bottom:25%;width:99%}.actor-boat{left:7%;bottom:19%;width:23%}.actor-sprig{left:55%;width:32%}.actor-poppies{left:82%;bottom:-10%;width:35%}
- .pouring-water{stroke-width:7}.pouring-water .water-jets{stroke-width:6}
  .parent-heading{margin-bottom:24px}
  .learning-spaces{display:flex;flex-direction:column;gap:22px;padding:36px var(--space)}.learning-spaces .spaces-art{position:relative;height:auto;aspect-ratio:1.25;order:0}.learning-spaces .spaces-copy{width:100%;max-width:none;padding:26px;order:1}.learning-letters{font-size:30px}.spaces-copy h2{font-size:30px}
  .programme-list{grid-template-columns:1fr;gap:20px}.programme,.programme:last-child{padding:26px}.section-wrap{padding-top:40px;padding-bottom:40px}
