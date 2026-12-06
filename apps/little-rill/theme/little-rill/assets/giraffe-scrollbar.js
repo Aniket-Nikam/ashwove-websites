@@ -4,9 +4,10 @@
     const root = document.documentElement;
     const bar = document.createElement('div');
     bar.className = 'giraffe-scrollbar';
+    const assetBase = new URL('./images/', document.currentScript.src).href;
     bar.innerHTML = '<div class="giraffe-scroll-neck" aria-hidden="true"></div>' +
-        '<div class="giraffe-scroll-body" aria-hidden="true"><i></i><i></i><i></i></div>' +
-        '<div class="giraffe-scroll-head" role="scrollbar" tabindex="0" aria-label="Page scroll — drag the giraffe head" aria-controls="main" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="giraffe-ear" aria-hidden="true"></span><span class="giraffe-face" aria-hidden="true"></span></div>';
+        '<div class="giraffe-scroll-body" aria-hidden="true"><img src="'+assetBase+'giraffe-body.svg" alt="" draggable="false"></div>' +
+        '<div class="giraffe-scroll-head" role="scrollbar" tabindex="0" aria-label="Page scroll, drag the giraffe head" aria-controls="main" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><img src="'+assetBase+'giraffe-head.svg" alt="" draggable="false"></div>';
     document.body.append(bar);
     const head = bar.querySelector('[role=scrollbar]');
     const neck = bar.querySelector('.giraffe-scroll-neck');
@@ -14,7 +15,7 @@
     const maximum = () => Math.max(0, root.scrollHeight - innerHeight);
     const geometry = () => {
         const rect = bar.getBoundingClientRect();
-        return { top: rect.top + 10, length: Math.max(1, rect.height - 86) };
+        return { top: rect.top + 10, length: Math.max(1, rect.height - 118) };
     };
     function update() {
         scheduled = false;
@@ -25,8 +26,8 @@
         if (!active) return;
         const headTop=10+progress*geometry().length;
         head.style.top=headTop+'px';
-        neck.style.top=(headTop+26)+'px';
-        neck.style.height=Math.max(8,bar.clientHeight-48-headTop-26)+'px';
+        neck.style.top=(headTop+43)+'px';
+        neck.style.height=Math.max(8,bar.clientHeight-58-headTop-43)+'px';
         head.setAttribute('aria-valuenow', String(Math.round(progress * 100)));
         head.setAttribute('aria-valuetext', Math.round(progress * 100) + '% of page');
     }

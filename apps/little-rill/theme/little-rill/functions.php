@@ -43,23 +43,28 @@ add_filter('render_block_core/group', static function ($html, $block) {
     if (str_contains($block['attrs']['className'] ?? '', 'spaces-copy')) {
         $html = preg_replace('/(<div\b[^>]*>)/', '$1<span class="learning-letters" aria-hidden="true">Aa Bb Cc</span>', $html, 1);
     }
+    if (str_contains($block['attrs']['className'] ?? '', 'parent-heading')) {
+        $sky = '<svg class="parent-skies" viewBox="0 0 300 105" aria-hidden="true" focusable="false"><g class="sky-moon"><path d="M90 12C62 13 47 37 54 60C61 86 90 96 112 81C87 82 69 66 70 46C70 32 78 20 90 12Z" fill="#f4d476" stroke="#bd8445" stroke-width="1.5"/><path d="M63 49q3 4 6 0m8 14q-7 6-12-1" fill="none" stroke="#173e32" stroke-width="2.5" stroke-linecap="round"/><circle cx="61" cy="61" r="3" fill="#e99078"/></g><g class="sky-star"><path d="m153 12 10 22 25 3-18 17 4 25-21-12-22 12 5-25-18-17 25-3Z" fill="#f5d887" stroke="#bd8445" stroke-width="1.5"/><path d="M144 45v3m17-3v3m-18 8q10 11 19 0" stroke="#173e32" stroke-width="2.5" stroke-linecap="round" fill="none"/><circle cx="139" cy="54" r="3" fill="#e99078"/><circle cx="166" cy="54" r="3" fill="#e99078"/></g><g class="sky-star sky-small"><path d="m233 39 7 14 16 2-12 11 3 16-14-8-15 8 3-16-12-11 17-2Z" fill="#e9a28b" stroke="#b16d4f" stroke-width="1.5"/><path d="M228 60v2m10-2v2m-10 6q6 6 11 0" stroke="#173e32" stroke-width="2" fill="none" stroke-linecap="round"/></g></svg>';
+        $html = preg_replace('/(<p(?:\s[^>]*)?>[^<]*<\/p>)(\s*<\/div>)$/s', '<div class="parent-reassurance">' . $sky . '$1</div>$2', $html, 1);
+    }
     return $html;
 }, 10, 2);
 
 function little_rill_garden_theatre() {
     $base = get_template_directory_uri() . '/assets/images/';
-    $parts = ['canopy' => 'puppet-canopy', 'stones' => 'puppet-stones', 'builders' => 'builders', 'yellow' => 'puppet-yellow', 'boat' => 'paper-boat', 'poppies' => 'puppet-poppies', 'sprig' => 'paper-sprig', 'bird-one' => 'paper-bird', 'bird-two' => 'paper-bird'];
+    $parts = ['canopy' => 'puppet-canopy', 'play-bank' => 'garden-play-bank', 'boat' => 'paper-boat', 'poppies' => 'puppet-poppies', 'sprig' => 'paper-sprig', 'bird-one' => 'paper-bird', 'bird-two' => 'paper-bird'];
     $html = '<div class="paper-theatre" aria-hidden="true"><img class="theatre-background" src="' . esc_url($base . 'garden-stage.webp') . '" alt="" width="1536" height="1024" decoding="async">';
     foreach ($parts as $part => $asset) {
         $html .= '<div class="theatre-actor actor-' . esc_attr($part) . '" data-puppet="' . esc_attr($part) . '"><img src="' . esc_url($base . $asset . '.webp') . '" alt="" decoding="async" draggable="false">';
-        if ($part === 'yellow') $html .= '<svg class="pouring-water" viewBox="0 0 726 936" preserveAspectRatio="none"><path class="water-streams" d="M12 646 C-12 671 -22 718 -25 788 M22 628 C-5 656 -12 705 -12 770 M32 609 C4 638 -2 682 3 746 M41 595 C17 623 14 667 20 724"/><path class="water-jets" d="M12 646 l-8 15 M22 628 l-9 16 M32 609 l-9 16 M41 595 l-8 14"/></svg>';
+        if ($part === 'play-bank') $html .= '<svg class="pouring-water" viewBox="0 0 1683 935" preserveAspectRatio="none"><path class="water-streams" d="M1178 534 Q1110 558 1098 647 M1181 544 Q1134 578 1139 670 M1186 553 Q1154 586 1160 639"/><path class="water-jets" d="M1178 534 l-17 9 M1181 544 l-15 11 M1186 553 l-12 12"/></svg>';
         $html .= '</div>';
     }
-    return $html . '</div>';
+    return $html . '</div><noscript><style>.hero-art .paper-theatre{opacity:1}.hero-art>picture,.hero-art>.garden-life{opacity:0}</style></noscript>';
 }
 
 add_filter('render_block_core/image', static function ($html, $block) {
     if (str_contains($block['attrs']['className'] ?? '', 'hero-art')) {
+        $html = preg_replace('/\balt="[^"]*"/', 'alt="An imagined paper-cut garden: children build a block house together on a woven mat, while a friend waters seedlings beside the stream."', $html, 1);
         $mobile = wp_get_attachment_url((int) get_option('little_rill_mobile_art'));
         if ($mobile) {
             $html = preg_replace('/(<img\b[^>]*>)/', '<picture><source media="(max-width: 650px)" srcset="' . esc_url($mobile) . '">$1</picture>', $html, 1);

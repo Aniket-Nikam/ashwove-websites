@@ -55,7 +55,16 @@
               head=(1.-smoothstep(.45,.59,p.y))*smoothstep(.10,.25,p.x);
               arm=(1.-smoothstep(.53,.76,p.x))*smoothstep(.48,.59,p.y)*(1.-smoothstep(.83,.92,p.y));
             }
-            if(u_kind>2.5) {
+            if(u_kind>3.5) {
+              // Only the children's heads move: the mat, knees, hands, can and
+              // seedling tray keep their shared contact with the garden bank.
+              float boy=1.-smoothstep(.72,1.,length((p-vec2(.22,.27))/vec2(.12,.20)));
+              float girl=1.-smoothstep(.72,1.,length((p-vec2(.45,.30))/vec2(.14,.20)));
+              float gardener=1.-smoothstep(.72,1.,length((p-vec2(.84,.25))/vec2(.13,.22)));
+              p=mix(p,turn(p,vec2(.24,.43),u_pose.x),boy);
+              p=mix(p,turn(p,vec2(.45,.44),-u_pose.x*.8),girl);
+              p=mix(p,turn(p,vec2(.83,.46),u_pose.y),gardener);
+            } else if(u_kind>2.5) {
               float wing=(1.-smoothstep(.51,.62,p.y))*(1.-smoothstep(.57,.68,p.x))*smoothstep(.21,.29,p.x);
               vec2 folded=vec2(p.x+(p.y-.56)*u_pose.y,.56+(p.y-.56)*u_pose.x);
               p=mix(p,folded,wing);
@@ -64,7 +73,7 @@
             p=mix(p,turn(p,shoulder,u_pose.y),arm);
             p.y-=u_pose.z*sin(3.14159*clamp(p.y/.93,0.,1.));
             }
-            p=p*.91+vec2(.045);
+            if(u_kind<3.5)p=p*.91+vec2(.045);
             gl_Position=vec4(p.x*2.-1.,1.-p.y*2.,0.,1.);
           }`;
         const fragment = 'precision mediump float; varying vec2 v_uv; uniform sampler2D u_image; void main(){gl_FragColor=texture2D(u_image,v_uv);}';
@@ -94,11 +103,11 @@
             const pose=gl.getUniformLocation(program,'u_pose');
             const restArm=[.015,-.16,-.03][kind] ?? 0;
             let current=[0,restArm,0];
-            function draw(head=(kind>2.5?1:0),arm=restArm,breath=0) {
+            function draw(head=(kind===3?1:0),arm=restArm,breath=0) {
                 current=[head,arm,breath]; gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.uniform3f(pose,head,arm,breath);gl.drawArrays(gl.TRIANGLES,0,points.length/2);
             }
             function resize() {
-                const width=Math.max(1,Math.round(actor.clientWidth*1.1*Math.min(devicePixelRatio,2)));
+                const width=Math.max(1,Math.round(actor.clientWidth*(kind===4?1:1.1)*Math.min(devicePixelRatio,2)));
                 const height=Math.max(1,Math.round(width*image.naturalHeight/image.naturalWidth));
                 if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height;gl.viewport(0,0,width,height);draw(...current);}
             }
@@ -116,8 +125,11 @@
       const water=stage.querySelector('.pouring-water');
       function paint(now){
         const p=((now-started)%duration)/duration,a=p*Math.PI*2,w=stage.clientWidth;
-        rigs.forEach((rig,i)=>{const flap=.67+.33*Math.cos(a*12+i*Math.PI);rig.draw(flap,.12*Math.sin(a*12+i*Math.PI),0);rig.actor.dataset.wing=flap.toFixed(3);});
-        const transforms={builders:'translateY('+Math.sin(a)*1.8+'px) rotate('+Math.sin(a)*.35+'deg)',boat:'translate('+Math.sin(a)*8+'px,'+Math.cos(a)*3+'px) rotate('+Math.sin(a)*2+'deg)',canopy:'rotate('+Math.sin(a)*1.2+'deg)',poppies:'rotate('+Math.sin(a+.6)*1.5+'deg)',sprig:'rotate('+Math.sin(a+.4)*2+'deg)',yellow:'rotate('+Math.sin(a)*1.5+'deg)','bird-one':'translate('+(-w*.75+p*w*1.8)+'px,'+Math.sin(a*2)*14+'px)','bird-two':'translate('+(w*.65-p*w*1.8)+'px,'+Math.sin(a*2)*10+'px)'};
+        rigs.forEach((rig,i)=>{
+          if(rig.kind===4){rig.draw(Math.sin(a)*.018,Math.sin(a+.8)*.014,0);return;}
+          const flap=.67+.33*Math.cos(a*12+i*Math.PI);rig.draw(flap,.12*Math.sin(a*12+i*Math.PI),0);rig.actor.dataset.wing=flap.toFixed(3);
+        });
+        const transforms={boat:'translate('+Math.sin(a)*8+'px,'+Math.cos(a)*3+'px) rotate('+Math.sin(a)*2+'deg)',canopy:'rotate('+Math.sin(a)*1.2+'deg)',poppies:'rotate('+Math.sin(a+.6)*1.5+'deg)',sprig:'rotate('+Math.sin(a+.4)*2+'deg)','bird-one':'translate('+(-w*.75+p*w*1.8)+'px,'+Math.sin(a*2)*14+'px)','bird-two':'translate('+(w*.65-p*w*1.8)+'px,'+Math.sin(a*2)*10+'px)'};
         for(const [name,value] of Object.entries(transforms))stage.querySelector('.actor-'+name).style.transform=value;
         water.style.opacity='1';water.style.strokeDashoffset=String(-p*144);
         stage.dataset.phase=p.toFixed(4);frame=requestAnimationFrame(paint);
@@ -125,6 +137,7 @@
     }
     Promise.all(Array.from(stage.querySelectorAll('img')).map(image=>image.decode())).then(()=>{
         ['bird-one','bird-two'].forEach((name,index)=>{const rig=makeRig(stage.querySelector(`.actor-${name}`),3);if(rig)rigs.push(rig);});
+        const playRig=makeRig(stage.querySelector('.actor-play-bank'),4);if(playRig)rigs.push(playRig);
         ready=true;stage.querySelector('.pouring-water').style.opacity='1';hero.querySelector('.hero-art').classList.add('theatre-ready');stage.dataset.rigs=String(rigs.length);if(autoReady)play();
     }).catch(()=>{}); // The saved WordPress illustration remains if any asset fails.
     if('IntersectionObserver' in window)new IntersectionObserver(entries=>{

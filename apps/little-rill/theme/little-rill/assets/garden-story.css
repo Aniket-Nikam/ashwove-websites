@@ -1,12 +1,22 @@
-/* Shared building activity, a separate boat, and visible spout-to-river water. */
-.actor-builders{left:45%;bottom:19%;width:36%;z-index:7;transform-origin:50% 90%}
-.actor-boat{left:40%;bottom:6%;width:10%}
-.actor-sprig{left:27%;width:15%}
-.actor-yellow{bottom:17%}
-.pouring-water{stroke:#479eb4;stroke-width:5;filter:drop-shadow(0 1px 0 #fff9)}
+/* A 25% taller picture-book stage makes room for one grounded garden bank. */
+.hero{min-height:clamp(775px,min(60vw,calc((100svh - 88px)*1.25)),1150px)}
+.actor-play-bank{left:40%;bottom:12%;width:59%;z-index:7;transform:none}
+.actor-play-bank canvas{left:0;top:0;width:100%;height:100%}
+.actor-boat{left:18%;bottom:6%;width:10%}
+.actor-sprig{left:21%;width:15%}
+.actor-poppies{left:86%;bottom:-18%;width:26%}
+.actor-bird-two>img,.actor-bird-two>canvas{transform:scaleX(-1)}
+.pouring-water{opacity:1;stroke:#b6f0ed;stroke-width:5;filter:drop-shadow(0 1px 0 #397e8c)}
 .pouring-water .water-jets{stroke-dasharray:none;stroke-width:4}
-.pouring-water .water-streams{stroke-dasharray:12 6}
+.pouring-water .water-streams{stroke-dasharray:10 18}
 .actor-bird-one canvas,.actor-bird-two canvas{will-change:contents}
+.sparkle-layer{z-index:120}
+.parent-reassurance{align-self:center;display:flex;align-items:center;gap:18px}
+.parent-reassurance>p{margin:0;max-width:25ch;font-size:18px;line-height:1.6}
+.parent-skies{width:190px;flex:0 0 190px;height:auto;overflow:visible}
+.sky-star,.sky-moon{transform-box:fill-box;transform-origin:center;animation:sky-sway 5s ease-in-out infinite alternate}
+.sky-moon{animation-delay:-2s}.sky-small{animation-delay:-3s}
+@keyframes sky-sway{from{transform:translateY(0) rotate(-3deg)}to{transform:translateY(-4px) rotate(3deg)}}
 
 /* No tall, empty stage under the editorial vignette. */
 .learning-spaces{display:grid;grid-template-columns:1.05fr 1fr;align-items:center;gap:36px;min-height:0;padding:48px var(--space);background:#e4ead4}
@@ -36,12 +46,14 @@
 .visit-form>button[type=submit]{grid-column:1;justify-self:start;align-self:start;margin:0}.visit-form .form-result{grid-column:1/-1;border-radius:18px;margin:0;padding:18px;background:#d8e8b5;border:1px solid #8fa66b}
 .visit-form .visit-reset{grid-column:1/-1;margin:0}.visit-form fieldset{margin-bottom:0}.radio-choice{background:#f5e9c4}.radio-choice:nth-of-type(2){background:#d2e5db}
 .visit-preview-programme{font-size:clamp(24px,2.4vw,31px)}
-@media(max-width:1000px) and (min-width:651px){.actor-builders{left:43%;width:39%}.learning-spaces{gap:24px}.learning-spaces .spaces-copy{padding:24px}}
+@media(max-width:1000px) and (min-width:651px){.actor-play-bank{left:33%;bottom:10%;width:66%}.learning-spaces{gap:24px}.learning-spaces .spaces-copy{padding:24px}.parent-reassurance{gap:8px}.parent-skies{width:130px;flex-basis:130px}}
 @media(max-width:650px){
- .actor-builders{left:9%;bottom:29%;width:67%}.actor-boat{left:18%;bottom:18%;width:23%}.actor-yellow{left:74%;bottom:19%;width:24%}.actor-sprig{left:40%;width:32%}
+ .hero{min-height:0}.hero-art picture>img{aspect-ratio:2 / 3.25}
+ .actor-play-bank{left:1%;bottom:25%;width:98%}.actor-boat{left:7%;bottom:19%;width:23%}.actor-sprig{left:55%;width:32%}.actor-poppies{left:82%;bottom:-10%;width:35%}
  .pouring-water{stroke-width:7}.pouring-water .water-jets{stroke-width:6}
+ .parent-reassurance{gap:6px;flex-direction:row-reverse;justify-content:flex-end}.parent-skies{width:125px;flex:0 0 125px}.parent-reassurance>p{font-size:17px;flex:1}.parent-heading{margin-bottom:24px}
  .learning-spaces{display:flex;flex-direction:column;gap:22px;padding:36px var(--space)}.learning-spaces .spaces-art{position:relative;height:auto;aspect-ratio:1.25;order:0}.learning-spaces .spaces-copy{width:100%;max-width:none;padding:26px;order:1}.learning-letters{font-size:30px}.spaces-copy h2{font-size:30px}
  .programme-list{grid-template-columns:1fr;gap:20px}.programme,.programme:last-child{padding:26px}.section-wrap{padding-top:40px;padding-bottom:40px}
  .visit-copy{display:block;margin-bottom:26px}.visit-copy h2{margin-bottom:18px}.visit-copy>p:not(.section-kicker){font-size:19px}.visit-form{display:block;padding:26px 22px}.visit-form .form-note{margin-bottom:24px}.visit-form .form-fields{margin-bottom:24px}.visit-preview{padding:22px;margin-bottom:24px}.visit-form .form-result{margin-top:20px}.visit-form .visit-reset{margin-top:16px}
 }
-@media(prefers-reduced-motion:reduce){.day-scene figure img,.spaces-art img{animation:none!important;transform:none}}
+@media(prefers-reduced-motion:reduce){.day-scene figure img,.spaces-art img,.sky-star,.sky-moon{animation:none!important;transform:none}}

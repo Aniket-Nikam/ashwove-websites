@@ -100,3 +100,9 @@ The foreground river-bank overlay reuses `garden-stage.webp` through a CSS clipp
 The later founder refinement adds two original built-in image_gen assets: `theme/little-rill/assets/images/builders-master.png` / `builders.webp` and `discovery-corner-master.png` / `discovery-corner.webp`. The first uses the existing fictional children as character/material references and shows both building one block structure. The second is a different nature-learning still life. Exact prompts, references, paths and export settings are in `theme/little-rill/assets/story-artwork-prompts.json`. The PNG masters are retained; WebP exports preserve transparency where present. No paid asset or API was used.
 
 The new discovery corner was also imported into the local WordPress Media Library and only its native homepage image block changed. The garden pair replaces the previous two separate floating-hand puppets. Existing paper bird artwork is animated with a wing-weighted WebGL mesh; no third-party bird asset was added.
+
+## Final grounded garden composition
+
+The revised hero uses `theme/little-rill/assets/images/garden-play-bank-master.png` and its transparent `garden-play-bank.webp` export. Built-in image_gen created the coherent bank, woven mat, three fictional children and seedling planter using the earlier artwork as references. It replaces the isolated stones and separate child sprites in the live hero. Exact prompt, reference paths and export settings are in `theme/little-rill/assets/garden-final-prompts.json`. No asset purchases or CLI/API fallback were used. Earlier masters remain preserved.
+
+`giraffe-head.svg` and `giraffe-body.svg` are original editable vector artwork for the existing scrollbar. The parent heading's smiling moon and stars are original inline vectors in `functions.php`. No external illustration library or font was added.
