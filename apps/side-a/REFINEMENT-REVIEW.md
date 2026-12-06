@@ -22,3 +22,16 @@ Live source: `apps/side-a/public/`, served directly at http://127.0.0.1:8096/. E
 The native recording's real ended event was exercised by seeking near its end. Full continuous five-minute listening, physical-device/screen-reader and Safari/Firefox testing remain. Spotify's natural preview-end event remains provider-dependent and is not claimed verified. Audio fades apply to native playback; the Spotify iframe API has no volume control. The CSS turntable and silent browser recordings do not claim frame-perfect audiovisual synchronization.
 
 Human music source/licence details: `docs/MUSIC-RIGHTS.md` and `docs/aria-provenance.json`. No new generated images, paid assets, public deployment or customer contact.
+# Tactile listening refinement — 6 December 2026
+
+Founder requested more consistent readable type, tighter spacing, matched selected-record/player cards, full local playback controls, smoother music-related ticket motion, a themed form and a draggable record with inertia and sound.
+
+- Kept the existing cobalt record-club identity, four real releases and official Spotify integration. Shared type roles use 18px reading text, 16px controls and 14px supporting text. Section spacing is reduced. Equal grid sizing matches both equipment panels on desktop and mobile.
+- The local CC0 performance supports play/pause, ±10 seconds, a seek timeline, actual elapsed/total time and adjustable volume. The chosen volume survives playback restarts and fade-ins. Spotify timestamps come from its playback events; external seeking and volume are disabled with an explanation. Spotify's documented embed API has no volume method and documents `seek` for episodes, so the official music-player controls remain the authority.
+- Tickets ease from their resting angle on hover/focus, with a moving equalizer motif and directional arrow. A conflicting generic reveal transform was removed from their cascade. The form has a cobalt admission masthead, matching controls and a perforated sample ticket; its old internal rotation was removed.
+- The form-side disc supports pointer capture, circular dragging, inertial deceleration, keyboard flicks/arrows, Escape/Stop, and piano/electro/silent choices. Main playback and the interactive disc silence one another. Reduced-motion mode disables inertia and sound. Backgrounding the page stops both.
+- Local preview: http://127.0.0.1:8096/ from `apps/side-a/server.cjs`, serving this checkout's `public/` directly, without a build step. No public deployment.
+
+Validation: source check and syntax checks; real Chromium at 1440×900, 1024, 768, 390×844 and 320×844; equal panel geometry, no horizontal overflow, local audio controls, provider selection, form confirmation/reset, pointer/keyboard inertia and reduced-motion fallback. Axe WCAG A/AA checks found zero violations on desktop and mobile. Local review captures and detailed results are in ignored `evidence/ritual-refinement/`.
+
+Limits: familiar-track playback is still subject to Spotify's region/account/preview rules. Sound lifecycles are verified programmatically; the motion review video is silent. Touch layout is tested in Chromium emulation, not on physical iOS/Android hardware. Founder visual approval remains pending.
