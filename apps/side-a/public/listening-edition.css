@@ -1,5 +1,5 @@
 /* SIDE A listening edition. Cobalt, ink and paper; music is the opening subject. */
-:root{--edition-paper:#f4f5f2;--edition-blue:#293fe5;--edition-tint:#e3e8f6}
+:root{--edition-paper:#f4f5f2;--edition-blue:var(--blue);--edition-tint:#e3e8f6}
 .section{padding-top:64px;padding-bottom:64px}
 .music-hero{height:auto;min-height:640px;max-height:none;display:grid;grid-template-columns:1fr 1.05fr;background:var(--edition-paper);padding-bottom:68px}
 .music-hero .hero-copy{grid-column:1;grid-row:1;text-align:left;padding:64px 32px 70px var(--space);align-self:center;z-index:1}

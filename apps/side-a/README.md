@@ -21,3 +21,5 @@ Three staggered, perforated ticket cards respond to entrance, hover and keyboard
 Music and artwork credits are accessible from the footer, instead of a loose caption below the player. Original artwork prompts, verified commercial-release metadata, performer credit and licence records are in `docs/`. Font licences are beside the fonts. Aria's cobalt sleeve is SIDE A artwork, not the performer's original release cover.
 
 See `REFINEMENT-REVIEW.md` for checks, evidence and remaining limitations. No public deployment is configured or authorized.
+
+Playback and responsive audit fixes, verified cases and limitations: `AUDIT-FIX-REVIEW.md`. The optional browser race regression test runs with `npm run test:browser`; see `tests/README.md` for development-tool setup.
