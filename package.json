@@ -1,0 +1,14 @@
+{
+  "name": "ashwove-websites",
+  "private": true,
+  "workspaces": [
+    "apps/side-a"
+  ],
+  "scripts": {
+    "start:side-a": "npm run start --workspace=@ashwove/side-a",
+    "check": "node scripts/check.cjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

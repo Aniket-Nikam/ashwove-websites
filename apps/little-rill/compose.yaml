@@ -1,0 +1,60 @@
+name: ash-showcase-little-rill
+services:
+  db:
+    image: mariadb:10.11.20@sha256:aed943ea1f5904cc600bc1459fb25fe09b1a4cf76b6c1ef9a65af57a8b9f1738
+    restart: "no"
+    environment:
+      MARIADB_DATABASE: little_rill
+      MARIADB_USER: little_rill
+      MARIADB_PASSWORD_FILE: /run/secrets/db_password
+      MARIADB_ROOT_PASSWORD_FILE: /run/secrets/db_root_password
+    secrets: [db_password, db_root_password]
+    volumes: [db_data:/var/lib/mysql]
+    networks: [database]
+    healthcheck:
+      test: [CMD, healthcheck.sh, --connect, --innodb_initialized]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+    mem_limit: 768m
+  wordpress:
+    image: wordpress:7.1.5-php8.3-apache@sha256:5514072bf6fadd563e98959724880fbc0afb99455a8644e878d373aabf7706d5
+    restart: "no"
+    depends_on:
+      db: {condition: service_healthy}
+    ports: ["127.0.0.1:8097:80"]
+    environment:
+      WORDPRESS_DB_HOST: db
+      WORDPRESS_DB_NAME: little_rill
+      WORDPRESS_DB_USER: little_rill
+      WORDPRESS_DB_PASSWORD_FILE: /run/secrets/db_password
+      WORDPRESS_CONFIG_EXTRA: |
+        define('WP_ENVIRONMENT_TYPE', 'local');
+        define('DISABLE_WP_CRON', true);
+        define('WP_HTTP_BLOCK_EXTERNAL', true);
+        define('DISALLOW_FILE_EDIT', true);
+        define('WP_AUTO_UPDATE_CORE', false);
+    secrets: [db_password, admin_password]
+    volumes:
+      - wp_data:/var/www/html
+      - ./theme/little-rill:/var/www/html/wp-content/themes/little-rill
+      - ./mu-plugins/local-isolation.php:/var/www/html/wp-content/mu-plugins/local-isolation.php:ro
+      - receipt_data:/var/lib/little-rill-receipts
+    networks: [database, frontend]
+    healthcheck:
+      test: [CMD, php, -r, "exit(@fsockopen('127.0.0.1',80) ? 0 : 1);"]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+    mem_limit: 768m
+secrets:
+  db_password: {file: ./secrets/db_password.txt}
+  db_root_password: {file: ./secrets/db_root_password.txt}
+  admin_password: {file: ./secrets/admin_password.txt}
+volumes:
+  db_data:
+  wp_data:
+  receipt_data:
+networks:
+  database: {internal: true}
+  frontend: {driver: bridge}

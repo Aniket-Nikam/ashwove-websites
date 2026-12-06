@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>SIDE A · Make room for music.</title>
+  <meta name="description" content="An independent listening room, a record club, and a reason to slow down. Explore the SIDE A concept.">
+  <meta name="theme-color" content="#f4f5f2">
+  <link rel="icon" href="assets/blue-thumb.webp" type="image/webp">
+  <link rel="preload" href="assets/barlow.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="preload" href="assets/room.webp" as="image" fetchpriority="high">
+  <link rel="stylesheet" href="style.css"><link rel="stylesheet" href="typography.css"><link rel="stylesheet" href="collections.css"><script src="app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <a href="#" class="wordmark" aria-label="Side A home">SIDE <span>A</span></a>
+  <span class="brand-note">A listening room.<br>A different kind of club.</span>
+  <nav aria-label="Main navigation" id="navigation"><a href="#room">The room</a><a href="#rotation">On rotation</a><a href="#sessions">Gatherings</a></nav>
+  <a class="button small" href="#visit">Find your seat</a>
+  <button class="menu-toggle" aria-controls="navigation" aria-expanded="false" aria-label="Open menu"><span></span><span></span></button>
+</header>
+<main id="main">
+  <section class="hero" aria-labelledby="hero-title">
+    <img class="hero-room" src="assets/room.webp" width="1536" height="1024" alt="A sunlit listening room with walnut speakers, a silver turntable and an orange lounge chair." fetchpriority="high">
+    <div class="hero-copy"><p class="eyebrow">Independent ears. Shared discoveries.</p><h1 id="hero-title">GOOD MUSIC.<br>BETTER COMPANY.</h1><p>A space to slow down, drop the needle,<br>and hear something that stays with you.</p></div>
+    <div class="room-sound"><button id="room-sound" class="sound-switch" aria-pressed="false"><span class="sound-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>Hear the room</span></button><span>Sound starts with you.</span></div>
+    <div class="hero-foot"><span>Put the world on the other side.</span><a href="#rotation">Find your next favourite</a><span class="format">ANALOGUE FEELING. OPEN MINDS.</span></div>
+  </section>
+
+  <section class="intro section" id="room">
+    <div class="intro-title reveal"><p class="eyebrow">Come for a record. Stay for a while.</p><h2>Some things<br>deserve your<br> <span>undivided attention.</span></h2></div>
+    <div class="intro-note reveal"><div class="little-record" aria-hidden="true"><span>A</span></div><p>One great record. A proper sound system. A room full of people who are glad to be here.</p><p>We’re imagining a place for the kind of listening that gets lost between notifications. No skipping. No rushing. Just the good stuff, from the first groove to the last.</p><a class="text-link" href="#sessions">Meet your kind of evening</a></div>
+  </section>
+
+  <section class="rotation section" id="rotation" aria-labelledby="rotation-title">
+    <div class="section-top reveal"><div><p class="eyebrow">The selector’s shelf</p><h2 id="rotation-title">In good rotation.</h2></div><p>Rock, dance and feel-good pop.<br> Choose a sleeve. Give it a spin.</p></div>
+    <div class="listening-console">
+      <div class="sleeve-wall" role="group" aria-label="Choose a record">
+        <button class="sleeve selected release-sleeve" data-record="0" aria-pressed="true"><span class="sleeve-art"><span class="sleeve-vinyl" aria-hidden="true"></span><img src="https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e02db89b08034de626ebee6823d" width="300" height="300" alt="Dookie, the original Green Day release artwork" loading="lazy"></span><span class="sleeve-caption"><b>Basket Case</b><small>Green Day · Rock</small></span></button>
+        <button class="sleeve release-sleeve" data-record="1" aria-pressed="false"><span class="sleeve-art"><span class="sleeve-vinyl" aria-hidden="true"></span><img src="https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e02e14f11f796cef9f9a82691a7" width="300" height="300" alt="True, the original Avicii release artwork" loading="lazy"></span><span class="sleeve-caption"><b>Wake Me Up</b><small>Avicii · EDM</small></span></button>
+        <button class="sleeve release-sleeve" data-record="2" aria-pressed="false"><span class="sleeve-art"><span class="sleeve-vinyl" aria-hidden="true"></span><img src="https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e02926f43e7cce571e62720fd46" width="300" height="300" alt="Unorthodox Jukebox, the original Bruno Mars release artwork" loading="lazy"></span><span class="sleeve-caption"><b>Treasure</b><small>Bruno Mars · Pop</small></span></button>
+      </div>
+      <div class="deck-grid">
+        <div class="record-info"><div class="record-notes" aria-live="polite" aria-atomic="true"><div class="record-heading"><span class="eyebrow">Selected record</span><span id="record-number">01 / 03</span></div><h3 id="record-title">Basket Case</h3><p id="record-artist">Green Day</p><p id="record-description">Three minutes of restless guitar energy. Start with the volume low, find your favourite seat, and let the room wake up.</p><span id="record-mood" class="mood">Rock · Pop-punk · Turn it up</span><p class="music-credit"><span id="music-credit">From Dookie</span><a id="music-source" href="https://open.spotify.com/track/6L89mwZXSOwYl76YXfX13s" target="_blank" rel="noopener noreferrer">Full track on Spotify ↗</a></p></div>
+          <div id="spotify-panel" class="spotify-panel"><p class="eyebrow">Listen here</p><p id="spotify-status" class="spotify-status" role="status">Load the official player to listen here.</p><div id="spotify-shell"><div id="spotify-embed"></div></div><button id="load-spotify" class="text-link" type="button">Load Spotify player</button><p class="stream-note">Preview length and full-track access are set by Spotify.</p></div>
+        </div>
+        <div class="turntable" aria-label="Interactive turntable">
+          <div class="deck-brand">SIDE A <span>DIRECT DRIVE / STEREO</span></div>
+          <div class="platter" aria-hidden="true"><div class="record-disc"><div class="record-label"><img src="assets/blue-thumb.webp" alt="" id="disc-cover" loading="lazy"><span>SIDE A<br><b id="disc-title">BASKET CASE</b></span><i></i></div></div><div class="spindle"></div></div>
+          <div class="tonearm" aria-hidden="true"><span class="pivot"></span><span class="arm-shaft"></span><span class="cartridge"></span></div>
+          <div class="deck-controls"><button id="play" class="play-button" aria-label="Play record: Basket Case by Green Day" aria-pressed="false"><span class="play-glyph" aria-hidden="true"></span><span id="play-text">Play record</span></button><div class="speed">33⅓<br><span>RPM</span></div><div class="level" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div></div>
+          <p id="playback-message" class="playback-message" hidden>The record could not start. Try again, or open the artist’s release.</p>
+        </div>
+      </div>
+      <p id="audio-status" class="sr-only" role="status"></p><p class="sleeve-disclaimer">Original release artwork. Artists retain their music and artwork rights.</p>
+    </div>
+  </section>
+
+  <section class="gatherings section" id="sessions" aria-labelledby="sessions-title">
+    <div class="gathering-intro reveal"><p class="eyebrow">A few good ways to spend an evening</p><h2 id="sessions-title">Same room.<br>Different frequencies.</h2><p>Bring a friend, bring a record,<br>or just bring yourself.</p></div>
+    <div class="session-list">
+      <article class="session reveal"><div class="session-time"><b>THU</b><span>After hours</span></div><div><h3>The whole side</h3><p>One album, all the way through. A little context before it starts. A good conversation when it ends.</p><span>Guided listening · 75 minutes</span></div><button class="session-book" data-session="The whole side" aria-label="Choose The whole side gathering">Find a seat<span aria-hidden="true">+</span></button></article>
+      <article class="session reveal"><div class="session-time"><b>SAT</b><span>Slow mornings</span></div><div><h3>Coffee &amp; deep cuts</h3><p>Soft light. Fresh coffee. Records you didn’t know you needed. There’s no wrong time to arrive.</p><span>Open listening · Drop in</span></div><button class="session-book" data-session="Coffee & deep cuts" aria-label="Choose Coffee and deep cuts gathering">Find a seat<span aria-hidden="true">+</span></button></article>
+      <article class="session reveal"><div class="session-time"><b>SUN</b><span>Bring your own</span></div><div><h3>What’s your record?</h3><p>The one you always come back to. Bring it along, tell us why, and give someone else a new favourite.</p><span>Community selections · 90 minutes</span></div><button class="session-book" data-session="What’s your record?" aria-label="Choose What's your record gathering">Find a seat<span aria-hidden="true">+</span></button></article>
+    </div>
+    <p class="concept-note">An imagined programme for the SIDE A concept. These are sample gatherings, not live events.</p>
+  </section>
+
+  <section class="interlude" aria-label="The art of listening"><img src="assets/detail.webp" alt="The silver tonearm of a turntable resting on the fine grooves of a vinyl record." width="1536" height="1024" loading="lazy"><div class="interlude-note reveal"><span class="eyebrow">Our only house rule</span><p>Be here.<br>Really here.</p><span>The rest can wait until side B.</span></div></section>
+
+  <section class="visit section" id="visit" aria-labelledby="visit-title">
+    <div class="visit-heading reveal"><p class="eyebrow">There’s a place for you</p><h2 id="visit-title">Pull up<br>a chair.</h2><p>Good ears. Open minds.<br>No encyclopaedic music knowledge required.</p><div class="visit-disc" aria-hidden="true"><div>A seat.<br>A side.<br>A little time.</div></div></div>
+    <div class="visit-paper"><form id="seat-form" novalidate><p class="eyebrow">Your next listening ritual</p><label for="gathering">Pick your kind of gathering</label><select id="gathering" name="gathering" required><option value="">Choose a gathering</option><option>The whole side</option><option>Coffee &amp; deep cuts</option><option>What’s your record?</option></select><p class="field-error" id="gathering-error" hidden>Choose a gathering to plan your visit.</p><fieldset><legend>Who’s coming along?</legend><div class="party-choices"><label><input type="radio" name="party" value="Just me" checked><span>Just me</span></label><label><input type="radio" name="party" value="Me + a friend"><span>Me + a friend</span></label><label><input type="radio" name="party" value="A little group"><span>A little group</span></label></div></fieldset><div class="seat-ticket" aria-live="polite"><span>YOUR SIDE A MOMENT</span><b id="ticket-title">A little time, well spent.</b><span id="ticket-party">Choose a gathering to get started.</span></div><button class="button" type="submit">Save my sample seat</button><p class="form-note">This is a design concept. No booking, payment or personal details. Your selection stays in this browser.</p></form><div class="confirmation" id="confirmation" hidden tabindex="-1"><div class="confirmation-record" aria-hidden="true">A</div><p class="eyebrow">You’re in good company</p><h3>Consider this<br>your seat.</h3><p id="confirmation-detail"></p><p>A little time set aside for a whole lot of music. This sample plan is saved on this device; no real seat has been reserved.</p><button class="text-link" id="plan-again">Plan another evening</button></div></div>
+  </section>
+</main>
+<footer class="site-footer"><div class="footer-line"><a class="wordmark" href="#">SIDE <span>A</span></a><p>Make room for music.</p><a href="#main" class="text-link">Back to the beginning</a></div><div class="footer-bottom"><span>An original Ashwove Studio concept.</span><span>Imagined room. Original artwork. Real good feeling.</span><button id="sound-off">Sound is off</button></div><div class="footer-type" aria-hidden="true">LISTEN CLOSELY.</div></footer>
+</body></html>

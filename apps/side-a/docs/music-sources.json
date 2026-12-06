@@ -1,0 +1,71 @@
+{
+  "verifiedOn": "2026-12-06",
+  "tracks": [
+    {
+      "title": "Basket Case",
+      "artist": "Green Day",
+      "id": "6L89mwZXSOwYl76YXfX13s",
+      "genre": "Rock",
+      "album": "Dookie",
+      "source": "https://open.spotify.com/track/6L89mwZXSOwYl76YXfX13s",
+      "embed": {
+        "html": "<iframe style=\"border-radius: 12px\" width=\"100%\" height=\"152\" title=\"Spotify Embed: Basket Case\" frameborder=\"0\" allowfullscreen allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\" src=\"https://open.spotify.com/embed/track/6L89mwZXSOwYl76YXfX13s?utm_source=oembed\"></iframe>",
+        "iframe_url": "https://open.spotify.com/embed/track/6L89mwZXSOwYl76YXfX13s?utm_source=oembed",
+        "width": 456,
+        "height": 152,
+        "version": "1.0",
+        "provider_name": "Spotify",
+        "provider_url": "https://spotify.com",
+        "type": "rich",
+        "title": "Basket Case",
+        "thumbnail_url": "https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e02db89b08034de626ebee6823d",
+        "thumbnail_width": 300,
+        "thumbnail_height": 300
+      }
+    },
+    {
+      "title": "Wake Me Up",
+      "artist": "Avicii",
+      "id": "0nrRP2bk19rLc0orkWPQk2",
+      "genre": "EDM",
+      "album": "True",
+      "source": "https://open.spotify.com/track/0nrRP2bk19rLc0orkWPQk2",
+      "embed": {
+        "html": "<iframe style=\"border-radius: 12px\" width=\"100%\" height=\"152\" title=\"Spotify Embed: Wake Me Up\" frameborder=\"0\" allowfullscreen allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\" src=\"https://open.spotify.com/embed/track/0nrRP2bk19rLc0orkWPQk2?utm_source=oembed\"></iframe>",
+        "iframe_url": "https://open.spotify.com/embed/track/0nrRP2bk19rLc0orkWPQk2?utm_source=oembed",
+        "width": 456,
+        "height": 152,
+        "version": "1.0",
+        "provider_name": "Spotify",
+        "provider_url": "https://spotify.com",
+        "type": "rich",
+        "title": "Wake Me Up",
+        "thumbnail_url": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e02e14f11f796cef9f9a82691a7",
+        "thumbnail_width": 300,
+        "thumbnail_height": 300
+      }
+    },
+    {
+      "title": "Treasure",
+      "artist": "Bruno Mars",
+      "id": "55h7vJchibLdUkxdlX3fK7",
+      "genre": "Pop",
+      "album": "Unorthodox Jukebox",
+      "source": "https://open.spotify.com/track/55h7vJchibLdUkxdlX3fK7",
+      "embed": {
+        "html": "<iframe style=\"border-radius: 12px\" width=\"100%\" height=\"152\" title=\"Spotify Embed: Treasure\" frameborder=\"0\" allowfullscreen allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\" src=\"https://open.spotify.com/embed/track/55h7vJchibLdUkxdlX3fK7?utm_source=oembed\"></iframe>",
+        "iframe_url": "https://open.spotify.com/embed/track/55h7vJchibLdUkxdlX3fK7?utm_source=oembed",
+        "width": 456,
+        "height": 152,
+        "version": "1.0",
+        "provider_name": "Spotify",
+        "provider_url": "https://spotify.com",
+        "type": "rich",
+        "title": "Treasure",
+        "thumbnail_url": "https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e02926f43e7cce571e62720fd46",
+        "thumbnail_width": 300,
+        "thumbnail_height": 300
+      }
+    }
+  ]
+}

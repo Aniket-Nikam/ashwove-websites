@@ -1,0 +1,57 @@
+{
+  "date": "2026-12-06",
+  "mode": "Built-in imagegen; no CLI/API fallback",
+  "masterDirectory": "images",
+  "masterNaming": "<asset>-master.png",
+  "exports": "WebP, alpha retained; transparent padding trimmed from puppet exports",
+  "prompts": [
+    {
+      "asset": "garden-clean",
+      "transparent": false,
+      "reference": "garden-spread-master.png",
+      "prompt": "Use case: precise-object-edit. EDIT TARGET is the supplied Little Rill garden illustration. Make a CLEAN BACKGROUND PLATE for layered paper-puppet animation. Keep the exact same landscape composition, 1536 by 1024 framing, pale quiet left half, pavilion, trees, flowers, rocks, stream, palette, fibrous cut-paper materials and lighting. Remove ONLY all three children and the large sailboat they are playing with (including mast and sail). Reconstruct the rocks, garden path, stream water and plants naturally behind those removed subjects, matching existing details and perspective. Also remove the three little birds (flying near roof, perched on roof, and blue bird on rock). Keep all foreground red flowers and upper right leafy branch in place. Do not add people, animals, boats, new buildings, text, UI or decorative marks. Preserve geometry of the existing garden as closely as possible. This is the stable stage behind independently animated characters, not a new layout."
+    },
+    {
+      "asset": "puppet-boy",
+      "transparent": true,
+      "reference": "garden-spread-master.png",
+      "prompt": "Use case: background-extraction / illustration-story. The supplied image is the EDIT TARGET and identity reference. Extract ONLY the little brown-haired boy on the LEFT of the three children, in his exact existing crouching pose, pine-green overalls, cream shirt, warm skin, small friendly face and tactile cut-paper construction. Preserve the same character proportions, direction, outfit, paper texture and reaching arm/hand. Reconstruct only small parts occluded by the sailboat if necessary so this is one complete coherent child puppet. Place the single boy centered, comfortably fully inside the canvas on a GENUINELY TRANSPARENT background, with modest padding; no original garden, boat, rocks, plants, other children, ground, cast shadows outside the figure, labels or text. Keep crisp hand-cut fibrous edges and subtle internal paper layering. No glow or surrounding haze. This will be placed back into the same garden as a separate animated paper puppet."
+    },
+    {
+      "asset": "puppet-pink",
+      "transparent": true,
+      "reference": "garden-spread-master.png",
+      "prompt": "Use case: background-extraction / illustration-story. EDIT TARGET: the supplied Little Rill paper-cut garden. Extract ONLY the black-haired girl with a yellow hair bow and pink dress in the MIDDLE of the three children. Keep the same kneeling side-facing pose reaching both hands toward the sailboat on her LEFT, same facial identity, short black hair, tiny warm features, yellow bow, pink paper dress, cream shoes and richly fibrous cut-paper texture. Reconstruct only the small hidden portions of her arms/legs where needed to make a complete standalone puppet. One complete character, comfortably fully inside the canvas, centered with modest padding. Genuine transparent background, crisp paper edges and subtle INTERNAL layered shadows. No boat, mast, sail, plants, rocks, other people, ground, exterior shadow, glow, haze, labels or text. It must be the same established child, not a new character, and must face/reach LEFT so it can be composited back into the existing garden."
+    },
+    {
+      "asset": "puppet-yellow",
+      "transparent": true,
+      "reference": "garden-spread-master.png",
+      "prompt": "Use case: background-extraction / illustration-story. EDIT TARGET: the supplied Little Rill garden. Extract ONLY the curly-haired child with hair in a high bun and the butter-yellow dress on the RIGHT, together with the small pale-green WATERING CAN held in both hands. Preserve the existing crouching pose, facing LEFT, friendly small face, dark curly hair and bun, yellow patterned dress, skin tone, paper material, hands on the watering can and matching proportions. Complete standalone character puppet with feet/knees as needed. Center it with modest padding on a genuinely transparent background. Crisp textured painted paper, subtle internal cut-paper shadows. No pouring water, garden, plants, rocks, flowers, other children, ground, exterior shadows, glow, haze, text or UI. This same child and can will be separately animated in the original garden."
+    },
+    {
+      "asset": "garden-stage",
+      "transparent": false,
+      "reference": "garden-clean-master.png",
+      "prompt": "Use case: precise-object-edit. EDIT TARGET is this clean Little Rill garden stage. Preserve the exact existing 1536x1024 landscape framing, quiet pale pistachio left half, coral pavilion and its geometry, stream, stepping stones, rocks, middle-distance planting and paper texture. Remove ONLY the large foreground coral-red poppy cluster at the bottom RIGHT and the leafy white-flowered hanging branch across the top RIGHT. Reconstruct low green garden foliage behind the removed poppies, and pale pistachio sky behind the removed hanging leaves, without changing the pavilion. These foreground pieces will be separately placed and animated. Keep all other flowers and plants. No people, birds, boats, replacement foreground blooms, new buildings, text or UI. A clean stable background for the same paper puppet theatre."
+    },
+    {
+      "asset": "puppet-poppies",
+      "transparent": true,
+      "reference": "garden-spread-master.png",
+      "prompt": "Use case: background-extraction. EDIT TARGET is the supplied Little Rill garden. Extract only its bottom-right foreground cluster of THREE large coral-red cut-paper poppy flowers, with the attached dark-green and leaf-green stems/leaves. Preserve the source's sophisticated fibrous painted paper, cut petal layers, round butter-yellow stamens, same palette and irregular shapes. Make one coherent standalone foreground plant puppet with the largest flower on the upper right, another lower left, and a small bloom/bud between them. Full flowers and leaf tips inside the canvas, centered with modest padding on a genuinely transparent background. No garden, water, rocks, people, ground, container, scenery, text, external shadows, glow or haze. A reusable tactile animation layer, crisp silhouette."
+    },
+    {
+      "asset": "puppet-canopy",
+      "transparent": true,
+      "reference": "garden-spread-master.png",
+      "prompt": "Use case: background-extraction. EDIT TARGET is the supplied Little Rill garden. Extract one complete elegant hanging branch of the upper-right tree: branching brown paper stems, layered dark-green and fresh-green leaves, and the little five-petal cream/butter-yellow paper blossoms. Same intricate fibrous cut-paper texture, leaf veins, tiny yellow centers and natural irregular layering as source. Compose the branch so it grows from the UPPER RIGHT corner and hangs LEFT and DOWN, with complete comfortable leaf tips inside canvas. A single cohesive overhead canopy puppet on a genuinely transparent background. No tree trunk, pavilion, sky, garden, people, ground, pot, text, outer shadows, glow or haze. Keep crisp textured paper silhouettes."
+    },
+    {
+      "asset": "puppet-stones",
+      "transparent": true,
+      "reference": "garden-spread-master.png",
+      "prompt": "Use case: illustration-story. Supporting animation asset for the supplied Little Rill paper-cut garden reference. Create ONE low, wide pair of overlapping flat garden stepping stones, viewed from slightly above like the grey creek rocks in the reference. A larger irregular oval stone on left and smaller connected stone on right, forming a broad low platform for two kneeling children beside a stream. Silhouette roughly FIVE times wider than tall, low flat top surfaces, very shallow layered stone edges, warm grey and sage fibrous painted paper with tiny cream/yellow lichen flecks matching the reference stones. Genuine transparent background. Only the stones, fully inside canvas with modest padding. Crisp handmade cut edges and internal paper shadows. No people, leaves, water, grass, ground, exterior cast shadow, text, UI, glow or haze. Keep the low broad horizontal proportion; these are flat stepping slabs, not tall boulders."
+    }
+  ]
+}

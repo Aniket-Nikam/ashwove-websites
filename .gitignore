@@ -1,0 +1,12 @@
+**/node_modules/
+**/secrets/
+**/backups/
+**/evidence/
+**/.env
+**/.env.*
+!**/.env.example
+*.log
+*.sql
+*.sql.gz
+.DS_Store
+Thumbs.db

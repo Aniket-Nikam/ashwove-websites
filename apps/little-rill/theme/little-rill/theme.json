@@ -1,0 +1,20 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/theme.json",
+  "version": 3,
+  "settings": {
+    "appearanceTools": true,
+    "layout": {"contentSize": "760px", "wideSize": "1280px"},
+    "color": {"defaultPalette": false, "palette": [
+      {"slug": "ink", "name": "Garden ink", "color": "#173e32"},
+      {"slug": "paper", "name": "Light paper", "color": "#fffdf6"},
+      {"slug": "blossom", "name": "Blossom", "color": "#f8ddd1"},
+      {"slug": "leaf", "name": "Pale leaf", "color": "#e9eedc"},
+      {"slug": "sun", "name": "Butter yellow", "color": "#f4d476"}
+    ]},
+    "typography": {"fontFamilies": [
+      {"name": "Fraunces", "slug": "display", "fontFamily": "Fraunces, Georgia, serif"},
+      {"name": "Atkinson Hyperlegible Next", "slug": "body", "fontFamily": "Atkinson, Arial, sans-serif"}
+    ]}
+  },
+  "styles": {"color": {"background": "#fffdf6", "text": "#173e32"}, "typography": {"fontFamily": "var:preset|font-family|body", "fontSize": "19px", "lineHeight": "1.55"}}
+}

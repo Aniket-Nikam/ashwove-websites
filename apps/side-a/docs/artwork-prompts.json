@@ -1,0 +1,18 @@
+{
+  "mode": "Built-in image_gen",
+  "room": "Use case: photorealistic-natural. Asset type: immersive architectural hero photograph for original premium record listening club SIDE A. Create an extremely refined bright modernist listening room, wide landscape 3:2 frame. Front facing architectural interior photograph, carefully composed like an interiors editorial photographed on medium format. Pale silver-grey plaster wall, soft white floor, architectural daylight from a tall left window throwing a diagonal sunbeam. Low walnut console along the rear wall, silver vintage turntable centered on it, tactile brushed aluminum amplifier, two imposing walnut loudspeakers with black circular drivers spaced to either side. A low sculptural tomato-orange lounge chair in left foreground; a stack of six colorful record sleeves leaning at right of console; solitary small chrome lamp. Minimal architectural room, no people. Upper half of wall almost entirely empty and pale, usable as negative space for real website text added later; furniture concentrated along bottom half. Real material detail: walnut grain, aluminum edge highlights, dark vinyl grooves, soft shadows, delicate film grain. Palette cool porcelain white and silver, honey walnut, one orange chair, tiny cobalt record-sleeve accent. The room must feel genuinely desirable, rare, lived-in and calm, no excessive decoration. No text, no logos, no watermark, no UI, no rounded container or website screenshot. Original architectural photography aesthetic.",
+  "covers": [
+    [
+      "blue",
+      "Use case: stylized-concept. Asset type: original square experimental ambient record sleeve artwork for fictional artist Common Ground, album Blue Hours. Full bleed square art, no typography, no text, no border. A single sculptural cobalt blue ribbon twisting through a luminous pale blue void, soft organic continuous loop with a surprising hole in its middle; precision clay and silk material, subtle film grain, hard sunlight, long deep ultramarine shadow. Exquisitely composed physical art object centered asymmetrically. Swiss contemporary record sleeve art direction. Saturated blue and icy blue only. Museum-quality photoreal 3D sculpture, tactile analog surface, no icons or gradients-as-design."
+    ],
+    [
+      "orange",
+      "Use case: stylized-concept. Asset type: original square record sleeve artwork for fictional jazz trio Still Life, album Soft Geometry. Full bleed square art, no text, no typography, no border. Abstract close-up photographic composition of warm tomato-orange and burnt persimmon translucent glass stacked discs, lit from the left, one smoked glass sphere nestling in offset circular cutouts. Architectural crop, tactile shadows, deep red-orange surfaces with slight analog film grain. Extremely refined independent jazz record art, sophisticated rather than psychedelic. Orange dominant with black shadow, bold geometry and beautiful physical material."
+    ],
+    [
+      "green",
+      "Use case: photorealistic-natural. Asset type: original square record sleeve artwork for fictional artist Moss Index, album Field Notes. Full bleed square art, no text, no typography, no border. Poetic aerial photograph of tightly folded velvety green mountain ridges like a piece of pleated fabric, a tiny pale silver meandering river threading down center. Shallow mist in creases, elegant directional dawn light. Forest green, chartreuse, pale sage, shadows nearly black. Strong graphic topographic composition, soft fine grain and photographic texture, refined independent ambient record design. Not illustration, no generic sunset or horizon."
+    ]
+  ]
+}

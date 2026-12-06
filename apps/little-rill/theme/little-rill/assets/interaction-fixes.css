@@ -1,0 +1,38 @@
+/* Parent questions use the full section instead of a tall empty sidebar. */
+.parent-info { display: block; }
+.parent-heading {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px 50px;
+    margin-bottom: 36px;
+    align-items: center;
+}
+.parent-heading .section-kicker { grid-column: 1 / -1; margin-bottom: 0; }
+.parent-heading h2 { margin: 0; max-width: 19ch; }
+.parent-heading > p:last-child { margin: 0; max-width: 42ch; }
+.questions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; align-items: start; }
+.questions .wp-block-details { margin: 0; padding: 22px; border: 1px solid var(--line); }
+.questions .wp-block-details > p { margin: 16px 0 0; }
+.questions .wp-block-details summary { min-height: 44px; display: flex; align-items: center; }
+.questions .wp-block-details summary::after { top: 6px; }
+.field-error { color: #752718; font-size: 16px; line-height: 1.5; margin: -14px 0 24px; }
+.visit-form [aria-invalid="true"] { border-color: #a83723; outline: 2px solid #a83723; outline-offset: 2px; }
+.visit-form [data-has-error] { background-color: #fff3ed; }
+.visit-form .form-result { margin: 20px 0 0; }
+.visit-form .button:disabled { opacity: .8; }
+.visit-reset { display: inline-flex; min-height: 44px; align-items: center; margin-top: 12px; padding: 4px 0; border: 0; background: transparent; color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
+
+/* Opening sequences settle; interaction-driven hero motion is defined below. */
+html[data-motion] .hero-art picture,
+html[data-motion] .paper-bird,
+html[data-motion] .paper-sprig,
+html[data-motion] .paper-boat { animation: none; }
+.day-scene figure { overflow: hidden; }
+.day-scene figure img { transform-origin: center; }
+@media (max-width: 650px) {
+    .parent-heading { display: block; margin-bottom: 28px; }
+    .parent-heading .section-kicker { margin-bottom: 18px; }
+    .parent-heading h2 { margin-bottom: 22px; }
+    .questions { grid-template-columns: 1fr; gap: 18px; }
+    .questions .wp-block-details { padding: 18px; }
+}

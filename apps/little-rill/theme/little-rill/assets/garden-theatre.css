@@ -1,0 +1,54 @@
+/* Full-width page surfaces; readable text keeps its own measure. */
+body { background: var(--paper); }
+.site-header, .site-footer, .hero, .section-wrap, .learning-spaces { max-width: none; }
+.hero { min-height: clamp(620px, min(48vw, calc(100svh - 88px)), 920px); }
+.hero-copy { padding: clamp(60px, 5.6vw, 108px) 0 90px var(--space); }
+.questions .wp-block-details > p { max-width: 75ch; }
+.hero-art picture { scale: none; translate: none; transform: none; transition: opacity .25s; }
+html[data-motion] .hero .hero-art picture,
+html[data-motion] .hero .paper-bird,
+html[data-motion] .hero .paper-sprig { animation: none; translate: none; rotate: none; }
+.paper-theatre { position: absolute; inset: 0; opacity: 0; pointer-events: none; overflow: hidden; transition: opacity .25s; }
+.theatre-ready .paper-theatre { opacity: 1; }
+.theatre-ready > picture { opacity: 0; }
+.theatre-ready > .garden-life { display: none; }
+.hero-art .theatre-background { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; max-width: none; object-fit: cover; object-position: center 60%; }
+.theatre-actor { position: absolute; transform-origin: 50% 90%; }
+.hero-art .theatre-actor > img { display: block; width: 100%; height: auto; min-height: 0; max-width: none; aspect-ratio: auto; object-fit: contain; object-position: center; }
+.theatre-actor canvas { position: absolute; left: -5%; top: -5%; width: 110%; height: 110%; }
+.theatre-actor.is-rigged > img { opacity: 0; }
+.actor-canopy { right: -3%; top: -20%; width: 55%; z-index: 2; transform-origin: 100% 0; }
+.actor-stones { left: 46%; bottom: 16%; width: 34%; height: 7%; z-index: 3; }
+.hero-art .actor-stones > img { width: 100%; height: 100%; object-fit: fill; }
+.actor-boy { left: 47%; bottom: 18%; width: 17%; z-index: 4; }
+.actor-pink { left: 61%; bottom: 19%; width: 17%; z-index: 4; }
+.actor-yellow { left: 80%; bottom: 13%; width: 17%; z-index: 4; }
+.actor-boat { left: 55%; bottom: 11%; width: 17%; z-index: 5; transform-origin: 50% 80%; }
+.actor-poppies { left: 72%; bottom: -20%; width: 33%; z-index: 6; transform-origin: 48% 97%; }
+.actor-sprig { left: 31%; bottom: -7%; width: 19%; z-index: 6; transform-origin: 50% 100%; }
+.actor-bird-one { left: 52%; top: 13%; width: 9%; z-index: 3; }
+.actor-bird-two { left: 79%; top: 9%; width: 6%; z-index: 3; }
+.actor-bird-two > img { transform: scaleX(-1); }
+.pouring-water { position: absolute; left: -8%; top: 65%; width: 25%; height: 30%; z-index: 2; opacity: 0; fill: none; stroke: #d2f3f3; stroke-width: 5; stroke-linecap: round; stroke-dasharray: 8 10; }
+@media (max-width: 1000px) and (min-width: 651px) {
+    .hero { min-height: 620px; }
+    .hero-copy { padding-top: 60px; padding-bottom: 80px; }
+    .actor-boy { left: 47%; width: 19%; }
+    .actor-pink { left: 63%; width: 18%; }
+    .actor-yellow { left: 80%; width: 18%; }
+}
+@media (max-width: 650px) {
+    .hero { min-height: 0; }
+    .hero-copy { padding: 34px var(--space) 30px; }
+    .hero-art .theatre-background { object-position: 72% center; }
+    .actor-canopy { right: -8%; top: -4%; width: 100%; }
+    .actor-boy { left: 17%; bottom: 29%; width: 33%; }
+    .actor-stones { left: 14%; bottom: 27%; width: 70%; height: 6%; }
+    .actor-pink { left: 45%; bottom: 28%; width: 35%; }
+    .actor-yellow { left: 69%; bottom: 6%; width: 30%; }
+    .actor-boat { left: 30%; bottom: 20%; width: 42%; }
+    .actor-poppies { left: -10%; bottom: -10%; width: 55%; }
+    .actor-sprig { left: 36%; bottom: -8%; width: 36%; }
+    .actor-bird-one { left: 16%; top: 15%; width: 22%; }
+    .actor-bird-two { left: 64%; top: 24%; width: 14%; }
+}
