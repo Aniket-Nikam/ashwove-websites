@@ -11,11 +11,12 @@
     document.body.append(bar);
     const head = bar.querySelector('[role=scrollbar]');
     const neck = bar.querySelector('.giraffe-scroll-neck');
+    const body = bar.querySelector('.giraffe-scroll-body');
     let dragging = null, offset = 0, scheduled = false;
     const maximum = () => Math.max(0, root.scrollHeight - innerHeight);
     const geometry = () => {
         const rect = bar.getBoundingClientRect();
-        return { top: rect.top + 10, length: Math.max(1, rect.height - 118) };
+        return { top: rect.top + 10, length: Math.max(1, body.offsetTop - 43 - 8 - 10) };
     };
     function update() {
         scheduled = false;
@@ -27,7 +28,7 @@
         const headTop=10+progress*geometry().length;
         head.style.top=headTop+'px';
         neck.style.top=(headTop+43)+'px';
-        neck.style.height=Math.max(8,bar.clientHeight-58-headTop-43)+'px';
+        neck.style.height=Math.max(8,body.offsetTop+2-headTop-43)+'px';
         head.setAttribute('aria-valuenow', String(Math.round(progress * 100)));
         head.setAttribute('aria-valuetext', Math.round(progress * 100) + '% of page');
     }

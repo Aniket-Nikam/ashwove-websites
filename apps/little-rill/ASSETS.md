@@ -105,4 +105,4 @@ The new discovery corner was also imported into the local WordPress Media Librar
 
 The revised hero uses `theme/little-rill/assets/images/garden-play-bank-master.png` and its transparent `garden-play-bank.webp` export. Built-in image_gen created the coherent bank, woven mat, three fictional children and seedling planter using the earlier artwork as references. It replaces the isolated stones and separate child sprites in the live hero. Exact prompt, reference paths and export settings are in `theme/little-rill/assets/garden-final-prompts.json`. No asset purchases or CLI/API fallback were used. Earlier masters remain preserved.
 
-`giraffe-head.svg` and `giraffe-body.svg` are original editable vector artwork for the existing scrollbar. The parent heading's smiling moon and stars are original inline vectors in `functions.php`. No external illustration library or font was added.
+`giraffe-head.svg` and `giraffe-body.svg` are original editable vector artwork for the existing scrollbar. The parent's inline moon/star decoration was subsequently removed following founder review. No external illustration library or font was added.
