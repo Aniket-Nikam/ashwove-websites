@@ -24,6 +24,8 @@ The native recording's real ended event was exercised by seeking near its end. F
 Human music source/licence details: `docs/MUSIC-RIGHTS.md` and `docs/aria-provenance.json`. No new generated images, paid assets, public deployment or customer contact.
 # Tactile listening refinement — 6 December 2026
 
+Follow-up founder feedback: the selected-record card's underlines and divider treatment did not feel appropriate to music. Replaced that treatment with sleeve-back liner notes: a concentric vinyl emblem, playback-linked decorative level bars, a numbered label, a compact source button and a CC0 edition stamp. Preserved real text, attribution, readable sizes and equal card/player geometry. Fresh card captures: ignored `evidence/ritual-refinement/liner-{1440,390,320}.png`. Responsive, playback, form and accessibility checks passed again, including animation start/pause and no text underlining on the source control. Spotify's commercial-use restriction was separately reviewed and recorded in `docs/MUSIC-RIGHTS.md`; no provider or track removal was authorized by the legal question alone.
+
 Founder requested more consistent readable type, tighter spacing, matched selected-record/player cards, full local playback controls, smoother music-related ticket motion, a themed form and a draggable record with inertia and sound.
 
 - Kept the existing cobalt record-club identity, four real releases and official Spotify integration. Shared type roles use 18px reading text, 16px controls and 14px supporting text. Section spacing is reduced. Equal grid sizing matches both equipment panels on desktop and mobile.

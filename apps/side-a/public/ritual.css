@@ -63,3 +63,32 @@ body{font-size:var(--reading)}
  .site-header>.button{font-size:14px;padding:10px 12px}.room-sound .sound-switch{font-size:var(--control)}.site-footer{padding-top:36px}.footer-line .text-link{font-size:var(--small)}
 }
 @media(prefers-reduced-motion:reduce){.js .session.reveal,.transport,.session-book,.session-book>span{transition:none;will-change:auto}.js .session.reveal:hover,.js .session.reveal:focus-within{transform:rotate(var(--ticket-rotate));translate:0 0}.session-time::after{animation:none!important}.visit-disc-rotor{will-change:auto}}
+
+/* Sleeve-back liner notes: label, groove, listening notes, edition stamp. */
+.deck-grid>.record-info{background:#f5f6ef;border:1px solid #aeb8ad;padding:30px;gap:18px;box-shadow:0 5px 0 #b4bcb0}
+.record-info::before{height:0}.record-info .record-notes{position:relative}
+.record-info .record-heading{border:0;padding:0;margin:0 0 28px;align-items:center}
+.record-info .record-heading .eyebrow{font-size:14px;letter-spacing:.07em;text-transform:uppercase}
+.record-info #record-number{background:#e1e6f8;color:#293fc6;padding:5px 12px;border-radius:3px;font-size:14px}
+.liner-emblem{position:absolute;right:-24px;top:64px;width:116px;height:116px;display:grid;place-items:center;border-radius:50%;background:repeating-radial-gradient(circle,transparent 0 6px,#293fe51c 6px 7px);pointer-events:none}
+.liner-emblem>span{display:grid;place-items:center;background:var(--blue);color:#fff;width:56px;height:56px;border-radius:50%;font:600 30px/1 Space,sans-serif;transform:rotate(-12deg)}
+.record-info #record-title{font-size:clamp(52px,4.8vw,70px);max-width:calc(100% - 100px);position:relative;margin-bottom:8px}
+.record-info #record-artist{font-size:22px;max-width:calc(100% - 90px);margin-bottom:26px;position:relative}
+.record-info #record-description{position:relative;max-width:43ch;margin-bottom:18px}
+.liner-wave{display:flex;align-items:center;gap:4px;height:30px;width:176px;margin:0 0 14px;color:var(--blue)}
+.liner-wave i{height:var(--bar);flex:1;background:currentColor;border-radius:2px;transform-origin:center}
+.is-playing .liner-wave i{animation:liner-level .9s ease-in-out var(--delay) infinite alternate}
+@keyframes liner-level{to{transform:scaleY(.35)}}
+.record-info .mood{border:0;padding:0;font-size:14px;line-height:1.7;color:#3f514b}
+.record-info .music-credit{gap:12px;margin:22px 0 24px}
+.record-info #music-credit{font-size:16px;line-height:1.5}
+.record-info .music-credit a,.record-info .native-panel a{display:inline-flex;align-items:center;gap:12px;min-height:44px;padding:9px 14px;border:1px solid #b6c1e9;background:#e5eafb;color:#2136b6;text-decoration:none;border-radius:3px;font:500 14px/1.5 Space,sans-serif;transition:background .25s,transform .25s}
+.record-info .music-credit a:hover,.record-info .native-panel a:hover{background:#d5dffb;transform:translateY(-2px)}
+.record-info #music-source{padding:10px 16px;text-decoration:none}
+.record-info .native-panel{display:flex;align-items:center;gap:20px;border:0;background:#e4e9df;padding:20px;margin-top:auto;border-radius:4px}
+.edition-stamp{flex-shrink:0;width:70px;height:82px;display:flex;flex-direction:column;justify-content:center;gap:6px;border:2px solid #445743;border-radius:35px 35px 5px 5px;color:#334c37;text-align:center;font:600 25px/1 Space,sans-serif}
+.edition-stamp span{font:500 11px/1.3 Space,sans-serif;letter-spacing:.08em}.edition-copy{min-width:0}.native-panel .edition-copy .eyebrow{font-size:14px;margin:0 0 5px}.native-panel .edition-copy p:not(.eyebrow){font-size:14px;line-height:1.6;margin:0 0 8px}.record-info .native-panel a{padding:0;min-height:32px;border:0;background:none;color:#253d2a}
+.record-info .spotify-panel{border:0;background:#e4e9df;border-radius:4px;padding:18px;margin-top:auto}
+@media(max-width:1000px){.deck-grid>.record-info{padding:24px}.liner-emblem{width:110px;height:110px;right:-20px;top:60px}.record-info #record-title{max-width:calc(100% - 62px)}.record-info #record-artist{max-width:calc(100% - 62px)}.record-info .native-panel{padding:16px;gap:14px}.edition-stamp{width:58px;height:76px}}
+@media(max-width:760px){.record-info #record-title{font-size:52px}.liner-emblem{opacity:.75}.record-info #record-artist{font-size:22px}.record-info .native-panel{margin-top:auto}.record-info #record-description{font-size:18px}}
+@media(prefers-reduced-motion:reduce){.is-playing .liner-wave i{animation:none}.record-info a{transition:none!important}}

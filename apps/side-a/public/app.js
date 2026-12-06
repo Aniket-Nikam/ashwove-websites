@@ -25,6 +25,7 @@
   matchMedia('(min-width: 901px)').addEventListener('change',event=>{if(event.matches)menu(false);});
   function paintPlayback(){
     $('.turntable').classList.toggle('playing',playing);
+    $('.record-info').classList.toggle('is-playing',playing);
     $('#play').setAttribute('aria-pressed',String(playing));
     $('#play').setAttribute('aria-label',`${loading?'Loading':playing?'Pause':'Play'} record: ${records[selected].title} by ${records[selected].artist}`);
     $('#play').setAttribute('aria-busy',String(loading));

@@ -16,6 +16,8 @@
 
 Basket Case by Green Day, Wake Me Up by Avicii and Treasure by Bruno Mars remain Spotify-hosted only. Their original release IDs, artists and art URLs are in `music-sources.json`. These recordings and their cover art are not described as public domain or CC0. Their audio is not stored in this repository. The embeds retain Spotify controls and restrictions.
 
+Commercial-use review, 6 December 2026: Spotify's Widget Terms IV.3(e) prohibit commercial use of the Play Button, while allowing embedding on sites containing advertising. An official embed alone is not blanket clearance for this concept's commercial/public portfolio use. Before public release, clarify permission or replace on-site familiar-track playback with ordinary outbound Spotify links. The current implementation remains a local review demo; no public deployment is authorized. Source: https://developer.spotify.com/documentation/embeds/terms
+
 ## NCS
 
 Reviewed 6 December 2026: https://ncs.io/usage-policy/terms
