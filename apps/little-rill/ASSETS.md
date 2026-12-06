@@ -91,3 +91,6 @@ Create ONE isolated small flying songbird cut-paper puppet on a genuinely transp
 ### Foreground flowering sprig
 
 Create ONE isolated foreground garden sprig cut from textured paper on a genuinely transparent background, matching the handmade material and palette of the Little Rill garden reference. The reference is for style. An elegant curved green stem growing from lower center with rich pine-green and fresh leaf-green tapered leaves and two small butter-yellow paper blossoms. Organic asymmetrical branching, full leaves and flowers comfortably inside the canvas. Layered painted fibrous stock with cut edges, subtle overlapping paper shadows, refined children's editorial craft. No pot, ground, landscape, sky, border, text, labels or other objects. Preserve a truly transparent background. This separate cut-paper puppet will sway gently from the base of its stem.
+# Garden depth and scroll control refinement
+
+The foreground river-bank overlay reuses `garden-stage.webp` through a CSS clipping mask and matching responsive cover geometry. No new raster asset or third-party material was added. The giraffe scrollbar is original HTML/CSS artwork with native-scroll interaction code. Water emitters use the existing `puppet-yellow.webp` image's 726×936 pixel coordinate system.

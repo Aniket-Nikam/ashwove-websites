@@ -5,6 +5,21 @@
     if (!stage) return;
     const preference = matchMedia('(prefers-reduced-motion: reduce)');
     const rigs = [];
+    // Repeat only the existing river-bank pixels in front of the moving boat.
+    // Explicit cover geometry keeps the occlusion aligned at every aspect ratio.
+    const bank = document.createElement('div');
+    bank.className = 'river-foreground';
+    const bankImage = document.createElement('img');
+    bankImage.src = stage.querySelector('.theatre-background').src;
+    bankImage.alt = '';
+    bank.append(bankImage);stage.append(bank);
+    function alignBank(){
+      const w=stage.clientWidth,h=stage.clientHeight,scale=Math.max(w/1536,h/1024);
+      const mobile=matchMedia('(max-width:650px)').matches;
+      Object.assign(bankImage.style,{width:1536*scale+'px',height:1024*scale+'px',left:(w-1536*scale)*(mobile?.72:.5)+'px',top:(h-1024*scale)*(mobile?.5:.6)+'px'});
+    }
+    new ResizeObserver(alignBank).observe(stage);alignBank();
+
     let ready = false, visible = false, autoReady = false, frame = 0, started = -Infinity;
     const duration = 8000;
 

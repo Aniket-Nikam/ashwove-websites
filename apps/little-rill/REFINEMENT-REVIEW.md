@@ -14,10 +14,20 @@ Live lab: http://127.0.0.1:8091/. The repository's isolated fresh install remain
 | Learning details | Decorative alphabet lettering is explicitly aria-hidden. |
 | FAQ | Coordinated leaf, coral, sky and yellow surfaces; expansion indicators and existing opening/closing transitions retained. |
 | Visit form | Rounded paper form, grouped radio controls, visible labels and validation. Actual synthetic submission passed with zero scroll delta; no real child information or email collected. |
-| Giraffe | Decorative CSS character beside native scrolling; body anchored at bottom, neck follows normalized page progress. Top/mid/bottom checked. ResizeObserver tracks height changes. Hidden on narrow screens; static with reduced motion. It is not a draggable scrollbar and never captures input. |
+| Giraffe | Functional vertical desktop scrollbar: head is the draggable/keyboard-operated thumb, spotted neck is the track and body stays at the bottom. Native document scrolling is the source of truth. Drag, Home/End and progress tested; body ResizeObserver tracks content changes. Native scrollbar remains on narrow/coarse-pointer screens. Reduced motion retains direct input without animation. |
 
 Browser evidence is intentionally ignored by Git in the local repository's `evidence/`: `rill-1440-full.png`, `rill-390-full.png`, `rill-mobile-menu.png`, `rill-mobile-garden.png`, `garden-three-cycles.webm`, `refinement-checks.json`, `detail-checks.json` and `final-extra-checks.json`. The video is silent with approximate constant-frame-rate timing.
 
 Verification: 320/390/650/768/1024/1440px with no page overflow; single hero CTA, mobile menu and visit action, form validation/completion, reduced-motion renders, giraffe progress, garden loop sampling and PHP syntax. Sampled desktop axe WCAG A/AA scan: zero violations. Automated checks are not physical-device or screen-reader certification. Safari/Firefox, prolonged GPU/device testing and exhaustive image/background contrast review remain. Founder visual approval remains the gate before any additional pages.
 
 No new external assets or licences. Existing artwork/font provenance remains in ASSETS.md and assets licence files.
+
+## Garden depth and scrollbar correction
+
+The boat was crossing foliage painted into the base plate. An aligned, clipped repaint of the existing river-bank pixels now occludes the boat, while children stay in front of the bank and loose foreground flowers stay above both. Cover geometry is recomputed on stage resize, including the mobile crop. The boat was also repositioned into open stream water. No raster was edited or generated.
+
+Water now uses the watering-can source's actual 726×936 coordinate space, with four paths beginning at individual spout holes. The SVG shares the can actor's rigid rotation and scale. The earlier approximate percentage origins were removed.
+
+The old decorative progress indicator and its yellow native scrollbar styling were removed. `giraffe-scrollbar.js` and `.css` now provide an actual accessible scrollbar. Drag capture, track clicking, Arrow keys, Page Up/Down and Home/End operate native scrolling. The native scrollbar is hidden only after this control initializes, on wide fine-pointer screens. The control reserves its own gutter. Normal wheel, keyboard and touch scrolling are retained. Mobile and no-JavaScript pages retain their native scrollbar.
+
+Updated local evidence: `evidence/garden-scroll/` contains six-width checks, draggable-head middle-position screenshots, hero views and a silent garden recording.

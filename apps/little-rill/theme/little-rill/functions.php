@@ -18,6 +18,8 @@ add_action('wp_enqueue_scripts', static function () {
     wp_enqueue_style('little-rill-interactions', get_template_directory_uri() . '/assets/interaction-fixes.css', ['little-rill-refinement'], filemtime($directory . '/assets/interaction-fixes.css'));
     wp_enqueue_style('little-rill-garden', get_template_directory_uri() . '/assets/garden-theatre.css', ['little-rill-interactions'], filemtime($directory . '/assets/garden-theatre.css'));
     wp_enqueue_script('little-rill', get_template_directory_uri() . '/assets/site.js', [], filemtime($directory . '/assets/site.js'), ['strategy' => 'defer', 'in_footer' => true]);
+    wp_enqueue_style('little-rill-scrollbar', get_template_directory_uri() . '/assets/giraffe-scrollbar.css', ['little-rill-garden'], filemtime($directory . '/assets/giraffe-scrollbar.css'));
+    wp_enqueue_script('little-rill-scrollbar', get_template_directory_uri() . '/assets/giraffe-scrollbar.js', ['little-rill'], filemtime($directory . '/assets/giraffe-scrollbar.js'), ['strategy' => 'defer', 'in_footer' => true]);
     wp_enqueue_script('little-rill-garden', get_template_directory_uri() . '/assets/garden-scene.js', ['little-rill'], filemtime($directory . '/assets/garden-scene.js'), ['strategy' => 'defer', 'in_footer' => true]);
 });
 
@@ -49,7 +51,7 @@ function little_rill_garden_theatre() {
     $html = '<div class="paper-theatre" aria-hidden="true"><img class="theatre-background" src="' . esc_url($base . 'garden-stage.webp') . '" alt="" width="1536" height="1024" decoding="async">';
     foreach ($parts as $part => $asset) {
         $html .= '<div class="theatre-actor actor-' . esc_attr($part) . '" data-puppet="' . esc_attr($part) . '"><img src="' . esc_url($base . $asset . '.webp') . '" alt="" decoding="async" draggable="false">';
-        if ($part === 'yellow') $html .= '<svg class="pouring-water" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M2 66 Q-10 76 -12 98 M4 67 Q-5 80 -6 100 M6 68 Q0 82 1 100"/></svg>';
+        if ($part === 'yellow') $html .= '<svg class="pouring-water" viewBox="0 0 726 936" preserveAspectRatio="none"><path d="M12 646 C-12 671 -22 718 -25 788 M22 628 C-5 656 -12 705 -12 770 M32 609 C4 638 -2 682 3 746 M41 595 C17 623 14 667 20 724"/></svg>';
         $html .= '</div>';
     }
     return $html . '</div>';
