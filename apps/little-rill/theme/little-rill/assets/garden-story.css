@@ -38,7 +38,7 @@
 .visit-copy{display:grid;grid-template-columns:1fr 1fr;column-gap:36px;align-items:center;max-width:1100px;margin:0 auto 26px}
 .visit-copy .section-kicker{grid-column:1/-1;margin-bottom:12px}.visit-copy h2{margin:0}.visit-copy>p:not(.section-kicker){margin:0;font-size:19px;max-width:36ch}
 .visit-copy::after{display:none}.visit-form{max-width:1100px;margin:auto;display:grid;grid-template-columns:1.1fr 1fr;gap:24px 36px;padding:32px;background:#e7eaca;border:2px solid #91aa79;border-radius:34px 10px 34px 10px}
-.visit-form .form-note{grid-column:1/-1;margin:0;max-width:70ch}.visit-form .form-fields{grid-column:1;grid-row:2}.visit-preview{grid-column:2;grid-row:2;align-self:stretch;margin:0;background:#f6db9f!important;padding:26px;border:1px dashed #9b7949;border-radius:20px}
+.visit-form .form-note{grid-column:1/-1;margin:0;max-width:70ch}.visit-form .form-fields{grid-column:1;grid-row:2}.visit-preview{grid-column:2;grid-row:2;align-self:start;margin:0;background:#f6db9f!important;padding:26px;border:1px dashed #9b7949;border-radius:20px}
 .visit-form>button[type=submit]{grid-column:1;justify-self:start;align-self:start;margin:0}.visit-form .form-result{grid-column:1/-1;border-radius:18px;margin:0;padding:18px;background:#d8e8b5;border:1px solid #8fa66b}
 .visit-form .visit-reset{grid-column:1/-1;margin:0}.visit-form fieldset{margin-bottom:0}.radio-choice{background:#f5e9c4}.radio-choice:nth-of-type(2){background:#d2e5db}
 .visit-preview-programme{font-size:clamp(24px,2.4vw,31px)}

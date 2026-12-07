@@ -2,6 +2,8 @@
 
 ## Current representative implementation
 
+Follow-up founder form correction: `evidence/visit-form-spacing/2026-12-07/checks.json` verifies both homepage and visit-route forms at 1440, 1197, 390 and 320px. Inline errors sit 10px below their controls, summary height stays unchanged when errors appear, inactive radio options have no forced error outlines, corrections clear errors, and document overflow is zero. No requests submitted or database changes. CSS-only correction preserves keyboard focus and existing validation/receipt logic. Desktop error-state capture visually inspected.
+
 See `REPRESENTATIVE-REVIEW.md` and `../../evidence/representative-pages/2026-12-07/` for the later implementation from approved baseline ce0112e. Programmes/visit routes, real CMS editing, actual concurrent receipt deduplication, rate/expiry fixtures, independent pre-change restore and three-engine rendered QA now pass within the stated bounds. No public delivery, full remaining architecture, limited-role certification or current full-release acceptance is claimed. The following audit is historical and its duplicate/editor findings have been addressed in the representative batch.
 
 ## Prior audit baseline
