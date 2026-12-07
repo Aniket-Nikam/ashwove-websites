@@ -81,6 +81,7 @@
     });
     document.addEventListener('click', event => {
         const control = event.target.closest('button, a[href], summary');
+        if (control?.matches('.visit-form button[type=submit], .visit-reset')) return;
         if (!control || control.disabled || control.getAttribute('aria-disabled') === 'true') return;
         const bounds = control.getBoundingClientRect();
         const x = event.detail ? event.clientX : bounds.left + bounds.width / 2;
@@ -102,13 +103,18 @@
     const smallScreen = window.matchMedia('(max-width: 900px)');
 
     let menuOpen = false;
+    let menuScroll = 0;
     let menuEffect = null;
     function setMenu(open) {
         menuEffect?.cancel();
+        if (open && !menuOpen) menuScroll = scrollY;
+        const wasOpen = menuOpen;
         menuOpen = open;
+        document.documentElement.classList.toggle('menu-locked', open);
+        if (!open && wasOpen) scrollTo({top:menuScroll,behavior:'instant'});
         document.body.classList.toggle('menu-is-open',open);
         for(const el of document.querySelectorAll('main,.site-footer'))el.inert=open;
-        if(open)setTimeout(()=>navigation.querySelector('a')?.focus(),50);
+        if(open)setTimeout(()=>{if(menuOpen)navigation.querySelector('a')?.focus({preventScroll:true});},50);
         menuButton.setAttribute('aria-expanded', String(open));
         menuButton.firstChild.textContent = open ? 'Close ' : 'Menu ';
         menuButton.querySelector('span').textContent = open ? '−' : '+';
@@ -134,7 +140,10 @@
 
     function closeMenu() {
         menuEffect?.cancel();
+        const wasOpen = menuOpen;
         menuOpen = false;
+        document.documentElement.classList.remove('menu-locked');
+        if(wasOpen)scrollTo({top:menuScroll,behavior:'instant'});
         document.body.classList.remove('menu-is-open');
         for(const el of document.querySelectorAll('main,.site-footer'))el.inert=false;
         menuButton.setAttribute('aria-expanded', 'false');
@@ -159,14 +168,17 @@
             }
         });
         document.addEventListener('keydown', (event) => {
-            if(event.key==='Tab'&&menuOpen){const items=[menuButton,...navigation.querySelectorAll('a')],first=items[0],last=items.at(-1);if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}}
+            if(event.key==='Tab'&&menuOpen){const items=[menuButton,...navigation.querySelectorAll('a')],first=items[0],last=items.at(-1);if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus({preventScroll:true});}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus({preventScroll:true});}}
             if (event.key === 'Escape' && menuButton.getAttribute('aria-expanded') === 'true') {
                 closeMenu();
-                menuButton.focus();
+                menuButton.focus({preventScroll:true});
             }
         });
     }
 
+    document.addEventListener('wheel', e => { if(menuOpen && !navigation.contains(e.target))e.preventDefault(); },{passive:false});
+    document.addEventListener('touchmove', e => { if(menuOpen && !navigation.contains(e.target))e.preventDefault(); },{passive:false});
+    document.addEventListener('keydown', e => { if(menuOpen && ['PageDown','PageUp','Home','End','ArrowDown','ArrowUp',' '].includes(e.key) && !e.target.closest('button,input,select'))e.preventDefault(); });
     const day = document.querySelector('.school-day');
     if (day) {
         const scenes = Array.from(day.querySelectorAll('.day-scene'));
@@ -181,7 +193,6 @@
         setTabOrientation();
 
         let activeIndex = -1;
-        let departingPage = null;
         const pageEffects = new Set();
         function activate(index, moveFocus = false) {
             if (index === activeIndex) {
@@ -191,9 +202,7 @@
             }
             for (const effect of pageEffects) effect.cancel();
             pageEffects.clear();
-            departingPage?.remove();
             const previous = scenes[activeIndex];
-            const ghost = previous && motionAllowed() ? previous.cloneNode(true) : null;
             scenes.forEach((scene, sceneIndex) => {
                 const selected = index === sceneIndex;
                 scene.hidden = !selected;
@@ -204,48 +213,16 @@
             });
             activeIndex = index;
             if (previous) animateIllustration(scenes[index]);
-            if (ghost) {
-                ghost.removeAttribute('id');
-                ghost.removeAttribute('role');
-                ghost.removeAttribute('tabindex');
-                ghost.setAttribute('aria-hidden', 'true');
-                ghost.inert = true;
-                ghost.classList.add('scene-ghost');
-                for (const element of ghost.querySelectorAll('[id]')) element.removeAttribute('id');
-                day.querySelector('.day-experience').append(ghost);
-                departingPage = ghost;
-                const turn = animate(ghost, [
-                    { opacity: 1, transform: 'rotateY(0deg) translateX(0)' },
-                    { opacity: .6, transform: 'rotateY(-38deg) translateX(-12px)', offset: .55 },
-                    { opacity: 0, transform: 'rotateY(-82deg) translateX(-22px)' },
-                ], { duration: 860, easing: 'cubic-bezier(.25,.65,.25,1)' });
-                const arrival = animate(scenes[index].querySelector('figure'), [
-                    { opacity: .1, transform: 'rotateY(14deg) scale(.96)' },
-                    { opacity: 1, transform: 'rotateY(0deg) scale(1)' },
-                ], { duration: 1000, delay: 120, fill: 'backwards', easing: 'cubic-bezier(.2,.65,.2,1)' });
-                const caption = animate(scenes[index].querySelector('.scene-copy'), [
-                    { opacity: 0, transform: 'translateY(18px)' },
-                    { opacity: 1, transform: 'translateY(0)' },
-                ], { duration: 620, delay: 280, fill: 'backwards', easing: 'ease-out' });
-                scenes[index].querySelectorAll('.scene-notes p').forEach((note, noteIndex) => {
-                    const tilt = noteIndex % 2 ? 3 : -3;
-                    const effect = animate(note, [
-                        { opacity: 0, transform: `translateY(12px) rotate(${tilt * 3}deg)` },
-                        { opacity: 1, transform: `translateY(0) rotate(${tilt}deg)` },
-                    ], { duration: 540, delay: 460 + noteIndex * 100, fill: 'backwards', easing: 'cubic-bezier(.2,.8,.2,1)' });
-                    if (effect) pageEffects.add(effect);
-                });
-                for (const effect of [turn, arrival, caption]) {
-                    if (effect) pageEffects.add(effect);
-                }
-                if (turn) turn.finished.catch(() => {}).finally(() => ghost.remove());
-                else ghost.remove();
+            if (previous) {
+                const effect=animate(scenes[index].querySelector('figure'),[{transform:'translateY(5px)'},{transform:'none'}],{duration:240,easing:'ease-out'});
+                if(effect)pageEffects.add(effect);
             }
             if (moveFocus) {
                 tabs.children[index].focus();
             }
         }
 
+        scenes.forEach(scene=>scene.querySelectorAll('img').forEach(image=>{image.loading='eager';image.decode?.().catch(()=>{});}));
         scenes.forEach((scene, index) => {
             const tab = document.createElement('button');
             tab.type = 'button';
@@ -429,30 +406,13 @@
             ], { duration: 480, easing: 'ease-out' });
         }
         updateVisitPreview(false);
-        for (const link of document.querySelectorAll('.programme-choose a[href="#plan-a-visit"]')) {
-            link.addEventListener('click', event => {
-                if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-                if (!programmeSelect) return;
-                const value = link.closest('.choose-explorers') ? 'Little explorers (ages 3–4)' : 'Growing together (ages 4–5)';
-                if (!Array.from(programmeSelect.options).some(option => option.value === value)) return;
-                clearOutcome();
-                programmeSelect.value = value;
-                fieldError('programme');
-                updateVisitPreview();
-                event.preventDefault();
-                history.pushState(null, '', link.hash);
-                document.getElementById('plan-a-visit').scrollIntoView({ behavior: motionAllowed() ? 'smooth' : 'instant', block: 'start' });
-                programmeSelect.focus({ preventScroll: true });
-            });
-        }
         visitForm.addEventListener('change', event => {
             clearOutcome();
             if (event.target.name === 'programme') fieldError('programme');
             if (event.target.name === 'visit_preference') fieldError('visit_preference');
             updateVisitPreview();
             const choice = event.target.closest('.radio-choice') || event.target;
-            sparkleAround(choice, 6);
-            petReaction('celebrating', 650);
+
             animate(choice, [
                 { transform: 'scale(.98)' },
                 { transform: 'scale(1.015)', offset: .6 },

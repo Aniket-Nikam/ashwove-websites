@@ -11,7 +11,7 @@ add_action('init', static function () {
 add_action('add_meta_boxes', static function () {
     add_meta_box('lr-programme-details', 'Programme details', static function ($post) {
         wp_nonce_field('lr_programme_details', 'lr_details_nonce');
-        foreach (['age' => 'Age range', 'form_label' => 'Visit-form choice (keep unique)', 'image' => 'Illustration URL', 'focus' => 'Learning focus', 'moments' => 'Three everyday moments (one per line)'] as $key => $label) {
+        foreach (['age' => 'Age range', 'home_intro' => 'Homepage introduction', 'home_detail' => 'Homepage learning details', 'form_label' => 'Visit-form choice (keep unique)', 'image' => 'Illustration URL', 'focus' => 'Learning focus', 'moments' => 'Three everyday moments (one per line)'] as $key => $label) {
             echo '<p><label for="lr-' . esc_attr($key) . '"><strong>' . esc_html($label) . '</strong></label><br>';
             echo '<textarea style="width:100%" rows="' . ($key === 'moments' ? '3' : '1') . '" id="lr-' . esc_attr($key) . '" name="lr_' . esc_attr($key) . '">' . esc_textarea(get_post_meta($post->ID, '_lr_' . $key, true)) . '</textarea></p>';
         }
@@ -20,12 +20,26 @@ add_action('add_meta_boxes', static function () {
 });
 add_action('save_post_lr_programme', static function ($id) {
     if (!isset($_POST['lr_details_nonce']) || !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['lr_details_nonce'])), 'lr_programme_details') || !current_user_can('edit_post', $id) || wp_is_post_revision($id)) return;
-    foreach (['age', 'form_label', 'image', 'focus', 'moments'] as $key) {
+    foreach (['age', 'home_intro', 'home_detail', 'form_label', 'image', 'focus', 'moments'] as $key) {
         if (!isset($_POST['lr_' . $key]) || !is_string($_POST['lr_' . $key])) continue;
         $value = wp_unslash($_POST['lr_' . $key]);
         update_post_meta($id, '_lr_' . $key, $key === 'image' ? esc_url_raw($value) : sanitize_textarea_field($value));
     }
 });
+
+add_filter('render_block_core/group', static function ($html, $block) {
+    if (!str_contains(' ' . ($block['attrs']['className'] ?? '') . ' ', ' programme-list ')) return $html;
+    $programmes = little_rill_programmes();
+    if (!$programmes) return '<div class="wp-block-group programme-list"><p>We’re updating our imagined programmes. Please explore the sample visit planner while we make room for what comes next.</p></div>';
+    ob_start(); ?><div class="wp-block-group programme-list"><?php foreach ($programmes as $item) : ?>
+    <article class="programme" data-programme-id="<?php echo (int) $item->ID; ?>"><p class="programme-age"><?php echo esc_html(get_post_meta($item->ID, '_lr_age', true)); ?></p><h3><?php echo esc_html($item->post_title); ?></h3><p><?php echo esc_html(get_post_meta($item->ID, '_lr_home_intro', true) ?: wp_trim_words(wp_strip_all_tags($item->post_content), 25)); ?></p><p class="programme-detail"><?php echo esc_html(get_post_meta($item->ID, '_lr_home_detail', true)); ?></p><p class="programme-choose"><a href="<?php echo esc_url(add_query_arg('programme', get_post_meta($item->ID, '_lr_form_label', true), home_url('/plan-a-visit/'))); ?>">Plan a visit for <?php echo esc_html(strtolower(get_post_meta($item->ID, '_lr_age', true))); ?></a></p></article>
+    <?php endforeach; ?></div><?php return ob_get_clean();
+}, 20, 2);
+
+add_action('wp_enqueue_scripts', static function () {
+    wp_enqueue_style('little-rill-readiness', get_template_directory_uri() . '/assets/readiness.css', ['little-rill-story', 'little-rill-scrollbar'], filemtime(get_template_directory() . '/assets/readiness.css'));
+}, 30);
+add_filter('get_site_icon_url', static fn($url) => get_template_directory_uri() . '/assets/site-icon.svg');
 function little_rill_programmes() {
     return get_posts(['post_type' => 'lr_programme', 'post_status' => 'publish', 'numberposts' => 12, 'orderby' => 'menu_order ID', 'order' => 'ASC']);
 }
