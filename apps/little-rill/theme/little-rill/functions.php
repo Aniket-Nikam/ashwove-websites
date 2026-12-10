@@ -49,7 +49,7 @@ add_filter('render_block_core/group', static function ($html, $block) {
 
 function little_rill_garden_theatre() {
     $base = get_template_directory_uri() . '/assets/images/';
-    $parts = ['canopy' => 'puppet-canopy', 'play-bank' => 'garden-play-bank', 'boat' => 'paper-boat', 'poppies' => 'puppet-poppies', 'sprig' => 'paper-sprig', 'bird-one' => 'paper-bird', 'bird-two' => 'paper-bird'];
+    $parts = ['canopy' => 'puppet-canopy', 'play-bank' => 'garden-play-bank-dry', 'boat' => 'paper-boat', 'poppies' => 'puppet-poppies', 'sprig' => 'paper-sprig', 'bird-one' => 'paper-bird', 'bird-two' => 'paper-bird'];
     $html = '<div class="paper-theatre" aria-hidden="true"><img class="theatre-background" src="' . esc_url($base . 'garden-stage.webp') . '" alt="" width="1536" height="1024" decoding="async">';
     foreach ($parts as $part => $asset) {
         $html .= '<div class="theatre-actor actor-' . esc_attr($part) . '" data-puppet="' . esc_attr($part) . '"><img src="' . esc_url($base . $asset . '.webp') . '" alt="" decoding="async" draggable="false">';
@@ -111,11 +111,18 @@ function little_rill_visit_result() {
     $guard = little_rill_request_guard();
     if (is_array($guard)) return $guard;
     $sent = false;
-    if (defined('LITTLE_RILL_PRIVATE_DEMO')) {
-        $sent = wp_mail('visits@example.invalid', 'Little Rill synthetic visit request', 'Sample parent. Programme: ' . $programme . '. Preference: ' . $preference . '. Synthetic concept demonstration.');
+    if (defined('LITTLE_RILL_PRIVATE_DEMO') && LITTLE_RILL_PRIVATE_DEMO === true) {
+        // Direct private receipt adapter: no mail provider or global mail filter required.
+        $directory = defined('LITTLE_RILL_DEMO_RECEIPT_DIR') ? LITTLE_RILL_DEMO_RECEIPT_DIR : '/var/lib/little-rill-receipts';
+        $resolved = realpath($directory);
+        $webroot = realpath(ABSPATH);
+        if ($resolved && $webroot && !str_starts_with($resolved . DIRECTORY_SEPARATOR, $webroot . DIRECTORY_SEPARATOR) && is_writable($resolved)) {
+            $receipt = wp_json_encode(['synthetic' => true, 'programme' => $programme, 'preference' => $preference, 'booking' => false]);
+            $sent = file_put_contents($resolved . '/demo-' . wp_generate_uuid4() . '.json', $receipt, LOCK_EX) !== false;
+        }
     }
     $result = $sent
-        ? ['ok' => true, 'message' => 'Your sample visit is planned. In a real enquiry, the school would reply to arrange a date.']
+        ? ['ok' => true, 'message' => 'Your sample request is complete. No real visit is booked and no email has been sent.']
         : ['ok' => false, 'status' => 503, 'message' => 'The sample request could not be completed. Please try again.'];
     if ($sent) update_option($guard, ['expires' => time() + 600, 'signature' => hash('sha256', $programme . '|' . $preference), 'result' => $result], false);
     else delete_option($guard);
@@ -178,3 +185,12 @@ add_shortcode('little_rill_visit', static function () {
 });
 
 require_once get_template_directory() . '/inc/programmes.php';
+
+// Portfolio-only restriction: authenticated block editing retains its REST access.
+add_filter('rest_pre_dispatch', static function ($result, $server, $request) {
+    if (defined('LITTLE_RILL_PRIVATE_DEMO') && LITTLE_RILL_PRIVATE_DEMO === true
+        && !is_user_logged_in() && preg_match('#^/wp/v2/users(?:/|$)#', $request->get_route())) {
+        return new WP_Error('demo_private_users', 'User information is not part of this demonstration.', ['status' => 403]);
+    }
+    return $result;
+}, 10, 3);

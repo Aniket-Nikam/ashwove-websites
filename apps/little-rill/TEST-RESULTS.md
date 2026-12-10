@@ -1,5 +1,7 @@
 # Little Rill test results — 7 December 2026
 
+**10 December update:** `COMPLETION-REVIEW.md` supersedes the representative-slice status with six public routes, moving water, stable tactile tabs, restricted Editor proof, direct synthetic receipts and the master-free release artifact. Current evidence has 108 route/width/engine cases and 18 axe samples. Read that report's Docker API, WebKit typography and production-readiness limits; older results below remain historical.
+
 ## Current representative implementation
 
 Later readiness correction batch: see `READINESS-CORRECTIONS.md` for the current requirement checklist, 15 exact-route viewport checks, real form completions, native homepage-card editing, menu/touch/loop evidence and the explicitly partial water treatment. This batch preserves noindex, existing content/receipts and original masters. Visual approval remains pending.

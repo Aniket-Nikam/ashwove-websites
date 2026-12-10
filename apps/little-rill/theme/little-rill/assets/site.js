@@ -206,6 +206,8 @@
             scenes.forEach((scene, sceneIndex) => {
                 const selected = index === sceneIndex;
                 scene.hidden = !selected;
+                scene.inert = !selected;
+                scene.setAttribute('aria-hidden', String(!selected));
                 const tab = tabs.children[sceneIndex];
                 tab.setAttribute('aria-selected', String(selected));
                 tab.tabIndex = selected ? 0 : -1;
@@ -214,7 +216,7 @@
             activeIndex = index;
             if (previous) animateIllustration(scenes[index]);
             if (previous) {
-                const effect=animate(scenes[index].querySelector('figure'),[{transform:'translateY(5px)'},{transform:'none'}],{duration:240,easing:'ease-out'});
+                const effect=animate(scenes[index].querySelector('figure'),[{clipPath:'inset(0 10% 0 0)',transform:'perspective(1000px) rotateY(8deg) rotate(-.8deg) scale(.99)'},{clipPath:'inset(0 0% 0 0)',transform:'rotate(0deg) scale(1)'}],{duration:340,easing:'cubic-bezier(.2,.7,.25,1)'});
                 if(effect)pageEffects.add(effect);
             }
             if (moveFocus) {

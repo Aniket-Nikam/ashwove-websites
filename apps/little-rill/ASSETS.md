@@ -1,5 +1,13 @@
 # Little Rill asset provenance
 
+## December 10 dry watering cutout
+
+Built-in `image_gen` edited the existing `garden-play-bank-master.png` to remove baked spray and restore grass/leaf/soil behind it. The original remains unchanged. Derived source: `art-masters/garden-play-bank-dry.png`; runtime: `theme/little-rill/assets/images/garden-play-bank-dry.webp` (transparent WebP, quality 90). The generated source was copied from the tool's `generated_images` output, not left as a runtime dependency outside the repository. Original composition and sprite alignment were visually checked on desktop/mobile; generative texture reconstruction is not claimed pixel-identical.
+
+Final prompt: “Edit target: supplied transparent paper-cut children's garden bank illustration. Preserve canvas dimensions, every child's face/body, block house, woven mat, entire grass island edge, flowers, watering can and seedling planter in precisely the same positions. ONLY remove every pale-blue/white water droplet and spray between the watering can's perforated spout and the seedling planter. Seamlessly restore grass/leaves/soil behind droplets. The watering can must be dry, empty air between spout and plants. Preserve transparent area outside island and children. No new artwork, no repositioning, no crop. Needed as identical aligned runtime sprite for separate animated water.”
+
+Water is now 24 small code-native SVG droplets with continuously changing coordinates, anchored in the dry cutout's viewBox. It is not an animated raster shimmer. Reduced motion hides the stream and leaves the dry scene. Original 20 PNG masters total 53,145,534 bytes (50.68 MiB); the explicit theme packager excludes them while retaining source/provenance in Git. New derived PNG is also outside that package by directory design. No purchased or third-party image was introduced.
+
 The original six main illustrations and three motion layers were created using the built-in image generation tool on 5–6 December 2026 (India time). The later paper-puppet stage is documented below. Existing Little Rill artwork supplied the style references for subsequent generations. The children and learning spaces are fictional illustrations. The images represent the portfolio concept.
 
 | Asset | Original | Delivered export |

@@ -79,7 +79,10 @@ function little_rill_request_guard() {
 }
 
 add_action('wp_enqueue_scripts', static function () {
-    if (!is_page(['programmes', 'plan-a-visit'])) return;
+    if (!is_page(['programmes', 'plan-a-visit', 'about', 'learning-spaces', 'privacy'])) return;
     wp_enqueue_style('little-rill-inner', get_template_directory_uri() . '/assets/inner-pages.css', ['little-rill-story'], filemtime(get_template_directory() . '/assets/inner-pages.css'));
     wp_enqueue_script('little-rill-inner', get_template_directory_uri() . '/assets/inner-pages.js', ['little-rill'], filemtime(get_template_directory() . '/assets/inner-pages.js'), true);
 });
+
+add_action('wp_enqueue_scripts', static function () { wp_enqueue_style('little-rill-completion', get_template_directory_uri().'/assets/completion.css', ['little-rill-readiness'], filemtime(get_template_directory().'/assets/completion.css')); }, 40);
+add_action('template_redirect', static function () { if (is_404() && trim(parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH), '/') === 'admissions') { wp_safe_redirect(home_url('/plan-a-visit/'), 301); exit; } });

@@ -20,6 +20,12 @@
     }
     new ResizeObserver(alignBank).observe(stage);alignBank();
 
+    // Same normalized coordinate system as the dry cutout; the can and bank remain fixed.
+    const water=document.createElementNS('http://www.w3.org/2000/svg','svg');
+    water.setAttribute('viewBox','0 0 1683 935');water.setAttribute('class','garden-water');
+    stage.querySelector('.actor-play-bank').append(water);
+    const drops=Array.from({length:24},(_,i)=>{const el=document.createElementNS(water.namespaceURI,'ellipse');el.setAttribute('class','water-drop');el.setAttribute('rx','3.5');el.setAttribute('ry','6.2');water.append(el);return el;});
+    function pour(seconds){drops.forEach((el,i)=>{const lane=i%3,t=(seconds*1+Math.floor(i/3)/8)%1;const x=1182+lane*4-(48+lane*22)*t,y=521+lane*8+145*t*t;el.setAttribute('cx',x.toFixed(2));el.setAttribute('cy',y.toFixed(2));el.setAttribute('opacity',String(Math.min(1,t*12,(1-t)*9)*.95));el.setAttribute('transform','rotate(24 '+x+' '+y+')');});}
     let ready = false, visible = false, autoReady = false, frame = 0, started = -Infinity;
     const duration = 8000;
 
@@ -76,23 +82,7 @@
             if(u_kind<3.5)p=p*.91+vec2(.045);
             gl_Position=vec4(p.x*2.-1.,1.-p.y*2.,0.,1.);
           }`;
-        // Travel a light/alpha wave along the original painted droplets. This
-        // bounded blue-pixel mask avoids a second, misaligned water overlay.
-        const fragment = `
-          precision mediump float;
-          varying vec2 v_uv;
-          uniform sampler2D u_image;
-          uniform float u_flow;
-          uniform mediump float u_kind;
-          void main() {
-            vec4 c=texture2D(u_image,v_uv);
-            if(u_kind>3.5 && u_flow>=0. && v_uv.x>.64 && v_uv.x<.715 &&
-               v_uv.y>.55 && v_uv.y<.745 && c.b>c.r*1.05 && c.g>c.r*1.05) {
-              float flow=.42+.58*smoothstep(-.7,.6,sin(v_uv.y*190.-u_flow*100.531));
-              c.rgb*=.85+.15*flow; c.a*=flow;
-            }
-            gl_FragColor=c;
-          }`;
+        const fragment = 'precision mediump float; varying vec2 v_uv; uniform sampler2D u_image; void main(){gl_FragColor=texture2D(u_image,v_uv);}';
         function shader(type, source) {
             const item=gl.createShader(type); gl.shaderSource(item,source); gl.compileShader(item);
             if(!gl.getShaderParameter(item,gl.COMPILE_STATUS)) throw new Error('Garden puppet shader could not compile: '+gl.getShaderInfoLog(item));
@@ -117,11 +107,10 @@
             gl.uniform1f(gl.getUniformLocation(program,'u_kind'),kind);
             gl.uniform1f(gl.getUniformLocation(program,'u_aspect'),image.naturalWidth/image.naturalHeight);
             const pose=gl.getUniformLocation(program,'u_pose');
-            const flowLocation=gl.getUniformLocation(program,'u_flow');
             const restArm=[.015,-.16,-.03][kind] ?? 0;
             let current=[0,restArm,0];
-            function draw(head=(kind===3?1:0),arm=restArm,breath=0,flow=-1) {
-                current=[head,arm,breath,flow]; gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.uniform1f(flowLocation,flow);gl.uniform3f(pose,head,arm,breath);gl.drawArrays(gl.TRIANGLES,0,points.length/2);
+            function draw(head=(kind===3?1:0),arm=restArm,breath=0) {
+                current=[head,arm,breath]; gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.uniform3f(pose,head,arm,breath);gl.drawArrays(gl.TRIANGLES,0,points.length/2);
             }
             function resize() {
                 const width=Math.max(1,Math.round(actor.clientWidth*(kind===4?1:1.1)*Math.min(devicePixelRatio,2)));
@@ -142,13 +131,13 @@
       function paint(now){
         const p=((now-started)%duration)/duration,a=p*Math.PI*2,w=stage.clientWidth;
         rigs.forEach((rig,i)=>{
-          if(rig.kind===4){rig.draw(Math.sin(a)*.018,Math.sin(a+.8)*.014,0,p);return;}
+          if(rig.kind===4){rig.draw(Math.sin(a)*.018,Math.sin(a+.8)*.014,0);return;}
           const flap=.67+.33*Math.cos(a*12+i*Math.PI);rig.draw(flap,.12*Math.sin(a*12+i*Math.PI),0);rig.actor.dataset.wing=flap.toFixed(3);
         });
         const transforms={boat:'translate('+Math.sin(a)*8+'px,'+Math.cos(a)*3+'px) rotate('+Math.sin(a)*2+'deg)',canopy:'rotate('+Math.sin(a)*1.2+'deg)',poppies:'rotate('+Math.sin(a+.6)*1.5+'deg)',sprig:'rotate('+Math.sin(a+.4)*2+'deg)','bird-one':'translate('+(Math.sin(a)*w*.045)+'px,'+Math.cos(a)*12+'px)','bird-two':'translate('+(-Math.sin(a)*w*.035)+'px,'+Math.cos(a)*9+'px)'};
         for(const [name,value] of Object.entries(transforms))stage.querySelector('.actor-'+name).style.transform=value;
         for(const name of ['bird-one','bird-two']){const actor=stage.querySelector('.actor-'+name);const direction=(name==='bird-one'?1:-1)*Math.cos(a);actor.querySelector('canvas, img').style.scale=direction>=0?'1 1':'-1 1';}
-        stage.dataset.phase=p.toFixed(4);frame=requestAnimationFrame(paint);
+        pour(p*8);stage.dataset.phase=p.toFixed(4);frame=requestAnimationFrame(paint);
       }frame=requestAnimationFrame(paint);
     }
     Promise.all(Array.from(stage.querySelectorAll('img')).map(image=>image.decode())).then(()=>{
