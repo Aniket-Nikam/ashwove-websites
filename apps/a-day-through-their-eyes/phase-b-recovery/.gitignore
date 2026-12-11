@@ -1,0 +1,8 @@
+node_modules/
+*.blend1
+production/*.blend
+production/frames-source/
+FILE-MANIFEST.json
+CHANGED-FILES.txt
+PRESERVATION.json
+GIT-STATE.json

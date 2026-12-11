@@ -1,0 +1,12 @@
+{
+  "source": "C:\\Users\\Aniket\\Documents\\ChatGPT\\Project\\evidence\\day-eyes-phase-b\\app\\production\\exterior-final.blend",
+  "subjects": [
+    "native-pip.png",
+    "native-entrance.png"
+  ],
+  "phase": "bounded art experiment; not accepted production",
+  "sceneObjects": 3304,
+  "dof": false,
+  "renderer": "Cycles OptiX",
+  "samples": 48
+}

@@ -1,0 +1,1 @@
+{"name":"day-eyes-art-recovery","private":true,"type":"module","scripts":{"start":"node production/serve.cjs","prepare":"node production/prepare.cjs","test:browser":"node production/verify.cjs"},"engines":{"node":">=20"},"dependencies":{"three":"0.187.0"}}
