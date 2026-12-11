@@ -1,0 +1,296 @@
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/.gitignore
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/AGENTS.md
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/CHANGED-FILES.txt
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/FILE-MANIFEST.json
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/GIT-STATUS.txt
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/MEASUREMENTS.md
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/PRESERVATION.json
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/PROVENANCE.md
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/README.md
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/comparison.html
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/credits.html
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/browser-1024-0.32.png
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/browser-1024-0.66.png
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/browser-1024-1.png
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/browser-1024-establish.png
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/browser-1440-0.32.png
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/browser-1440-0.66.png
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/browser-1440-1.png
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/browser-1440-establish.png
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/browser-1920-0.32.png
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/browser-1920-0.66.png
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/browser-1920-1.png
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/browser-1920-establish.png
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/browser-320-0.32.png
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/browser-320-0.66.png
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/browser-320-1.png
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/browser-320-establish.png
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/browser-390-0.32.png
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/browser-390-0.66.png
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/browser-390-1.png
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/browser-390-establish.png
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/browser-768-0.32.png
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/browser-768-0.66.png
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/browser-768-1.png
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/browser-768-establish.png
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/browser-check.json
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/final/1024-0.32.png
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/final/1024-0.66.png
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/final/1024-1.png
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/final/1024-establish.png
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/final/1440-0.32.png
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/final/1440-0.66.png
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/final/1440-1.png
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/final/1440-establish.png
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/final/1920-0.32.png
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/final/1920-0.66.png
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/final/1920-1.png
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/final/1920-establish.png
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/final/320-0.32.png
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/final/320-0.66.png
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/final/320-1.png
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/final/320-establish.png
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/final/390-0.32.png
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/final/390-0.66.png
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/final/390-1.png
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/final/390-establish.png
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/final/768-0.32.png
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/final/768-0.66.png
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/final/768-1.png
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/final/768-establish.png
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/final/browser-clean.png
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/final/browser-pip.png
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/final/browser-side.png
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/final/cadence.json
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/final/cold-initial.png
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/final/cold-loading.webm
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/final/cold-ready.png
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/final/comparison-page.png
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/final/desktop-scroll.webm
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/final/failed-model.png
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/final/lost-context.png
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/final/mobile-contact-sheet.png
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/final/mobile-scroll.webm
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/final/proof.json
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/final/raw-video/page@0157dcb91ffaa5ae398e887eced3959d.webm
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/final/raw-video/page@0460e277e2189ec4069193d79ad94f26.webm
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/final/raw-video/page@0f7b6664493756e8dae1b63f986e01bb.webm
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/final/raw-video/page@1cadf49628df9eab3258eea32d98ce0d.webm
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/final/raw-video/page@3b90d4ba09ec8fdff470cff621e60efc.webm
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/final/raw-video/page@3b931022d1fed52b08f022af04826287.webm
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/final/raw-video/page@62978f619f24467a324df49b9680dbe6.webm
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/final/raw-video/page@b097c6891a0184bff717740176beac01.webm
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/final/raw-video/page@ba93769f375d882f25f1376c27eed312.webm
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/final/raw-video/page@bb14025fcbfd51cbce59df32114ddb12.webm
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/final/raw-video/page@bbd8b51f76717fe1a4cc354b7cc12e70.webm
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/final/raw-video/page@c960b6f1d4691f7eeae658fd120c1a50.webm
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/final/raw-video/page@e1cefadd5cff70e243ebf57c52999e7d.webm
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/final/raw-video/page@f6e6e45d4de575193b541a6f46e60357.webm
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/final/reduced.png
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/final/review-smoke.json
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/final/walk-contact-sheet.png
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/final/walking-closeup.png
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/final/walking-closeup.webm
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/inspection-clean.png
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/inspection-fallback.png
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/inspection-viewpipclean.png
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/inspection-viewsideclean.png
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/mobile-bounds-320.json
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/mobile-bounds-390.json
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/revision-1/production-establish.png
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/revision-1/production-notice.png
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/revision-1/production-pip.png
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/revision-2/production-establish.png
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/revision-2/production-notice.png
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/revision-2/production-pip.png
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/revision-3-browser/1024-0.32.png
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/revision-3-browser/1024-0.66.png
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/revision-3-browser/1024-1.png
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/revision-3-browser/1024-establish.png
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/revision-3-browser/1440-0.32.png
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/revision-3-browser/1440-0.66.png
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/revision-3-browser/1440-1.png
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/revision-3-browser/1440-establish.png
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/revision-3-browser/1920-0.32.png
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/revision-3-browser/1920-0.66.png
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/revision-3-browser/1920-1.png
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/revision-3-browser/1920-establish.png
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/revision-3-browser/320-0.32.png
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/revision-3-browser/320-0.66.png
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/revision-3-browser/320-1.png
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/revision-3-browser/320-establish.png
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/revision-3-browser/390-0.32.png
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/revision-3-browser/390-0.66.png
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/revision-3-browser/390-1.png
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/revision-3-browser/390-establish.png
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/revision-3-browser/768-0.32.png
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/revision-3-browser/768-0.66.png
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/revision-3-browser/768-1.png
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/revision-3-browser/768-establish.png
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/revision-3-browser/browser-clean.png
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/revision-3-browser/browser-pip.png
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/revision-3-browser/browser-side.png
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/revision-3-browser/cold-initial.png
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/revision-3-browser/cold-loading.webm
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/revision-3-browser/cold-ready.png
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/revision-3-browser/desktop-scroll.webm
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/revision-3-browser/failed-model.png
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/revision-3-browser/lost-context.png
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/revision-3-browser/mobile-scroll.webm
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/revision-3-browser/proof.json
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/revision-3-browser/raw-video/page@0f7b6664493756e8dae1b63f986e01bb.webm
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/revision-3-browser/raw-video/page@bb14025fcbfd51cbce59df32114ddb12.webm
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/revision-3-browser/raw-video/page@bbd8b51f76717fe1a4cc354b7cc12e70.webm
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/revision-3-browser/raw-video/page@f6e6e45d4de575193b541a6f46e60357.webm
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/revision-3-browser/reduced.png
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/revision-3-browser/walking-closeup.png
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/revision-3-browser/walking-closeup.webm
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/revision-3-offline/production-establish.png
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/revision-3-offline/production-notice.png
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/revision-3-offline/production-pip.png
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/revision-3-offline/production-side.png
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/revision-4-mobile-crop.png
+NEW (ignored evidence) apps/a-day-through-their-eyes/phase-b/evidence/walk-review.png
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/index.html
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/main.js
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/package-lock.json
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/package.json
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/production/BLENDER-AUTHORIZATION.md
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/production/PHASE-B-DIRECTIVE.md
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/production/THREE-LICENSE.txt
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/production/VITE-LICENSE.md
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/production/bake-normal-test.png
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/production/bake-probe.py
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/production/bake-result.json
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/production/browser-check.cjs
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/production/build-result.json
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/production/build.py
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/production/cadence.cjs
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/production/canonical-v1.json
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/production/canonical.json
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/production/composition-fix.cjs
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/production/delivery.cjs
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/production/environment.json
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/production/export-result.json
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/production/export.py
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/production/exterior-final.blend
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/production/exterior-refined.blend
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/production/exterior-source.blend
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/production/finish-result.json
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/production/finish.py
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/production/floor-plan.svg
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/production/foot-contact.json
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/production/mobile-bounds.cjs
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/production/pipeline.ps1
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/production/polyhaven-plywood.json
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/production/posters.cjs
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/production/prebatch-source.blend
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/production/prepare.cjs
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/production/probe/probe-OPTIX.png
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/production/probe/probe-frame2.png
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/production/probe/probe.blend
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/production/probe/probe.glb
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/production/probe/probe.py
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/production/proof.cjs
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/production/provenance.json
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/production/refine.py
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/production/report.cjs
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/production/resilience-fix.cjs
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/production/review-smoke.cjs
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/production/runtime-finalize.cjs
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/production/runtime-rig.cjs
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/production/serve.cjs
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/production/surfaces/Brown-boots-normal.png
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/production/surfaces/Brown-boots-srgb.png
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/production/surfaces/Clay-earth-normal.png
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/production/surfaces/Clay-earth-srgb.png
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/production/surfaces/Dark-felt-hair-normal.png
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/production/surfaces/Dark-felt-hair-srgb.png
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/production/surfaces/Dried-ochre-flowers-normal.png
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/production/surfaces/Dried-ochre-flowers-srgb.png
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/production/surfaces/Felt-olive-normal.png
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/production/surfaces/Felt-olive-srgb.png
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/production/surfaces/Felt-shadow-normal.png
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/production/surfaces/Felt-shadow-srgb.png
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/production/surfaces/Oatmeal-knit-normal.png
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/production/surfaces/Oatmeal-knit-srgb.png
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/production/surfaces/Ochre-wool-normal.png
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/production/surfaces/Ochre-wool-srgb.png
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/production/surfaces/Olive-cap-normal.png
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/production/surfaces/Olive-cap-srgb.png
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/production/surfaces/Path-stone-normal.png
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/production/surfaces/Path-stone-srgb.png
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/production/surfaces/Sage-leaves-normal.png
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/production/surfaces/Sage-leaves-srgb.png
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/production/surfaces/Terracotta-cloth-normal.png
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/production/surfaces/Terracotta-cloth-srgb.png
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/production/surfaces/Terracotta-paint-normal.png
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/production/surfaces/Terracotta-paint-srgb.png
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/production/surfaces/Warm-clay-skin-normal.png
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/production/surfaces/Warm-clay-skin-srgb.png
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/production/surfaces/Worn-roof-tile-normal.png
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/production/surfaces/Worn-roof-tile-srgb.png
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/production/update-browser.cjs
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/public/assets/Birch-grain-normal.png
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/public/assets/Birch-grain.png
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/public/assets/Brown-boots-normal.png
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/public/assets/Brown-boots.png
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/public/assets/Clay-earth-normal.png
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/public/assets/Clay-earth.png
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/public/assets/Dark-felt-hair-normal.png
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/public/assets/Dark-felt-hair.png
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/public/assets/Dried-ochre-flowers-normal.png
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/public/assets/Dried-ochre-flowers.png
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/public/assets/Felt-olive-normal.png
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/public/assets/Felt-olive.png
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/public/assets/Felt-shadow-normal.png
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/public/assets/Felt-shadow.png
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/public/assets/Fresh-endgrain-normal.png
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/public/assets/Fresh-endgrain.png
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/public/assets/Moss-base.png
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/public/assets/Oatmeal-knit-normal.png
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/public/assets/Oatmeal-knit.png
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/public/assets/Ochre-wool-normal.png
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/public/assets/Ochre-wool.png
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/public/assets/Olive-cap-normal.png
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/public/assets/Olive-cap.png
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/public/assets/Path-stone-normal.png
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/public/assets/Path-stone.png
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/public/assets/Sage-leaves-normal.png
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/public/assets/Sage-leaves.png
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/public/assets/Terracotta-cloth-normal.png
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/public/assets/Terracotta-cloth.png
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/public/assets/Terracotta-paint-normal.png
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/public/assets/Terracotta-paint.png
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/public/assets/Warm-clay-skin-normal.png
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/public/assets/Warm-clay-skin.png
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/public/assets/Weathered-wood-normal.png
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/public/assets/Weathered-wood.png
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/public/assets/Worn-roof-tile-normal.png
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/public/assets/Worn-roof-tile.png
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/public/assets/cc0-plywood-diffuse.jpg
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/public/assets/cc0-plywood-normal.jpg
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/public/assets/exterior.glb
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/public/assets/poster-mobile.png
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/public/assets/poster-mobile.webp
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/public/assets/poster.png
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/public/assets/poster.webp
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/public/assets/production-establish.png
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/public/assets/production-notice.png
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/public/assets/production-pip.png
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/public/assets/production-side.png
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/public/comparisons/browser-clean.png
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/public/comparisons/browser-interface.png
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/public/comparisons/browser-mobile.png
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/public/comparisons/browser-pip.png
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/public/comparisons/browser-side.png
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/public/draco/DRACO-LICENSE.txt
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/public/draco/THREE-LICENSE.txt
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/public/draco/draco_decoder.js
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/public/draco/draco_decoder.wasm
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/public/draco/draco_wasm_wrapper.js
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/public/references/keyframes.png
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/public/references/mobile-exterior.png
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/public/references/pip-turnaround.png
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/src.css
+NEW (untracked) apps/a-day-through-their-eyes/phase-b/vite.config.js

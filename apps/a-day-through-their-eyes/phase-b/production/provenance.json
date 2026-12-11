@@ -1,0 +1,33 @@
+{
+  "date": "2026-12-11",
+  "sources": [
+    {
+      "file": "public/assets/cc0-plywood-diffuse.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/plywood/plywood_diff_1k.jpg",
+      "license": "CC0",
+      "attribution": "Poly Haven / Plywood",
+      "expectedMD5": "8032b768029adffbbfb223dd890102de",
+      "observedMD5": "8032b768029adffbbfb223dd890102de",
+      "sha256": "800905650fc6cab2fe7c77c41851f8ea89669f1287ad5ce67c48f435654c0af8",
+      "bytes": 882059
+    },
+    {
+      "file": "public/assets/cc0-plywood-normal.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/plywood/plywood_nor_gl_1k.jpg",
+      "license": "CC0",
+      "attribution": "Poly Haven / Plywood",
+      "expectedMD5": "0203f642273e4a3697daf7a6034a4ae5",
+      "observedMD5": "0203f642273e4a3697daf7a6034a4ae5",
+      "sha256": "a0d8459eb2586435790225440319586775c9b7dff8441062e077501fd0811e53",
+      "bytes": 648222
+    }
+  ],
+  "originalModels": [
+    "Pip",
+    "school exterior",
+    "garden"
+  ],
+  "originalMaterials": "Seeded project Python scripts",
+  "referenceImages": "Preserved Phase A image_gen outputs; see parent MANIFEST.json",
+  "expenditure": 0
+}

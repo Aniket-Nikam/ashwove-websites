@@ -1,0 +1,7 @@
+Branch: codex/day-eyes-phase-a
+HEAD: b3df22897b585b26f4330c3c7e55edf9dce5d639
+Worktree: C:/Users/Aniket/.codex/worktrees/day-eyes/ashwove-websites
+
+?? apps/a-day-through-their-eyes/
+
+Phase B source is new and untracked. Evidence is ignored by the repository's existing **/evidence/ rule but preserved locally and inventoried. No staged changes or new commits. Original repository status matches its preservation baseline.
