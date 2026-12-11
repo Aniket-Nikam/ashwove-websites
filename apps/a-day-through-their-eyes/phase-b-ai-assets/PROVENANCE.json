@@ -1,0 +1,21 @@
+{
+  "sourceCommit": "6c9382af478c22f9f2f7112ec4410257b23c7f33",
+  "branch": "codex/day-eyes-ai-assets",
+  "originalApprovedSource": "C:/Users/Aniket/.codex/worktrees/day-eyes/ashwove-websites/apps/a-day-through-their-eyes/assets/pip-turnaround.png",
+  "approvedSHA256": "b052a0d6b369c80e02911560376fb10e4dd5c3defb867a5e6aea6544413f9354",
+  "newReference": "references/pip-front-apose.png",
+  "referenceSHA256": "0621c572da5b6fdc597d8ac339cee10747edb2650ae20a49b3b89a565cf36457",
+  "referenceBytes": 2117834,
+  "tool": "Built-in image_gen",
+  "generatedOriginal": "C:/Users/Aniket/.codex/generated_images/01a26366-0cca-7120-9632-13634d7ac86a/exec-fedc58fd-7ee0-4a05-8fd3-eb33a1ad7a30.png",
+  "prompt": "references/pip-apose-prompt.txt",
+  "purpose": "Single-image reconstruction input; unapproved derivative, not a mesh or production render",
+  "meshObtained": false,
+  "generationSubmittedToMeshy": false,
+  "paidOperations": false,
+  "phaseC": false,
+  "archiveChecksumsVerified": [
+    "fc2219e4976af752c8adb437ebe8ab7d36dd1cdb0ded4a4e78593c96efd5ddf4",
+    "aa0e1e0934425f99763b7924560e26e71c68eda318490050c9b3fe6d6d60faf9"
+  ]
+}
