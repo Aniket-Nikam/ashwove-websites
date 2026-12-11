@@ -86,3 +86,38 @@ add_action('wp_enqueue_scripts', static function () {
 
 add_action('wp_enqueue_scripts', static function () { wp_enqueue_style('little-rill-completion', get_template_directory_uri().'/assets/completion.css', ['little-rill-readiness'], filemtime(get_template_directory().'/assets/completion.css')); }, 40);
 add_action('template_redirect', static function () { if (is_404() && trim(parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH), '/') === 'admissions') { wp_safe_redirect(home_url('/plan-a-visit/'), 301); exit; } });
+
+add_action('wp_enqueue_scripts', static function () {
+    wp_enqueue_style('little-rill-journey', get_template_directory_uri().'/assets/journey.css', ['little-rill-completion'], filemtime(get_template_directory().'/assets/journey.css'));
+    wp_enqueue_script('little-rill-journey', get_template_directory_uri().'/assets/journey.js', [], filemtime(get_template_directory().'/assets/journey.js'), ['strategy'=>'defer','in_footer'=>true]);
+}, 50);
+
+function little_rill_chapter_trail() {
+    $chapters = [
+        ['about', 'Our approach', 'Begin with our approach'],
+        ['learning-spaces', 'Learning spaces', 'Explore the learning spaces'],
+        ['programmes', 'Programmes', 'Find a programme'],
+        ['plan-a-visit', 'A sample visit', 'Plan a sample visit'],
+    ];
+    $index = -1;
+    foreach ($chapters as $i=>$chapter) if (is_page($chapter[0])) $index=$i;
+    if (!is_front_page() && $index<0) return;
+    $next = $index<3 ? $chapters[$index+1] : $chapters[0];
+    ?><nav class="chapter-trail" aria-label="Continue exploring Little Rill">
+        <div class="trail-copy"><p class="trail-position"><?php echo $index<0 ? 'YOUR LITTLE LOOK AROUND' : esc_html('0'.($index+1).' / 04 · '.$chapters[$index][1]); ?></p><strong><?php echo $index===3 ? 'A little beginning, at your pace.' : 'One little step at a time.'; ?></strong></div>
+        <?php if($index>0): ?><a class="trail-back" href="<?php echo esc_url(home_url('/'.$chapters[$index-1][0].'/')); ?>">← <?php echo esc_html($chapters[$index-1][1]); ?></a><?php endif; ?>
+        <a class="button" href="<?php echo esc_url(home_url('/'.$next[0].'/')); ?>"><?php echo esc_html($index===3 ? 'Revisit our approach' : $next[2]); ?> <span aria-hidden="true">→</span></a>
+    </nav><?php
+}
+
+// Retain CMS labels/IDs and other choices; put spaces before choosing a programme.
+add_filter('wp_nav_menu_objects', static function ($items, $args) {
+    if (($args->theme_location ?? '') !== 'primary') return $items;
+    $space = null;
+    foreach ($items as $key=>$item) if (str_contains($item->url, '/learning-spaces/')) { $space=$item; unset($items[$key]); break; }
+    if (!$space) return $items;
+    $items=array_values($items);
+    foreach ($items as $key=>$item) if (str_contains($item->url, '/programmes/')) { array_splice($items,$key,0,[$space]); return $items; }
+    $items[]=$space;
+    return $items;
+},10,2);

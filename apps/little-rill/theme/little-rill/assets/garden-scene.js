@@ -4,6 +4,7 @@
     const stage = hero?.querySelector('.paper-theatre');
     if (!stage) return;
     const preference = matchMedia('(prefers-reduced-motion: reduce)');
+    stage.dataset.playing='false';
     const rigs = [];
     // Repeat only the existing river-bank pixels in front of the moving boat.
     // Explicit cover geometry keeps the occlusion aligned at every aspect ratio.
@@ -72,8 +73,8 @@
               p=mix(p,turn(p,vec2(.83,.46),u_pose.y),gardener);
             } else if(u_kind>2.5) {
               float wing=(1.-smoothstep(.51,.62,p.y))*(1.-smoothstep(.57,.68,p.x))*smoothstep(.21,.29,p.x);
-              vec2 folded=vec2(p.x+(p.y-.56)*u_pose.y,.56+(p.y-.56)*u_pose.x);
-              p=mix(p,folded,wing);
+              // Rotate the paper wing around its shoulder; do not squash the bird.
+              p=mix(p,turn(p,vec2(.60,.56),u_pose.x),wing);
             } else {
             p=mix(p,turn(p,neck,u_pose.x),head);
             p=mix(p,turn(p,shoulder,u_pose.y),arm);
@@ -109,7 +110,7 @@
             const pose=gl.getUniformLocation(program,'u_pose');
             const restArm=[.015,-.16,-.03][kind] ?? 0;
             let current=[0,restArm,0];
-            function draw(head=(kind===3?1:0),arm=restArm,breath=0) {
+            function draw(head=0,arm=restArm,breath=0) {
                 current=[head,arm,breath]; gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.uniform3f(pose,head,arm,breath);gl.drawArrays(gl.TRIANGLES,0,points.length/2);
             }
             function resize() {
@@ -124,19 +125,27 @@
         } catch (error) { stage.dataset.rigError=error.message; canvas.remove(); return null; }
     }
 
-    function stop(){cancelAnimationFrame(frame);frame=0;for(const rig of rigs)rig.draw();stage.dataset.playing='false';}
+    function stop(){cancelAnimationFrame(frame);frame=0;for(const rig of rigs)rig.draw();stage.dataset.playing='false';for(const name of ['bird-one','bird-two']){const actor=stage.querySelector('.actor-'+name);actor.style.transform='';actor.style.opacity='';}}
     function play(){
       if(!ready||!visible||document.hidden||preference.matches||frame)return;
       started=performance.now();stage.dataset.playing='true';
       function paint(now){
-        const p=((now-started)%duration)/duration,a=p*Math.PI*2,w=stage.clientWidth;
+        const seconds=(now-started)/1000,p=((now-started)%duration)/duration,a=p*Math.PI*2,w=stage.clientWidth;
         rigs.forEach((rig,i)=>{
           if(rig.kind===4){rig.draw(Math.sin(a)*.018,Math.sin(a+.8)*.014,0);return;}
-          const flap=.67+.33*Math.cos(a*12+i*Math.PI);rig.draw(flap,.12*Math.sin(a*12+i*Math.PI),0);rig.actor.dataset.wing=flap.toFixed(3);
+          const flap=.20*Math.sin(seconds*Math.PI*3.4+i)*(.4+.6*Math.pow(Math.sin(seconds*.8+i),2));rig.draw(flap,0,0);rig.actor.dataset.wing=flap.toFixed(3);
         });
-        const transforms={boat:'translate('+Math.sin(a)*8+'px,'+Math.cos(a)*3+'px) rotate('+Math.sin(a)*2+'deg)',canopy:'rotate('+Math.sin(a)*1.2+'deg)',poppies:'rotate('+Math.sin(a+.6)*1.5+'deg)',sprig:'rotate('+Math.sin(a+.4)*2+'deg)','bird-one':'translate('+(Math.sin(a)*w*.045)+'px,'+Math.cos(a)*12+'px)','bird-two':'translate('+(-Math.sin(a)*w*.035)+'px,'+Math.cos(a)*9+'px)'};
+        const transforms={boat:'translate('+Math.sin(a)*8+'px,'+Math.cos(a)*3+'px) rotate('+Math.sin(a)*2+'deg)',canopy:'rotate('+Math.sin(a)*1.2+'deg)',poppies:'rotate('+Math.sin(a+.6)*1.5+'deg)',sprig:'rotate('+Math.sin(a+.4)*2+'deg)'};
         for(const [name,value] of Object.entries(transforms))stage.querySelector('.actor-'+name).style.transform=value;
-        for(const name of ['bird-one','bird-two']){const actor=stage.querySelector('.actor-'+name);const direction=(name==='bird-one'?1:-1)*Math.cos(a);actor.querySelector('canvas, img').style.scale=direction>=0?'1 1':'-1 1';}
+        ['bird-one','bird-two'].forEach((name,i)=>{
+          const actor=stage.querySelector('.actor-'+name),flight=(seconds/(i?17:14)+(i?.48:0))%1;
+          const narrow=innerWidth<=850,start=narrow?-.24:.50,end=1.12;
+          const x=w*(start+(end-start)*flight),y=Math.sin(flight*Math.PI*2+i)*stage.clientHeight*.035;
+          actor.style.transform='translate('+x+'px,'+y+'px) rotate('+(-5+Math.sin(flight*Math.PI*2)*3)+'deg)';
+          actor.style.opacity=String(Math.min(1,flight*10));
+          actor.querySelector('canvas, img').style.scale='1 1';
+          actor.dataset.flight=flight.toFixed(3);
+        });
         pour(p*8);stage.dataset.phase=p.toFixed(4);frame=requestAnimationFrame(paint);
       }frame=requestAnimationFrame(paint);
     }

@@ -1,3 +1,4 @@
+<?php little_rill_chapter_trail(); ?>
 <footer class="site-footer">
     <div class="footer-top">
         <a class="wordmark" href="<?php echo esc_url(home_url('/')); ?>"><span class="wordmark-name">little rill<span class="wordmark-flower" aria-hidden="true">*</span></span><span class="wordmark-caption">Kindergarten</span></a>
