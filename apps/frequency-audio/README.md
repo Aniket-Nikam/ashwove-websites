@@ -15,3 +15,13 @@ Evidence filenames below are relative to the parent workspace's evidence/frequen
 ## Asset provenance
 
 Original SVG illustration, raster print with grain, embedded low-resolution loading image, cable, logomark and controls made for this project. System Arial and Courier New are referenced locally, no font files distributed. The Web Audio score uses oscillators and gain envelopes only. The waveform is a musical visualization, not a signal measurement. No real product, sales, affiliate links, external requests or audio autoplay.
+
+## Narrative and motion refinement
+
+Founder feedback on this version's predecessor, scoped to FREQUENCY: “Individual compositions look attractive, but the complete experience feels like disconnected sections placed vertically.” Preserve the original artwork, typography, logo and industrial palette. This local note leaves the shared research archive untouched.
+
+The current evidence is in evidence/frequency/refinement in the parent workspace. Desktop.mp4 and Mobile.mp4 follow the hero through the closing design preview and the next page. Double-exposure.mp4 includes the sound recorded from the Web Audio graph. Earlier captures above document the initial version.
+
+- DESIGN-ENGINEERING-INDEX, reversible timeline and HalvenMotos. The earlier sampled forward/reverse clip and pose evaluator informed measure(), pose() and paint(). One master image moves from full view to window to transport with independent portrait framing. Compare the first ten seconds in both journeys. No previous product geometry or scroll smoothing library is used.
+- Halden / Sky Tear mask study and SLSH continuity. A straight tape edge replaces the organic tear. The wordmark, waveform, preview crop and native cross-document transition use horizontal masks. The preview responds to hover and focus. See the last third of the two journeys. Unsupported browsers use normal links.
+- Reva initial, drag and settled captures. The range, visual marker and original layers follow one value. The animated curves use the same clock as the musical sequence. Pause suspends that clock. See Double-exposure.mp4. The waveform is interpretive. Motion reduction keeps manual control and replaces pinned chapters with ordinary reading order.

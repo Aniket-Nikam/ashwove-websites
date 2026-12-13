@@ -1,17 +1,96 @@
 const $ = s => document.querySelector(s)
-const reduce = matchMedia('(prefers-reduced-motion: reduce)')
-const story = $('.story')
-
-if (story) {
-  const scrollScene = () => {
-    const t = reduce.matches ? 0 : Math.min(1, Math.max(0, -story.getBoundingClientRect().top / Math.max(1,story.offsetHeight-innerHeight)))
-    story.style.setProperty('--t', t)
-    story.querySelectorAll('.hub').forEach(h => h.style.rotate = t*320+'deg')
-  }
-  for (const e of ['scroll','resize']) addEventListener(e,scrollScene,{passive:true})
-  reduce.addEventListener('change',scrollScene)
-  scrollScene()
+const reduce=matchMedia('(prefers-reduced-motion: reduce)')
+const narrow=matchMedia('(max-width:680px)')
+const journey=$('.journey'), hero=$('.hero'), stage=$('.stage'), base=$('.base')
+const captions=[...document.querySelectorAll('.chapter')]
+const clamp=x=>Math.min(1,Math.max(0,x))
+function ease(x,a,b){
+  const u=clamp((x-a)/(b-a))
+  return u*u*(3-2*u)
 }
+function css(el,name,value){el.style.setProperty('--'+name,value)}
+let rolling=false, size, scheduled=false
+function measure(){
+  const phone=narrow.matches
+  rolling=!!journey&&!reduce.matches&&innerHeight>=(phone?706:730)&&innerWidth/innerHeight<2.15
+  document.body.classList.toggle('rolling',rolling)
+  if(!journey)return
+  if(!rolling){
+    captions.forEach(c=>c.removeAttribute('style'))
+    base.removeAttribute('aria-hidden')
+    journey.removeAttribute('style')
+    return
+  }
+  const w=hero.clientWidth,h=hero.clientHeight
+  const firstWidth=phone?Math.min(w*1.66,h*.73):Math.min(w*1.06,h*1.9)
+  const lastWidth=phone?Math.min(w*1.93,h*.94):Math.min(w*1.02,h*2.1)
+  size={w,h,phone,run:journey.offsetHeight-$('.film').offsetHeight,
+    start:[stage.offsetLeft,stage.offsetTop,stage.offsetWidth,-13],
+    glass:[w*(phone?.50:.95),h*(phone?.24:.5),firstWidth,phone?5:8],
+    key:[w*(phone?.47:.923),h*(phone?.13:.31)+lastWidth*.31,lastWidth,phone?-4:-6]}
+}
+function pose(t){
+  const {w,h,phone,start,glass,key}=size
+  const a=ease(t,0,.4),b=ease(t,.52,.89)
+  const [x,y,width,angle]=start.map((v,i)=>v+(glass[i]-v)*a+(key[i]-glass[i])*b)
+  const set=(k,v)=>css(journey,k,v)
+  set('dx',(x-start[0])+'px')
+  set('dy',(y-start[1])+'px')
+  set('scale',width/start[2])
+  set('angle',angle+'deg')
+  set('trim',(phone?52*a:0)+'%')
+  set('spin',t*640+'deg')
+  set('cable',1-ease(t,.04,.24))
+  set('dark',ease(t,.08,.31))
+  set('tone',t>.195?'#efefeb':'#151513')
+  set('opening',1-ease(t,.01,.15))
+  set('lift',(-h*.035*ease(t,0,.18))+'px')
+  set('drop',(h*.09*ease(t,0,.16))+'px')
+  set('progress',t)
+  if(t>=.15)base.setAttribute('aria-hidden','true')
+  else base.removeAttribute('aria-hidden')
+  for(const [i,c] of captions.entries()){
+    const enter=i?ease(t,.64,.79):ease(t,.25,.36)
+    const leave=i?0:ease(t,.52,.64)
+    c.style.clipPath='inset(0 0 -8% 0)'
+    c.style.opacity=enter*(1-leave)
+    c.style.translate='0 '+((1-enter-leave)*22)+'px'
+  }
+}
+const sections=[...document.querySelectorAll('.mix,.text,.finish,footer')]
+function paint(){
+  scheduled=false
+  if(rolling)pose(clamp(-journey.getBoundingClientRect().top/size.run))
+  for(const el of sections){
+    const y=el.getBoundingClientRect().top
+    const t=reduce.matches?1:ease(innerHeight-y,0,Math.min(400,innerHeight*.46))
+    css(el,'cut',t>0?'0%':'100%')
+    css(el,'conceal',(100*(1-t))+'%')
+    css(el,'pan',(1-t)*-14+'%')
+  }
+  const scope=$('.scope')
+  if(scope){
+    const u=reduce.matches?1:ease(innerHeight-scope.getBoundingClientRect().top,0,Math.min(195,innerHeight*.25))
+    css(scope,'reveal',100*(1-u)+'%')
+    css(scope,'band',1-u)
+  }
+}
+function refresh(){measure();paint()}
+function schedule(){if(!scheduled){scheduled=true;requestAnimationFrame(paint)}}
+addEventListener('scroll',schedule,{passive:true})
+addEventListener('resize',refresh)
+reduce.addEventListener('change',refresh)
+addEventListener('pageshow',refresh)
+if(journey&&scrollY===0&&!location.hash&&performance.getEntriesByType('navigation')[0]?.type!=='back_forward'){
+  document.body.classList.add('opening')
+  const done=()=>document.body.classList.remove('opening')
+  addEventListener('scroll',done,{once:true})
+  setTimeout(done,1100)
+}
+refresh()
+
+
+
 const study = $('.study')
 document.querySelectorAll('[data-part]').forEach(button => {
   button.onclick = () => {
@@ -23,20 +102,20 @@ document.querySelectorAll('[data-part]').forEach(button => {
 })
 const canvas = $('canvas')
 if (canvas) {
-  const ctx = canvas.getContext('2d'), fader = $('input'), play = $('#play')
+  const ctx = canvas.getContext('2d'), fader = $('#blend'), play = $('#play')
   let audio, pulse, bells, master, timer, next, step, frame, playing=false, start
   const mix = () => fader.valueAsNumber/100
   function draw(){
     const w=canvas.width,h=canvas.height,m=mix()
-    const time=playing && !reduce.matches ? audio.currentTime-start : 0
+    const time=(playing||paused) && !reduce.matches ? audio.currentTime-start : 0
     const beat=Math.exp(-6*(Math.max(0,time)%0.4))
     ctx.clearRect(0,0,w,h)
     ctx.lineWidth=Math.max(1,w/1700)
-    for(let j=0;j<44;j++){
-      const k=j/43
+    for(let j=0;j<32;j++){
+      const k=j/31
       ctx.beginPath()
-      ctx.strokeStyle=j===43?'#fff2dc':'rgba(255,'+Math.round(66+k*80)+',30,'+(.36+.4*k)+')'
-      for(let x=0;x<=w;x+=2){
+      ctx.strokeStyle=j===31?'#fff2dc':'rgba(255,'+Math.round(66+k*80)+',30,'+(.36+.4*k)+')'
+      for(let x=0;x<=w;x+=Math.max(2,w/800)){
         const u=x/w, a=u*6.283
         const low=Math.sin(a*2.5-time*3+k*2.6)*(.8+.2*beat)
         const high=Math.cos(a*7+time*2+k*4)*Math.sin(a*1.5-time+k)
@@ -64,7 +143,7 @@ if (canvas) {
     const value=(100-fader.value)+' / '+fader.value
     $('output').textContent=value
     fader.setAttribute('aria-valuetext',(100-fader.value)+' percent pulse, '+fader.value+' percent shimmer')
-    if(audio){
+    if(audio&&master){
       pulse.gain.setTargetAtTime(Math.cos(mix()*Math.PI/2),audio.currentTime,.025)
       bells.gain.setTargetAtTime(Math.sin(mix()*Math.PI/2),audio.currentTime,.025)
     }
@@ -84,7 +163,6 @@ if (canvas) {
     if(canvas.hasPointerCapture(event.pointerId))scrub(event)
   }
   fader.oninput=blend
-  blend()
   function note(bus,midi,when,duration,level,type='sine'){
     const osc=audio.createOscillator(), env=audio.createGain()
     osc.type=type
@@ -110,44 +188,69 @@ if (canvas) {
       step++;next+=.2
     }
   }
-  function stop(){
-    if(!playing)return
-    playing=false
-    clearInterval(timer)
-    const old=audio
-    master.gain.setTargetAtTime(0,old.currentTime,.012)
-    setTimeout(()=>old.close().catch(()=>{}),100)
-    audio=null
-    play.classList.remove('on')
-    $('#play span').textContent='Play loop'
+  const volume=$('#volume')
+  let pending=false, paused=false
+  function level(){
+    $('.volume span').textContent=volume.value+'%'
+    if(master)master.gain.setTargetAtTime(.38*volume.valueAsNumber/100,audio.currentTime,.018)
+  }
+  volume.oninput=level
+  function status(text){
+    play.classList.toggle('on',playing)
+    $('#play span').textContent=text
     redraw()
   }
+  function stop(){
+    clearInterval(timer)
+    const old=audio
+    if(master)master.gain.setTargetAtTime(0,old.currentTime,.008)
+    audio=master=null
+    if(old)setTimeout(()=>old.close().catch(()=>{}),65)
+    playing=paused=false
+    status('Play loop')
+  }
   play.onclick=async()=>{
-    if(playing)return stop()
-    play.disabled=true
+    if(pending)return
+    pending=true
     try{
-      audio=new AudioContext()
-      await audio.resume()
-      master=audio.createGain()
-      master.gain.value=.36
-      master.connect(audio.destination)
-      pulse=audio.createGain();bells=audio.createGain()
-      pulse.connect(master);bells.connect(master)
-      start=next=audio.currentTime+.03
-      step=0;playing=true
-      blend();sequence();timer=setInterval(sequence,45)
-      play.classList.add('on')
-      $('#play span').textContent='Stop loop'
+      if(playing){
+        clearInterval(timer)
+        playing=false
+        paused=true
+        const current=audio
+        await current.suspend()
+        if(current===audio)status('Resume')
+        return
+      }
+      const fresh=!audio
+      const current=audio ||= new AudioContext()
+      await current.resume()
+      if(current!==audio)return
+      if(fresh){
+        master=audio.createGain()
+        master.gain.value=0
+        master.connect(audio.destination)
+        pulse=audio.createGain();bells=audio.createGain()
+        pulse.connect(master);bells.connect(master)
+        start=next=audio.currentTime+.03
+        step=0
+      }
+      paused=false
+      playing=true
+      level();blend();sequence()
+      timer=setInterval(sequence,40)
+      status('Pause')
+      $('#hint').textContent='Drag the waveform or use the fader’s arrow keys.'
     }catch{
       stop()
-      audio?.close().catch(()=>{})
-      audio=null
       $('#hint').textContent='Audio unavailable. You can still shape the waveform with the fader.'
-    }finally{play.disabled=false}
+    }finally{pending=false}
   }
   addEventListener('pagehide',stop)
   document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()})
   addEventListener('keydown',e=>{if(e.key==='Escape')stop()})
+  paused=false
+  blend()
 }
 for(const img of document.querySelectorAll('.player img')){
   function backup(){
