@@ -1,0 +1,303 @@
+import { useRef, useId, useSyncExternalStore } from "react";
+import { Arrow } from "./controls";
+
+export const shades = [
+  ["Rouge Sienne", "#a01019", "A fired-clay red, warm at the edges."],
+  ["Poppy Silk", "#dc3523", "A clear orange red inspired by silk ribbon."],
+  ["Carmine", "#750524", "A cool red with a trace of black cherry."],
+  ["Oxblood", "#450f19", "A deep brown red, the colour of worn leather."],
+  ["Mulberry", "#632540", "A violet stain like crushed berries."],
+  ["Porcelain", "#f2dccf", "A milky ivory with a peach undertone."],
+  [
+    "Rice Paper",
+    "#e1c5b4",
+    "A translucent-looking beige inspired by handmade paper.",
+  ],
+  ["Ballet", "#d99d98", "A muted rose drawn from satin slippers."],
+  ["Clay", "#aa6554", "A dry, pink terracotta."],
+  ["Truffle", "#72483d", "A soft cocoa brown with a copper undertone."],
+  ["Lichen", "#8a905e", "A yellow green softened with grey."],
+  ["Cypress", "#234338", "Dark evergreen, like needles after rain."],
+  ["Ink", "#1e2a49", "A blue black inspired by fountain pen ink."],
+  ["Pewter", "#807675", "A smoke grey with a warm cast."],
+  ["Aubergine", "#321a33", "An almost black plum with a violet undertone."],
+];
+export const finishes = ["Gloss", "Satin", "Pearl"];
+export const shapes = ["Almond", "Oval", "Square"];
+const tips = [
+  "M50 4 C70 4 95 62 95 108 C95 140 80 156 50 156 C20 156 5 140 5 108 C5 62 30 4 50 4Z",
+  "M50 12 C93 12 95 45 95 108 C95 140 80 156 50 156 C20 156 5 140 5 108 C5 45 7 12 50 12Z",
+  "M50 27 C100 27 95 18 95 111 C95 144 83 156 50 156 C17 156 5 144 5 111 C5 18 0 27 50 27Z",
+];
+export function numberParam(key: string, max: number, fallback = 0) {
+  const n = Number(new URLSearchParams(location.search).get(key) ?? fallback);
+  return Number.isInteger(n) && n >= 0 && n < max ? n : fallback;
+}
+export function Tip({
+  id,
+  finish,
+  shape,
+}: {
+  id: number;
+  finish: number;
+  shape: number;
+}) {
+  const uid = useId();
+  return (
+    <svg viewBox="0 0 100 164" aria-hidden="true">
+      <defs>
+        <clipPath id={uid}>
+          <path d={tips[shape]} />
+        </clipPath>
+        <linearGradient id={uid + "edge"}>
+          <stop stopOpacity=".64" />
+          <stop offset=".09" stopOpacity=".16" />
+          <stop offset=".31" stopOpacity="0" />
+          <stop offset=".68" stopOpacity="0" />
+          <stop offset=".91" stopOpacity=".26" />
+          <stop offset="1" stopOpacity=".68" />
+        </linearGradient>
+        <radialGradient id={uid + "light"} cx="35%" cy="31%" r="72%">
+          <stop stopColor="white" stopOpacity={finish === 1 ? 0.32 : 0.09} />
+          <stop offset=".55" stopColor="white" stopOpacity="0" />
+          <stop offset=".87" stopOpacity=".12" />
+          <stop offset="1" stopOpacity=".53" />
+        </radialGradient>
+        <linearGradient id={uid + "pearl"} x2="1" y2=".35">
+          {[0, 0.16, 0.38, 0.46, 0.65, 0.87, 1].map((n, i) => (
+            <stop
+              key={n}
+              offset={n}
+              stopColor={i === 4 ? "#fac0a2" : "#fff9df"}
+              stopOpacity={[0, 0.15, 0.62, 0.29, 0.05, 0.33, 0][i]}
+            />
+          ))}
+        </linearGradient>
+      </defs>
+      <g clipPath={"url(#" + uid + ")"}>
+        <rect width="100" height="164" fill={shades[id][1]} />
+        {["edge", "light", "pearl"].map((k) => (
+          <rect
+            key={k}
+            opacity={k === "pearl" && finish !== 2 ? 0 : 1}
+            width="100"
+            height="164"
+            fill={"url(#" + uid + k + ")"}
+          />
+        ))}
+        <g fill="white" opacity={finish === 1 ? 0.09 : 0.84}>
+          <path
+            d="M17 104 Q12 51 36 29 Q23 51 23 98Z"
+            transform={shape === 2 ? "translate(-4 10)" : undefined}
+          />
+          <path d="M77 53 Q98 128 69 138 Q93 116 77 53Z" opacity=".55" />
+          <ellipse cx="21" cy="111" rx="2" ry="4" />
+        </g>
+      </g>
+    </svg>
+  );
+}
+export function Fan({
+  value,
+  finish,
+  shape,
+  choose,
+}: {
+  value: number;
+  finish: number;
+  shape: number;
+  choose?: (id: number) => void;
+}) {
+  const gesture = useRef<{ x: number; drag: boolean } | null>(null);
+  const start = Math.floor(value / 5) * 5;
+  return (
+    <div
+      className="fan"
+      aria-hidden={!choose}
+      onPointerDown={(e) => {
+        if (choose && e.isPrimary && e.button === 0)
+          gesture.current = { x: e.clientX, drag: false };
+      }}
+      onPointerMove={(e) => {
+        const g = gesture.current;
+        if (!choose || !g || !e.isPrimary || !e.buttons) return;
+        if (!g.drag && Math.abs(g.x - e.clientX) < 10) return;
+        g.drag = true;
+        e.currentTarget.setPointerCapture(e.pointerId);
+        const box = e.currentTarget.getBoundingClientRect();
+        const angle = Math.atan2(
+          e.clientX - box.left - box.width / 2,
+          Math.max(1, box.top + box.height * 0.88 - e.clientY),
+        );
+        const next =
+          start +
+          Math.max(
+            0,
+            Math.min(4, Math.round((angle * 180) / Math.PI / 23) + 2),
+          );
+        if (next !== value) choose(next);
+      }}
+      onPointerUp={() => (gesture.current = null)}
+      onPointerCancel={() => (gesture.current = null)}
+      onPointerLeave={() => {
+        if (!gesture.current?.drag) gesture.current = null;
+      }}
+    >
+      {[0, 1, 2, 3, 4].map((j) => {
+        const id = start + j,
+          active = id === value;
+        const content = (
+          <>
+            <Tip id={id} shape={shape} finish={finish} />
+            <span>{shades[id][0]}</span>
+          </>
+        );
+        return (
+          <div
+            className={"pivot " + (active ? "lift" : "")}
+            key={j}
+            style={{
+              rotate:
+                (j - 2) * 23 +
+                (Math.abs(id - value) === 1 ? Math.sign(id - value) * 2 : 0) +
+                "deg",
+            }}
+          >
+            {choose ? (
+              <button
+                className="stick"
+                onKeyDown={(e) => {
+                  const dir =
+                    e.key === "ArrowLeft" ? -1 : e.key === "ArrowRight" ? 1 : 0;
+                  if (dir) {
+                    e.preventDefault();
+                    const next = (j + dir + 5) % 5;
+                    choose(start + next);
+                    e.currentTarget
+                      .closest(".fan")
+                      ?.querySelectorAll("button")
+                      [next].focus();
+                  }
+                }}
+                onPointerUp={(e) => {
+                  if (e.pointerType === "touch" && !gesture.current?.drag)
+                    choose(id);
+                }}
+                aria-pressed={active}
+                onClick={() => choose(id)}
+              >
+                {content}
+              </button>
+            ) : (
+              <div className="stick">{content}</div>
+            )}
+          </div>
+        );
+      })}
+      <i />
+    </div>
+  );
+}
+const subscribe = (fn: () => void) => {
+  addEventListener("sample", fn);
+  addEventListener("popstate", fn);
+  return () => {
+    removeEventListener("sample", fn);
+    removeEventListener("popstate", fn);
+  };
+};
+export function useSample() {
+  useSyncExternalStore(subscribe, () => location.search);
+  const id = numberParam("shade", shades.length, -1),
+    finish = numberParam("finish", 3),
+    shape = numberParam("shape", 3);
+  const link = (url: string) =>
+    id < 0
+      ? url
+      : url +
+        (url.includes("?") ? "&" : "?") +
+        "shade=" +
+        id +
+        "&finish=" +
+        finish +
+        "&shape=" +
+        shape;
+  return { id, finish, shape, link };
+}
+export function Atelier() {
+  const { id: stored, finish, shape } = useSample();
+  const id = Math.max(0, stored);
+  const query = "?shade=" + id + "&finish=" + finish + "&shape=" + shape;
+  function select(next: number, f = finish, s = shape) {
+    history.replaceState(
+      null,
+      "",
+      "?shade=" + next + "&finish=" + f + "&shape=" + s,
+    );
+    dispatchEvent(new Event("sample"));
+  }
+  return (
+    <section className="atelier">
+      <div className="samples">
+        <h1>Colour Atelier</h1>
+        <fieldset>
+          <legend>Collection</legend>
+          {["Reds", "Nudes", "Botanicals"].map((g, n) => (
+            <button
+              key={g}
+              aria-pressed={Math.floor(id / 5) === n}
+              onPointerUp={(e) => {
+                if (e.pointerType === "touch") select(n * 5 + (id % 5));
+              }}
+              onClick={() => select(n * 5 + (id % 5))}
+            >
+              {g}
+            </button>
+          ))}
+        </fieldset>
+        <Fan
+          value={id}
+          shape={shape}
+          finish={finish}
+          choose={(n) => select(n)}
+        />
+        <p>Tap a tip or slide across the fan.</p>
+      </div>
+      <div className="choices">
+        <div aria-live="polite" className="caption">
+          <h2>{shades[id][0]}</h2>
+          <p>{shades[id][2]}</p>
+        </div>
+        {[finishes, shapes].map((arr, j) => (
+          <fieldset key={j}>
+            <legend>{j ? "Shape" : "Finish"}</legend>
+            {arr.map((v, n) => (
+              <button
+                key={v}
+                aria-pressed={(j ? shape : finish) === n}
+                onPointerUp={(e) => {
+                  if (e.pointerType === "touch")
+                    j ? select(id, finish, n) : select(id, n);
+                }}
+                onClick={() => (j ? select(id, finish, n) : select(id, n))}
+              >
+                <Tip id={id} shape={j ? n : 1} finish={j ? finish : n} />
+                {v}
+              </button>
+            ))}
+          </fieldset>
+        ))}
+        <a className="action" href={"/appointments" + query}>
+          Bring to appointment <Arrow />
+        </a>
+        <a className="compare textlink" href={"/treatments" + query}>
+          Compare treatments <Arrow />
+        </a>
+        <small>
+          Screen colours are approximate. Check the lacquer in person before
+          choosing.
+        </small>
+      </div>
+    </section>
+  );
+}
