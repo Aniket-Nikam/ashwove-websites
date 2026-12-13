@@ -84,9 +84,9 @@ export const services = [
 export const groups = [...new Set(services.map((x) => x.group))];
 
 const studies = [
-  [6663462, "Rounded edges on natural nails"],
-  [15491629, "Colour study for toes · Poppy Silk"],
-  [35013068, "Pearl next to a glass finish"],
+  [6663462, "Red lacquer on natural nails"],
+  [17056221, "Cuticle care during a pedicure"],
+  [35013068, "A metallic accent beside wine lacquer"],
   [13020889, "A softly defined brow"],
 ] as const;
 export function Treatments() {
@@ -117,26 +117,27 @@ export function Treatments() {
         {groups.map((g, n) => (
           <section key={g} className="chapter" id={g.replace(" ", "-")}>
             <figure>
-              <img src={"/" + studies[n][0] + ".webp"} alt="" />
-              <figcaption>{studies[n][1]}</figcaption>
+              <img src={"/" + studies[n][0] + ".webp"} alt={studies[n][1]} />
             </figure>
-            <h2>{g}</h2>
-            {services.map(
-              (x, i) =>
-                x.group === g && (
-                  <a
-                    key={x.name}
-                    className="service"
-                    href={link("/appointments?service=" + i)}
-                  >
-                    <strong>{x.name}</strong>
-                    <span>{x.time} min</span>
-                    <b>${x.price}</b>
-                    <Arrow />
-                    <p>{x.detail}</p>
-                  </a>
-                ),
-            )}
+            <div>
+              <h2>{g}</h2>
+              {services.map(
+                (x, i) =>
+                  x.group === g && (
+                    <a
+                      key={x.name}
+                      className="service"
+                      href={link("/appointments?service=" + i)}
+                    >
+                      <strong>{x.name}</strong>
+                      <span>{x.time} min</span>
+                      <b>${x.price}</b>
+                      <Arrow />
+                      <p>{x.detail}</p>
+                    </a>
+                  ),
+              )}
+            </div>
           </section>
         ))}
       </div>
@@ -354,7 +355,7 @@ export function Visit() {
           >
             Edit details
           </button>{" "}
-          <a href="/appointments">
+          <a className="textlink" href="/appointments">
             Start over <Arrow />
           </a>
         </article>

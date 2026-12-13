@@ -1,4 +1,5 @@
-import { useRef, useId, useSyncExternalStore } from "react";
+import gsap from "gsap";
+import { useLayoutEffect, useRef, useId, useSyncExternalStore } from "react";
 import { Arrow } from "./controls";
 
 export const shades = [
@@ -110,8 +111,46 @@ export function Fan({
 }) {
   const gesture = useRef<{ x: number; drag: boolean } | null>(null);
   const start = Math.floor(value / 5) * 5;
+  const fan = useRef<HTMLDivElement>(null);
+  const previous = useRef(start);
+  useLayoutEffect(() => {
+    const el = fan.current!;
+    const mm = gsap.matchMedia();
+    const initial = previous.current === start;
+    previous.current = start;
+    mm.add("(prefers-reduced-motion:no-preference)", () => {
+      const mobile = matchMedia("(max-width:700px)").matches;
+      const folded = (i: number) => (2 - i) * (mobile ? 16 : 20) + "deg";
+      const sticks = el.querySelectorAll(".pivot");
+      const sequence = gsap.timeline();
+      if (initial) sequence.set(sticks, { "--opening": folded });
+      else
+        sequence.to(sticks, {
+          "--opening": folded,
+          duration: 0.17,
+          ease: "power2.in",
+        });
+      sequence.to(sticks, {
+        "--opening": "0deg",
+        duration: mobile ? 0.46 : 0.62,
+        ease: "power3.out",
+        stagger: { each: 0.042, from: "center" },
+      });
+      const interrupt = () => {
+        sequence.progress(1);
+      };
+      el.addEventListener("pointerdown", interrupt);
+      el.addEventListener("keydown", interrupt);
+      return () => {
+        el.removeEventListener("pointerdown", interrupt);
+        el.removeEventListener("keydown", interrupt);
+      };
+    });
+    return () => mm.revert();
+  }, [start]);
   return (
     <div
+      ref={fan}
       className="fan"
       aria-hidden={!choose}
       onPointerDown={(e) => {
@@ -123,6 +162,7 @@ export function Fan({
         if (!choose || !g || !e.isPrimary || !e.buttons) return;
         if (!g.drag && Math.abs(g.x - e.clientX) < 10) return;
         g.drag = true;
+        e.currentTarget.classList.add("dragging");
         e.currentTarget.setPointerCapture(e.pointerId);
         const box = e.currentTarget.getBoundingClientRect();
         const angle = Math.atan2(
@@ -137,8 +177,14 @@ export function Fan({
           );
         if (next !== value) choose(next);
       }}
-      onPointerUp={() => (gesture.current = null)}
-      onPointerCancel={() => (gesture.current = null)}
+      onPointerUp={(e) => {
+        gesture.current = null;
+        e.currentTarget.classList.remove("dragging");
+      }}
+      onPointerCancel={(e) => {
+        gesture.current = null;
+        e.currentTarget.classList.remove("dragging");
+      }}
       onPointerLeave={() => {
         if (!gesture.current?.drag) gesture.current = null;
       }}
@@ -200,15 +246,18 @@ export function Fan({
 }
 const subscribe = (fn: () => void) => {
   addEventListener("sample", fn);
-  addEventListener("popstate", fn);
+
   return () => {
     removeEventListener("sample", fn);
-    removeEventListener("popstate", fn);
   };
 };
 export function useSample() {
   useSyncExternalStore(subscribe, () => location.search);
-  const id = numberParam("shade", shades.length, -1),
+  const id = numberParam(
+      "shade",
+      shades.length,
+      location.pathname === "/colour-atelier" ? 0 : -1,
+    ),
     finish = numberParam("finish", 3),
     shape = numberParam("shape", 3);
   const link = (url: string) =>
@@ -265,7 +314,7 @@ export function Atelier() {
       </div>
       <div className="choices">
         <div aria-live="polite" className="caption">
-          <h2>{shades[id][0]}</h2>
+          <h2 key={id}>{shades[id][0]}</h2>
           <p>{shades[id][2]}</p>
         </div>
         {[finishes, shapes].map((arr, j) => (
@@ -288,7 +337,7 @@ export function Atelier() {
           </fieldset>
         ))}
         <a className="action" href={"/appointments" + query}>
-          Bring to appointment <Arrow />
+          Plan my appointment <Arrow />
         </a>
         <a className="compare textlink" href={"/treatments" + query}>
           Compare treatments <Arrow />

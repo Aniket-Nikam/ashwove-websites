@@ -19,13 +19,7 @@ const pages = [
   "The Studio",
   "Appointments",
 ];
-const paths = [
-  "/",
-  "/treatments",
-  "/colour-atelier",
-  "/studio",
-  "/appointments",
-];
+import { paths, useNavigation } from "./navigation";
 function Header({ page }: { page: number }) {
   const { link } = useSample();
   const [open, toggle] = useState(false);
@@ -62,7 +56,11 @@ function Header({ page }: { page: number }) {
       <a className="logo" href={link("/")} aria-label="Vellum home">
         <Mark /> <span>Vellum</span>
       </a>
-      <a className="book" href={link("/appointments")}>
+      <a
+        className="book"
+        aria-current={page === 4 ? "page" : undefined}
+        href={link("/appointments")}
+      >
         Appointments <Arrow />
       </a>
       <button
@@ -98,15 +96,32 @@ const looks = [
 ];
 function Home() {
   const { link, id, finish, shape } = useSample();
-  const [i, set] = useState(
-    Math.max(
-      0,
-      looks.findIndex((x) => x.id === id),
-    ),
+  const i = Math.max(
+    0,
+    looks.findIndex((x) => x.id === id),
   );
-  const shade = looks[i].id;
+  const shade = id < 0 ? looks[i].id : id;
+  const [study, setStudy] = useState(0);
+  useLayoutEffect(() => {
+    const directory = document.querySelector<HTMLElement>(".directory")!;
+    const mm = gsap.matchMedia();
+    mm.add(
+      "(min-width:701px) and (prefers-reduced-motion:no-preference)",
+      () => {
+        ScrollTrigger.create({
+          trigger: directory,
+          start: "top 68%",
+          end: "bottom 44%",
+          onUpdate: (self) => {
+            if (!directory.matches(":focus-within"))
+              setStudy(Math.min(3, Math.floor(self.progress * 4)));
+          },
+        });
+      },
+    );
+    return () => mm.revert();
+  }, []);
   function pick(n: number) {
-    set(n);
     const query = new URLSearchParams(location.search);
     query.set("shade", String(looks[n].id));
     history.replaceState(null, "", "?" + query);
@@ -118,6 +133,7 @@ function Home() {
         <div className="art">
           <div className="mirror">
             <div className="lens">
+              <i className="reflection" />
               {looks.map((x, j) => (
                 <img
                   key={x.pic}
@@ -155,6 +171,10 @@ function Home() {
           <h1>
             <span>Nail &amp;</span> <span>Beauty</span> <span>Atelier</span>
           </h1>
+          <p>
+            Manicures, pedicures, nail art and brows at our independent studio,
+            by appointment.
+          </p>
           <a className="action" href={link("/treatments")}>
             Find a treatment <Arrow />
           </a>
@@ -165,10 +185,10 @@ function Home() {
               <button
                 key={x.id}
                 aria-label={"Show " + shades[x.id][0]}
-                aria-pressed={i === j}
+                aria-pressed={shade === x.id}
                 onClick={() => pick(j)}
               >
-                <Tip id={x.id} shape={1} finish={0} />
+                <Tip id={x.id} shape={shape} finish={finish} />
               </button>
             ))}
           </div>
@@ -193,7 +213,7 @@ function Home() {
       </section>
       <section id="services" className="index">
         <div>
-          <h2>At the table</h2>
+          <h2>Treatments</h2>
           <p>
             Bring a favourite ring, a swatch of fabric or just your hands. We’ll
             shape one nail first, then compare colour against your skin.
@@ -202,13 +222,29 @@ function Home() {
             Meet the studio <Arrow />
           </a>
         </div>
-        <div className="directory">
+        <div className="directory" data-study={study}>
+          <div className="portrait" aria-hidden="true">
+            {[6663446, 17056221, 35013068, 13020889].map((pic, n) => (
+              <img
+                key={pic}
+                className={study === n ? "current" : ""}
+                src={"/" + pic + ".webp"}
+                alt=""
+              />
+            ))}
+          </div>
           {groups.map((g, j) => (
-            <a href={link("/treatments") + "#" + g.replace(" ", "-")} key={g}>
+            <a
+              onPointerOver={() => setStudy(j)}
+              onFocus={() => setStudy(j)}
+              data-current={study === j}
+              href={link("/treatments") + "#" + g.replace(" ", "-")}
+              key={g}
+            >
               <div className="cut">
                 <img
                   src={
-                    "/" + [6663446, 15491629, 35013068, 13020889][j] + ".webp"
+                    "/" + [6663446, 17056221, 35013068, 13020889][j] + ".webp"
                   }
                   alt=""
                 />
@@ -216,7 +252,10 @@ function Home() {
               <strong>
                 {g} <Arrow />
               </strong>
-              <small>From ${services.find((x) => x.group === g)?.price}</small>
+              <small>
+                From ${services.find((x) => x.group === g)?.price} ·{" "}
+                {services.find((x) => x.group === g)?.time} min
+              </small>
             </a>
           ))}
         </div>
@@ -262,13 +301,16 @@ function Studio() {
         <figure>
           <img
             src="/13068360.webp"
-            alt="Manicure tables and articulated lamps beside the glass wall"
+            alt="White chairs and dark tables beside a glass partition"
           />
         </figure>
       </div>
       <div className="process">
         <figure>
-          <img src="/6663462.webp" alt="Rounded red nails against linen" />
+          <img
+            src="/6663462.webp"
+            alt="Red lacquer on hands resting on soft fabric"
+          />
         </figure>
         <div>
           <h2>One nail first</h2>
@@ -279,7 +321,10 @@ function Studio() {
           </p>
         </div>
         <figure>
-          <img src="/6135696.webp" alt="A brush laying down red lacquer" />
+          <img
+            src="/6135696.webp"
+            alt="A technician working on a red manicure"
+          />
         </figure>
         <div>
           <h2>Two kinds of light</h2>
@@ -338,7 +383,7 @@ function Footer() {
 }
 
 function App() {
-  const page = Math.max(0, paths.indexOf(location.pathname));
+  const { page, key } = useNavigation();
   useLayoutEffect(() => {
     document.title = page
       ? pages[page] + " | VELLUM"
@@ -358,50 +403,100 @@ function App() {
 
     const mm = gsap.matchMedia();
     mm.add("(prefers-reduced-motion: no-preference)", () => {
-      const ease = "power3.out";
+      const compact = matchMedia("(max-width:700px)").matches;
       if (!page) {
+        if (!key && !scrollY && !location.hash) {
+          gsap
+            .timeline({ defaults: { duration: 1.12, ease: "power3.out" } })
+            .from(
+              ".mirror",
+              {
+                rotation: compact ? -8 : 13,
+                scale: 0.86,
+                xPercent: compact ? 0 : 7,
+              },
+              0,
+            )
+            .fromTo(
+              ".lens",
+              { clipPath: "ellipse(23% 46% at 65% 61%)" },
+              {
+                clipPath: "ellipse(67% 67% at 50% 50%)",
+                clearProps: "clipPath",
+              },
+              0,
+            )
+
+            .from(
+              ".headline h1 span",
+              {
+                clipPath: "inset(-10% 84% -20% 0)",
+                xPercent: -4,
+                stagger: 0.085,
+                clearProps: "clipPath,transform",
+              },
+              0.04,
+            )
+            .from(
+              ".object",
+              { rotation: -31, yPercent: compact ? 13 : 21 },
+              0.12,
+            )
+            .fromTo(
+              ".reflection",
+              { x: 0, xPercent: -110 },
+              { xPercent: 110, ease: "power2.inOut", clearProps: "transform" },
+              0.04,
+            );
+        }
         gsap
-          .timeline({ defaults: { ease, duration: 1.05 } })
-          .from(".mirror", { rotation: 10, scale: 0.89, xPercent: 6 }, 0)
-          .from(
-            ".lens img:first-child",
-            { scale: 1.12, clearProps: "transform" },
+          .timeline({
+            scrollTrigger: {
+              trigger: ".cover",
+              start: "top top",
+              end: "bottom top",
+              scrub: true,
+            },
+          })
+          .to(
+            ".art",
+            { yPercent: compact ? 4 : 12, rotation: -7, ease: "none" },
             0,
           )
-          .from(".headline span", { xPercent: -6, stagger: 0.07 }, 0)
-          .from(
-            ".object",
-            { rotation: -24, yPercent: 16, duration: 1.25 },
-            0.12,
+          .to(".object", { xPercent: -20, ease: "none" }, 0)
+          .to(".lens", { scale: 0.93, ease: "none" }, 0);
+        if (compact) {
+          gsap.utils.toArray<HTMLElement>(".cut img").forEach((img) =>
+            gsap.fromTo(
+              img,
+              { yPercent: -5, scale: 1.14 },
+              {
+                yPercent: 5,
+                ease: "none",
+                scrollTrigger: {
+                  trigger: img.parentElement!,
+                  start: "top bottom",
+                  end: "bottom top",
+                  scrub: true,
+                },
+              },
+            ),
           );
-        gsap.to(".art", {
-          yPercent: 9,
-          ease: "none",
+        }
+        gsap.from(".shelf div a", {
+          xPercent: (i: number) => (compact ? 1.5 - (i % 4) : 3.5 - i) * 15,
+          rotation: (i: number) => ((i % 4) - 1.5) * -9,
+          yPercent: 18,
+          stagger: 0.035,
+          ease: "power2.out",
           scrollTrigger: {
-            trigger: ".cover",
-            start: "top top",
-            end: "bottom top",
+            trigger: ".shelf div",
+            start: "top bottom",
+            end: "center 70%",
             scrub: true,
           },
         });
-        gsap.from(".shelf div a", {
-          rotation: -9,
-          y: 32,
-          duration: 0.65,
-          stagger: 0.06,
-          ease,
-          scrollTrigger: { trigger: ".shelf", start: "top 78%", once: true },
-        });
       }
-      gsap.utils.toArray<HTMLElement>(".fan").forEach((fan) => {
-        gsap.from(fan.querySelectorAll(".pivot"), {
-          "--opening": (i: number) => (2 - i) * 20 + "deg",
-          duration: 0.82,
-          ease,
-          stagger: 0.045,
-          scrollTrigger: { trigger: fan, start: "top 90%", once: true },
-        });
-      });
       gsap.utils.toArray<HTMLElement>("figure").forEach((box) => {
         gsap.fromTo(
           box.querySelector("img"),
@@ -427,14 +522,15 @@ function App() {
       });
     }
     return () => mm.revert();
-  }, [page]);
+  }, [page, key]);
   return (
     <>
-      <Header page={page} />
-      <main className={page ? "inner" : ""}>
+      <div className="rim" aria-hidden="true" />
+      <Header key={"head" + key} page={page} />
+      <main key={key} tabIndex={-1} className={page ? "inner" : ""}>
         {[<Home />, <Treatments />, <Atelier />, <Studio />, <Visit />][page]}
       </main>
-      <Footer />
+      <Footer key={"footer" + key} />
     </>
   );
 }

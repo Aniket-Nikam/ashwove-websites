@@ -20,13 +20,9 @@
   position: absolute;
   inset: 0;
   width: 100%;
-  height: 106%;
+  height: 110%;
   display: block;
   pointer-events: auto;
-  transition:
-    height 0.4s,
-    top 0.4s cubic-bezier(0.2, 0.8, 0.25, 1);
-  filter: drop-shadow(4px 9px 5px #4f281131);
 }
 .stick:before {
   content: "";
@@ -59,18 +55,10 @@
   width: 100%;
   filter: drop-shadow(1px 3px 2px #3b181659);
 }
-.pivot:hover .stick,
-.stick:hover {
-  top: -3%;
-  height: 109%;
-}
 .lift {
   z-index: 1;
 }
-.lift .stick {
-  top: -9%;
-  height: 115%;
-}
+
 .lift .stick:after {
   content: "";
   position: absolute;
@@ -348,49 +336,34 @@
 }
 .lineup {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  align-items: start;
-  gap: 2.5vw;
-  padding: 0 var(--g) 7vw;
+  padding: 0 var(--g) 6vw;
+  gap: 5vw;
 }
 .chapter {
-  min-width: 0;
+  display: grid;
+  align-items: center;
+  grid-template-columns: 44% 1fr;
+  gap: 7vw;
   scroll-margin-top: 20px;
 }
-.chapter h2 {
-  font-size: clamp(29px, 2.85vw, 65px);
-  margin: 24px 0 18px;
-}
-.chapter figure {
-  height: 19vw;
-  border-radius: 55% 55% 8px 8px;
-  background: var(--ice);
+.chapter:nth-child(even) {
+  grid-template-columns: 1fr 44%;
 }
 .chapter:nth-child(even) figure {
-  border-radius: 8px 8px 55% 55%;
+  grid-area: 1/2;
+  border-radius: 45% 6px 6px 6px;
 }
-.chapter figure img {
-  object-position: 60% 50%;
+.chapter h2 {
+  font-size: clamp(38px, 4.6vw, 80px);
+  margin-bottom: 22px;
+}
+.chapter figure {
+  height: clamp(360px, 34vw, 620px);
+  border-radius: 6px 45% 6px 6px;
+  background: var(--ice);
 }
 .chapter:nth-child(4) figure img {
-  object-position: 50% 28%;
-}
-figcaption {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  padding: 38px 15px 14px;
-  background: linear-gradient(transparent, #100711aa);
-  text-align: center;
-  color: white;
-  font-size: 13px;
-}
-.chapter:nth-child(even) figcaption {
-  top: 0;
-  bottom: auto;
-  background: linear-gradient(#100711b0, transparent);
-  padding: 14px 15px 38px;
+  object-position: 50% 22%;
 }
 .service {
   display: grid;
@@ -639,13 +612,6 @@ article .action {
   color: var(--ice);
 }
 @media (max-width: 1100px) {
-  .lineup {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 4vw 6vw;
-  }
-  .chapter figure {
-    height: 30vw;
-  }
   .jump {
     gap: 1.4vw;
   }
@@ -795,6 +761,7 @@ article .action {
   }
   .catalog,
   .lineup,
+  .chapter,
   .room,
   .process {
     display: flex;
@@ -823,7 +790,10 @@ article .action {
     gap: 35px;
   }
   .chapter figure {
-    height: 60vw;
+    height: 62vw;
+  }
+  .chapter {
+    gap: 0;
   }
   .chapter h2 {
     font-size: 38px;
@@ -919,24 +889,6 @@ article .action {
     right: 10px;
   }
 }
-@media (prefers-reduced-motion: no-preference) {
-  ::view-transition-old(root),
-  ::view-transition-old(header) {
-    display: none;
-  }
-  ::view-transition-new(header) {
-    animation: none;
-  }
-  ::view-transition-new(root) {
-    animation: settle 0.38s cubic-bezier(0.2, 0.72, 0.23, 1) both;
-    mix-blend-mode: normal;
-  }
-  @keyframes settle {
-    from {
-      transform: scale(1.025) translateY(0.7%);
-    }
-  }
-}
 @media (max-width: 700px) {
   .samples p {
     grid-area: hint;
@@ -964,35 +916,10 @@ article .action {
     margin-top: 28px;
   }
 }
-@media (prefers-reduced-motion: no-preference) {
-  .rack [aria-pressed="true"] svg,
-  .lift .stick svg,
-  .saved svg:first-child,
-  .chip svg:not(.mark) {
-    view-transition-name: sample;
-  }
-  ::view-transition-group(sample) {
-    animation-duration: 0.46s;
-    animation-timing-function: cubic-bezier(0.2, 0.72, 0.23, 1);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  ::view-transition-group(*) {
-    animation-duration: 0s !important;
-  }
-}
 .chapter:target h2 {
   color: var(--red);
 }
-@media (min-width: 1101px) {
-  .jump {
-    display: none;
-  }
-  .saved {
-    grid-column: 1/-1;
-    justify-self: start;
-  }
-}
+
 .check svg {
   flex: none;
 }
@@ -1016,4 +943,228 @@ article .action {
 }
 .slip {
   min-width: 0;
+}
+
+.service {
+  border-top: 1px solid #1623403b;
+  transition:
+    padding 0.25s,
+    border-color 0.25s;
+}
+.service:is(:hover, :focus-visible) {
+  padding-left: 10px;
+  border-color: var(--red);
+}
+.service:active {
+  background: var(--ice);
+}
+.service p {
+  max-width: 54ch;
+}
+.jump a:hover svg {
+  translate: 0 3px;
+}
+.slip {
+  background: var(--ink);
+  color: white;
+  border-radius: 6px 5vw 6px 6px;
+}
+.slip strong {
+  color: var(--ice);
+  font-size: clamp(16px, 1.6vw, 26px);
+  letter-spacing: -0.04em;
+}
+.slip p {
+  color: #e5efff;
+}
+.chip {
+  aspect-ratio: 0.84;
+  rotate: 14deg;
+}
+.chip:before {
+  aspect-ratio: 0.84;
+}
+.chip svg {
+  rotate: -14deg;
+  transition: transform 0.28s;
+}
+.chip svg:not(.mark) {
+  width: 55%;
+}
+form label {
+  letter-spacing: -0.02em;
+}
+form :is(select, textarea, input:not([type="checkbox"])) {
+  background-color: transparent;
+  border-radius: 0;
+  border-bottom: 1px solid #657289;
+  padding-left: 2px;
+  transition:
+    border-color 0.25s,
+    background-color 0.25s;
+}
+form :is(select, textarea, input:not([type="checkbox"])):is(:hover, :focus) {
+  border-color: var(--red);
+  background-color: #eaf1fb;
+}
+.check input {
+  border-radius: 50% 50% 5px 5px;
+  border-width: 1.5px;
+  transition:
+    background 0.2s,
+    border-color 0.22s;
+}
+.check input:checked {
+  background: var(--red);
+  border-color: var(--red);
+}
+.check input:checked:before {
+  right: 7px;
+  top: 2px;
+}
+.check:hover {
+  color: var(--red);
+}
+.check:hover input {
+  border-color: var(--red);
+}
+.check:has(+ .check) {
+  margin-bottom: -12px;
+}
+.check svg rect,
+.chip svg rect,
+.choices svg rect {
+  transition:
+    fill 0.25s,
+    opacity 0.3s;
+}
+.choices button,
+.choices button:hover,
+.choices button[aria-pressed="true"] {
+  color: #ccd8eb;
+  background: none;
+  border-radius: 0;
+  border-bottom: 1px solid #cfdef540;
+  padding-left: 4px;
+  transition:
+    color 0.22s,
+    border-color 0.32s;
+}
+.choices button:hover,
+.choices button[aria-pressed="true"] {
+  color: white;
+  border-color: white;
+}
+.choices button:is(:hover, :focus-visible) svg {
+  transform: rotate(-10deg) translateY(-4px);
+}
+.choices button[aria-pressed="true"] svg {
+  transform: rotate(-12deg) translateY(-3px);
+  filter: drop-shadow(0 0 1px white) drop-shadow(1px 5px 3px #0009);
+}
+.choices legend {
+  font-size: clamp(20px, 2vw, 36px);
+}
+.choices .action {
+  background: var(--red);
+  color: white;
+}
+.choices .action:hover {
+  color: var(--ink);
+}
+.samples fieldset button {
+  position: relative;
+  border-radius: 0;
+}
+.samples fieldset button[aria-pressed="true"],
+.samples fieldset button:hover {
+  background: none;
+  box-shadow: none;
+  color: white;
+}
+.samples fieldset button:after {
+  content: "";
+  position: absolute;
+  inset: auto 12px 0;
+  height: 3px;
+  background: linear-gradient(90deg, #919cac, white, #a1b3d0);
+  border-radius: 100% 2px;
+  transform: scaleX(0);
+  transition: transform 0.3s;
+}
+.samples fieldset button:is(:hover, [aria-pressed="true"]):after {
+  transform: scaleX(1);
+}
+.samples fieldset button:active,
+.choices button:active {
+  translate: 0 2px;
+}
+.fan .stick {
+  height: 110%;
+  top: -2%;
+  transition:
+    translate 0.43s cubic-bezier(0.2, 0.75, 0.22, 1),
+    filter 0.4s;
+  cursor: grab;
+}
+.fan .stick:hover {
+  translate: 0 -2%;
+}
+.fan .lift .stick {
+  translate: 0 -5%;
+}
+.dragging .stick {
+  cursor: grabbing;
+  transition-duration: 0.12s;
+}
+.dragging .lift .stick {
+  translate: 0 -6%;
+}
+.stick svg stop {
+  transition: stop-opacity 0.35s;
+}
+.caption h2 {
+  animation: engrave 0.32s ease-out;
+}
+@keyframes engrave {
+  from {
+    transform: translateY(5px);
+    letter-spacing: -0.045em;
+  }
+}
+@media (max-width: 700px) {
+  .slip {
+    border-radius: 6px 42px 6px 6px;
+    padding: 22px 16px;
+    gap: 16px;
+  }
+  .slip h2 {
+    font-size: clamp(22px, 6.4vw, 30px);
+  }
+  .slip p {
+    line-height: 1.4;
+    margin-top: 9px;
+  }
+  .choices button {
+    gap: 9px;
+  }
+  .atelier {
+    column-gap: 18px;
+  }
+  .choices fieldset {
+    gap: 2px;
+  }
+  .choices button[aria-pressed="true"]:after {
+    right: 7px;
+  }
+  .samples fieldset button {
+    padding-inline: 14px;
+  }
+  .caption {
+    min-height: 89px;
+  }
+  .choices .action {
+    min-height: 52px;
+    padding-block: 13px;
+  }
 }
