@@ -23,31 +23,13 @@
     updateMotion();
     reducedMotion.addEventListener('change', updateMotion);
 
-    const illustrationEffects = new WeakMap();
-    function animateIllustration(scene) {
-        const image = scene.querySelector('figure img');
-        if (!image) return;
-        illustrationEffects.get(scene)?.cancel();
-        const middle = {
-            outdoors: 'scale(1.055) translate(-1%, -.5%)',
-            making: 'scale(1.055) translate(.6%, -.4%) rotate(.5deg)',
-            stories: 'scale(1.045) translate(-.6%, .4%)',
-        }[scene.id] || 'scale(1.04)';
-        const effect = animate(image, [
-            { transform: 'scale(1) translate(0,0)' },
-            { transform: middle, offset: .55 },
-            { transform: 'scale(1) translate(0,0)' },
-        ], { duration: 4600, easing: 'cubic-bezier(.35,0,.35,1)' });
-        if (effect) illustrationEffects.set(scene, effect);
-    }
-
     const sparkleLayer = document.createElement('div');
     sparkleLayer.className = 'sparkle-layer';
     sparkleLayer.setAttribute('aria-hidden', 'true');
     document.body.append(sparkleLayer);
     const sparkleColours = ['#f4d476', '#e99078', '#7ea565', '#79b6cb'];
 
-    function sparkleAt(x, y, count = 8) {
+    function sparkleAt(x, y, count = 8, elapsed = 0) {
         if (!motionAllowed()) return;
         for (let index = 0; index < count; index++) {
             while (sparkleLayer.childElementCount >= 32) {
@@ -72,6 +54,7 @@
                 { opacity: .9, transform: `translate(calc(-50% + ${dx * .7}px), calc(-50% + ${dy * .7}px)) rotate(55deg) scale(.9)`, offset: .6 },
                 { opacity: 0, transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy + 10}px)) rotate(100deg) scale(.2)` },
             ], { duration: 720, delay: (index % 3) * 25, fill: 'backwards', easing: 'ease-out' });
+            if (effect && elapsed) effect.currentTime = elapsed;
             if (effect) effect.finished.catch(() => {}).finally(() => spark.remove());
             else spark.remove();
         }
@@ -93,34 +76,55 @@
     document.addEventListener('pointerdown', event => {
         if (event.pointerType === 'mouse' && event.target.closest(playfulControls)) petReaction('pressed', 350);
     });
+    // Reuse the original four paper stars on action buttons and book tabs.
+    // Leave text navigation, summaries and the visit receipt to their own feedback.
+    const starKey = 'little-rill:button-stars';
     document.addEventListener('click', event => {
-        const control = event.target.closest('button, a[href], summary');
-        if (!control || control.disabled || control.getAttribute('aria-disabled') === 'true') return;
-        const bounds = control.getBoundingClientRect();
-        const x = event.detail ? event.clientX : bounds.left + bounds.width / 2;
-        const y = event.detail ? event.clientY : bounds.top + bounds.height / 2;
+        const button = event.target.closest('.button, .wp-block-button__link, .day-tab, .menu-toggle, .footer-return');
+        if (!button || !motionAllowed() || button.matches(':disabled,[aria-disabled=true],.visit-reset,[type=submit]')) return;
+        const rect = button.getBoundingClientRect();
+        const x = event.detail ? event.clientX : rect.left + rect.width / 2;
+        const y = event.detail ? event.clientY : rect.top + rect.height / 2;
         sparkleAt(x, y);
         petReaction('pressed');
-        if (control.tagName !== 'SUMMARY') {
-            animate(control, [
-                { transform: 'scale(1) rotate(0deg)' },
-                { transform: 'scale(.96) rotate(-1deg)', offset: .3 },
-                { transform: 'scale(1.025) rotate(.6deg)', offset: .65 },
-                { transform: 'scale(1) rotate(0deg)' },
-            ], { duration: 420, easing: 'ease-out' });
-        }
+        if (!button.href || event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || button.target) return;
+        const target = new URL(button.href);
+        if (target.origin !== location.origin || target.pathname === location.pathname) return;
+        try {
+            sessionStorage.setItem(starKey, JSON.stringify({path:target.pathname,x,y,time:Date.now()}));
+        } catch { /* Storage is optional. The originating page already responded. */ }
     });
+    // A native navigation replaces the document. Continue only the unspent
+    // portion of that same burst on an independent, pointer-transparent layer.
+    try {
+        const burst = JSON.parse(sessionStorage.getItem(starKey));
+        sessionStorage.removeItem(starKey);
+        if (burst?.path === location.pathname) {
+            const age = Date.now() - burst.time;
+            if (age >= 0 && age < 770) sparkleAt(burst.x, burst.y, 8, age);
+        }
+    } catch { /* Private browsing can disable session storage. */ }
 
     const menuButton = document.querySelector('.menu-toggle');
     const navigation = document.querySelector('.primary-navigation');
-    const smallScreen = window.matchMedia('(max-width: 900px)');
+    const smallScreen = window.matchMedia('(max-width: 959px)');
+    document.documentElement.classList.add('has-menu');
 
     let menuOpen = false;
+    let menuScroll = 0;
     let menuEffect = null;
     function setMenu(open) {
         menuEffect?.cancel();
+        if (open && !menuOpen) menuScroll = scrollY;
+        const wasOpen = menuOpen;
         menuOpen = open;
+        document.documentElement.classList.toggle('menu-locked', open);
+        if (!open && wasOpen) scrollTo({top:menuScroll,behavior:'instant'});
+        document.body.classList.toggle('menu-is-open',open);
+        for(const el of document.querySelectorAll('main,.site-footer'))el.inert=open;
+        if(open)setTimeout(()=>{if(menuOpen)navigation.querySelector('a')?.focus({preventScroll:true});},50);
         menuButton.setAttribute('aria-expanded', String(open));
+        menuButton.firstChild.textContent = open ? 'Close ' : 'Menu ';
         menuButton.querySelector('span').textContent = open ? '−' : '+';
         if (!smallScreen.matches) {
             navigation.hidden = false;
@@ -144,8 +148,14 @@
 
     function closeMenu() {
         menuEffect?.cancel();
+        const wasOpen = menuOpen;
         menuOpen = false;
+        document.documentElement.classList.remove('menu-locked');
+        if(wasOpen)scrollTo({top:menuScroll,behavior:'instant'});
+        document.body.classList.remove('menu-is-open');
+        for(const el of document.querySelectorAll('main,.site-footer'))el.inert=false;
         menuButton.setAttribute('aria-expanded', 'false');
+        menuButton.firstChild.textContent = 'Menu ';
         menuButton.querySelector('span').textContent = '+';
         navigation.hidden = smallScreen.matches;
     }
@@ -166,13 +176,17 @@
             }
         });
         document.addEventListener('keydown', (event) => {
+            if(event.key==='Tab'&&menuOpen){const items=[menuButton,...navigation.querySelectorAll('a')],first=items[0],last=items.at(-1);if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus({preventScroll:true});}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus({preventScroll:true});}}
             if (event.key === 'Escape' && menuButton.getAttribute('aria-expanded') === 'true') {
                 closeMenu();
-                menuButton.focus();
+                menuButton.focus({preventScroll:true});
             }
         });
     }
 
+    document.addEventListener('wheel', e => { if(menuOpen && !navigation.contains(e.target))e.preventDefault(); },{passive:false});
+    document.addEventListener('touchmove', e => { if(menuOpen && !navigation.contains(e.target))e.preventDefault(); },{passive:false});
+    document.addEventListener('keydown', e => { if(menuOpen && ['PageDown','PageUp','Home','End','ArrowDown','ArrowUp',' '].includes(e.key) && !e.target.closest('button,input,select'))e.preventDefault(); });
     const day = document.querySelector('.school-day');
     if (day) {
         const scenes = Array.from(day.querySelectorAll('.day-scene'));
@@ -186,74 +200,196 @@
         }
         setTabOrientation();
 
+        const spread = day.querySelector('.day-experience');
+        const status = day.querySelector('.day-status') || document.createElement('p');
+        status.className = 'day-status';
+        status.setAttribute('role', 'status');
+        status.setAttribute('aria-live', 'polite');
+        status.setAttribute('aria-atomic', 'true');
+        const pictures = scenes.map(scene => ({image: scene.querySelector('img'), state: 'idle', promise: null}));
         let activeIndex = -1;
-        let departingPage = null;
-        const pageEffects = new Set();
-        function activate(index, moveFocus = false) {
-            if (index === activeIndex) {
-                animateIllustration(scenes[index]);
-                if (moveFocus) tabs.children[index].focus();
-                return;
-            }
-            for (const effect of pageEffects) effect.cancel();
-            pageEffects.clear();
-            departingPage?.remove();
-            const previous = scenes[activeIndex];
-            if (previous) illustrationEffects.get(previous)?.cancel();
-            const ghost = previous && motionAllowed() ? previous.cloneNode(true) : null;
+        let requestedIndex = 0;
+        let requestVersion = 0;
+        let turning = null;
+        day.dataset.dayState = 'opening';
+
+        // Decode the actual responsive image element, not a detached image whose
+        // cached source may differ. A failed request is retryable on the next press.
+        function preparePicture(index, retry = false) {
+            const picture = pictures[index];
+            if (picture.state === 'ready') return Promise.resolve();
+            if (picture.state === 'loading') return picture.promise;
+            if (picture.state === 'failed' && !retry) return picture.promise;
+            const image = picture.image;
+            const failed = picture.state === 'failed';
+            picture.state = 'loading';
+            image.loading = 'eager';
+            image.fetchPriority = index === 0 || index === requestedIndex ? 'high' : 'low';
+            picture.promise = new Promise((resolve, reject) => {
+                const cleanup = () => {
+                    image.removeEventListener('load', loaded);
+                    image.removeEventListener('error', broken);
+                };
+                const broken = () => { cleanup(); reject(new Error('Scene illustration unavailable')); };
+                const loaded = () => {
+                    cleanup();
+                    if (!image.naturalWidth) return reject(new Error('Scene illustration unavailable'));
+                    const decoded = image.decode ? image.decode() : Promise.resolve();
+                    decoded.then(resolve, reject);
+                };
+                image.addEventListener('load', loaded, {once: true});
+                image.addEventListener('error', broken, {once: true});
+                if (failed) {
+                    const source = image.getAttribute('src');
+                    image.removeAttribute('src');
+                    image.setAttribute('src', source);
+                } else if (image.complete) {
+                    loaded();
+                }
+            }).then(() => { picture.state = 'ready'; }, error => {
+                picture.state = 'failed';
+                throw error;
+            });
+            return picture.promise;
+        }
+
+        reducedMotion.addEventListener('change', () => {
+            if (!motionAllowed()) turning?.finish();
+        });
+
+        function updateTabs(pending = -1) {
+            [...tabs.children].forEach((tab, index) => {
+                tab.setAttribute('aria-selected', String(index === activeIndex));
+                tab.tabIndex = index === requestedIndex ? 0 : -1;
+                tab.toggleAttribute('data-pending', index === pending);
+                tab.setAttribute('aria-busy', String(index === pending));
+                tab.querySelector('.day-marker').textContent = index === pending ? '…' : index === activeIndex ? '−' : '+';
+            });
+        }
+
+        function showScene(index, pending = -1) {
             scenes.forEach((scene, sceneIndex) => {
                 const selected = index === sceneIndex;
                 scene.hidden = !selected;
-                const tab = tabs.children[sceneIndex];
-                tab.setAttribute('aria-selected', String(selected));
-                tab.tabIndex = selected ? 0 : -1;
-                tab.querySelector('.day-marker').textContent = selected ? '−' : '+';
+                scene.inert = !selected;
+                scene.setAttribute('aria-hidden', String(!selected));
             });
             activeIndex = index;
-            if (previous) animateIllustration(scenes[index]);
-            if (ghost) {
-                ghost.removeAttribute('id');
-                ghost.removeAttribute('role');
-                ghost.removeAttribute('tabindex');
-                ghost.setAttribute('aria-hidden', 'true');
-                ghost.inert = true;
-                ghost.classList.add('scene-ghost');
-                for (const element of ghost.querySelectorAll('[id]')) element.removeAttribute('id');
-                day.querySelector('.day-experience').append(ghost);
-                departingPage = ghost;
-                const turn = animate(ghost, [
-                    { opacity: 1, transform: 'rotateY(0deg) translateX(0)' },
-                    { opacity: .6, transform: 'rotateY(-38deg) translateX(-12px)', offset: .55 },
-                    { opacity: 0, transform: 'rotateY(-82deg) translateX(-22px)' },
-                ], { duration: 860, easing: 'cubic-bezier(.25,.65,.25,1)' });
-                const arrival = animate(scenes[index].querySelector('figure'), [
-                    { opacity: .1, transform: 'rotateY(14deg) scale(.96)' },
-                    { opacity: 1, transform: 'rotateY(0deg) scale(1)' },
-                ], { duration: 1000, delay: 120, fill: 'backwards', easing: 'cubic-bezier(.2,.65,.2,1)' });
-                const caption = animate(scenes[index].querySelector('.scene-copy'), [
-                    { opacity: 0, transform: 'translateY(18px)' },
-                    { opacity: 1, transform: 'translateY(0)' },
-                ], { duration: 620, delay: 280, fill: 'backwards', easing: 'ease-out' });
-                scenes[index].querySelectorAll('.scene-notes p').forEach((note, noteIndex) => {
-                    const tilt = noteIndex % 2 ? 3 : -3;
-                    const effect = animate(note, [
-                        { opacity: 0, transform: `translateY(12px) rotate(${tilt * 3}deg)` },
-                        { opacity: 1, transform: `translateY(0) rotate(${tilt}deg)` },
-                    ], { duration: 540, delay: 460 + noteIndex * 100, fill: 'backwards', easing: 'cubic-bezier(.2,.8,.2,1)' });
-                    if (effect) pageEffects.add(effect);
-                });
-                for (const effect of [turn, arrival, caption]) {
-                    if (effect) pageEffects.add(effect);
-                }
-                if (turn) turn.finished.catch(() => {}).finally(() => ghost.remove());
-                else ghost.remove();
-            }
-            if (moveFocus) {
-                tabs.children[index].focus();
-            }
+            day.classList.remove('day-awaiting-picture');
+            day.dataset.dayState = 'ready';
+            day.dataset.dayScene = scenes[index].id;
+            spread.setAttribute('aria-busy', String(pending >= 0));
+            updateTabs(pending);
         }
 
+        // Both original spreads stay mounted throughout. No image cloning,
+        // hidden-panel swap or DOM reconstruction at the edge-on position.
+        const phone = matchMedia('(max-width: 700px)');
+        phone.addEventListener('change', () => turning?.finish());
+        addEventListener('pagehide', () => turning?.finish());
+        function turnLeaf(index) {
+            const from = activeIndex;
+            const backwards = index < from;
+            const upper = scenes[Math.min(from, index)];
+            const lower = scenes[Math.max(from, index)];
+            const narrow = phone.matches;
+            const leaf = narrow ? upper : upper.querySelector('.drawing-leaf');
+            const copy = upper.querySelector('.scene-copy');
+            lower.hidden = upper.hidden = false;
+            lower.classList.add('under-page');
+            upper.classList.add('top-page');
+            spread.classList.add('in-turn');
+            spread.setAttribute('aria-busy','true');
+            let resolve, frame, start;
+            const done = new Promise(end => { resolve = end; });
+            function finish() {
+                cancelAnimationFrame(frame);
+                showScene(index, requestedIndex === index ? -1 : requestedIndex);
+                leaf.style.removeProperty('transform');
+                leaf.style.removeProperty('--bend');
+                leaf.style.removeProperty('--depth');
+                copy.classList.remove('covered');
+                upper.classList.remove('top-page');
+                lower.classList.remove('under-page');
+                spread.classList.remove('in-turn');
+                turning = null;
+                resolve();
+            }
+            function paint(now) {
+                start ??= now;
+                const t = Math.min(1, (now - start) / 600);
+                const progress = t*t*(3-2*t);
+                const angle = (narrow ? 106 : 180) * (backwards ? 1-progress : progress);
+                const bend = Math.sin(Math.PI*progress);
+                leaf.style.transform = 'rotateY(' + angle + 'deg)';
+                leaf.style.setProperty('--bend', (bend*9) + '%');
+                leaf.style.setProperty('--depth', (bend*.38).toFixed(3));
+                // Hand off the reading page when the underlying drawing
+                // occupies most of its half. The binding never rotates.
+                const lowerDominates = angle >= 66;
+                if (!narrow) copy.classList.toggle('covered', lowerDominates);
+                if (activeIndex !== index && lowerDominates !== backwards) {
+                    activeIndex = index;
+                    day.dataset.dayScene = scenes[index].id;
+                    scenes[from].inert = true;
+                    scenes[from].setAttribute('aria-hidden','true');
+                    scenes[index].inert = false;
+                    scenes[index].setAttribute('aria-hidden','false');
+                    updateTabs(requestedIndex === index ? -1 : requestedIndex);
+                }
+                if (t < 1) frame = requestAnimationFrame(paint);
+                else finish();
+            }
+            turning = {done, finish};
+            // Prime both faces at rest before the first moving frame.
+            leaf.style.transform = backwards ? 'rotateY('+(narrow?106:180)+'deg)' : 'rotateY(0deg)';
+            if (!narrow) copy.classList.toggle('covered',backwards);
+            frame = requestAnimationFrame(paint);
+        }
+
+        async function activate(index, moveFocus = false) {
+            const version = ++requestVersion;
+            requestedIndex = index;
+            if (moveFocus) tabs.children[index].focus({preventScroll: true});
+            if (turning) {
+                updateTabs(index);
+                spread.setAttribute('aria-busy', 'true');
+                await turning.done;
+                if (version !== requestVersion) return;
+            }
+            if (index === activeIndex) {
+                status.textContent = '';
+                spread.setAttribute('aria-busy', 'false');
+                updateTabs();
+                return;
+            }
+            updateTabs(index);
+            status.textContent = `Opening ${labels[index]}…`;
+            spread.setAttribute('aria-busy', 'true');
+            pictures[index].image.fetchPriority = 'high';
+            try {
+                if (pictures[index].state !== 'ready') await preparePicture(index, true);
+                if (version !== requestVersion) return;
+                status.textContent = '';
+                if (activeIndex >= 0 && motionAllowed()) turnLeaf(index);
+                else showScene(index);
+            } catch {
+                if (version !== requestVersion) return;
+                spread.setAttribute('aria-busy', 'false');
+                status.textContent = `${labels[index]} unavailable. Select to retry.`;
+                updateTabs();
+                // If the very first picture fails, show an available decoded
+                // spread instead of an empty frame. Never override a newer request.
+                const available = pictures.findIndex(picture => picture.state === 'ready');
+                if (activeIndex < 0 && available >= 0) showScene(available);
+            }
+        }
         scenes.forEach((scene, index) => {
+            const drawing = document.createElement('div');
+            drawing.className = 'drawing-leaf';
+            const figure = scene.querySelector('figure');
+            figure.before(drawing);
+            drawing.append(figure);
             const tab = document.createElement('button');
             tab.type = 'button';
             tab.id = `day-tab-${index}`;
@@ -279,48 +415,55 @@
             });
             tabs.append(tab);
         });
-        day.querySelector('.day-heading').append(tabs);
-        activate(0);
-    }
-
-    const hero = document.querySelector('.hero');
-    if (hero) {
-        const copy = hero.querySelector('.hero-copy');
-        [...copy.children].forEach((element, index) => {
-            animate(element, [
-                { opacity: 0, transform: 'translateY(24px)' },
-                { opacity: 1, transform: 'translateY(0)' },
-            ], { duration: 780, delay: 100 + index * 100, fill: 'backwards', easing: 'cubic-bezier(.2,.7,.2,1)' });
+        // Only deliberate horizontal gestures turn a leaf. Preserve vertical scroll and zoom.
+        let start;
+        spread.addEventListener('pointerdown', event => {
+            start = event.pointerType === 'touch' && event.isPrimary ? event : null;
         });
-        animate(hero.querySelector('.hero-art'), [
-            { opacity: 0 },
-            { opacity: 1 },
-        ], { duration: 1200, easing: 'cubic-bezier(.2,.7,.2,1)' });
+        spread.addEventListener('pointercancel', () => { start = null; });
+        spread.addEventListener('pointerup', event => {
+            const origin = start;
+            start = null;
+            if (!origin || origin.pointerId !== event.pointerId || activeIndex < 0) return;
+            const dx = origin.clientX - event.clientX;
+            if (Math.abs(dx) < Math.max(42, Math.abs(origin.clientY - event.clientY) * 1.6)) return;
+            const target = requestedIndex + Math.sign(dx);
+            if (scenes[target]) activate(target);
+        });
+        day.querySelector('.day-heading').append(tabs);
+        day.querySelector('.day-heading').append(status);
+        scenes.forEach(scene => { scene.hidden = true; scene.inert = true; scene.setAttribute('aria-hidden', 'true'); });
+        pictures.forEach((picture, index) => preparePicture(index).then(() => {
+            if (activeIndex < 0 && index === 0 && requestedIndex !== 0 && pictures[requestedIndex].state === 'loading') {
+                // An early request must not suppress the opening picture when it
+                // becomes ready. Show it while retaining the user's pending choice.
+                showScene(0, requestedIndex);
+            } else if (activeIndex < 0 && pictures[requestedIndex].state === 'failed') showScene(index);
+        }).catch(() => {}));
+        activate(0);
     }
 
     if ('IntersectionObserver' in window) {
         const observer = new IntersectionObserver(entries => {
             for (const entry of entries) {
                 if (!entry.isIntersecting) continue;
-                if (entry.target.matches('.day-experience')) {
-                    const current = entry.target.querySelector('.day-scene:not([hidden])');
-                    if (current) animateIllustration(current);
+                const note = entry.target.matches('.spaces-copy, .chapter-copy, figcaption, .visit-postcard');
+                if (entry.boundingClientRect.top > innerHeight * .36) {
+                    const tilt = entry.target.closest('.chapter-blue') ? '-2deg' : '2deg';
+                    animate(entry.target, [
+                        {translate: note ? '0 18px' : '0 12px', rotate: note ? tilt : '0deg'},
+                        {translate: '0 0', rotate: '0deg'},
+                    ], { duration: note ? 520 : 380, easing: 'cubic-bezier(.2,.7,.2,1)' });
                 }
-                const isPaperNote = entry.target.matches('.spaces-copy');
-                const restingTilt = window.matchMedia('(max-width: 650px)').matches ? 0 : 1;
-                animate(entry.target, [
-                    { opacity: 0, transform: isPaperNote ? 'translateY(24px) rotate(4deg)' : 'translateY(28px)' },
-                    { opacity: 1, transform: isPaperNote ? `translateY(0) rotate(${restingTilt}deg)` : 'translateY(0)' },
-                ], { duration: isPaperNote ? 900 : 750, easing: 'cubic-bezier(.2,.7,.2,1)' });
                 observer.unobserve(entry.target);
             }
         }, { threshold: .18 });
-        for (const section of document.querySelectorAll('.philosophy, .day-experience, .programme-heading, .spaces-copy, .parent-heading, .visit-copy')) {
+        for (const section of document.querySelectorAll('.philosophy, .programme-heading, .spaces-copy, .parent-heading, .visit-copy, .chapter-copy, .story-spread figcaption, .visit-postcard')) {
             observer.observe(section);
         }
     }
 
-    for (const disclosure of document.querySelectorAll('.wp-block-details')) {
+    for (const disclosure of document.querySelectorAll('.wp-block-details, .admissions-chapter, .garden-prompt')) {
         const summary = disclosure.querySelector('summary');
         let requestedOpen = disclosure.open;
         let disclosureEffect = null;
@@ -351,14 +494,14 @@
             const effect = animate(disclosure, [
                 { height: `${initialHeight}px` },
                 { height: `${finalHeight}px` },
-            ], { duration: 520, easing: 'cubic-bezier(.22,.8,.22,1)' });
+            ], { duration: 325, easing: 'cubic-bezier(.22,.8,.22,1)' });
             disclosureEffect = effect;
             if (requestedOpen) {
                 for (const content of disclosure.querySelectorAll(':scope > :not(summary)')) {
                     animate(content, [
                         { opacity: 0, transform: 'translateY(-10px) rotate(-.4deg)' },
                         { opacity: 1, transform: 'translateY(0) rotate(0deg)' },
-                    ], { duration: 420, delay: 90, fill: 'backwards', easing: 'ease-out' });
+                    ], { duration: 230, delay: 15, fill: 'backwards', easing: 'ease-out' });
                 }
             }
             const finishDisclosure = () => {
@@ -389,6 +532,10 @@
         visitForm.append(reset);
         function clearOutcome() {
             if (submitting) return;
+            if (completed && window.crypto?.randomUUID) {
+                const request = visitForm.querySelector('[name="request_id"]');
+                if (request) request.value = request.defaultValue = crypto.randomUUID();
+            }
             completed = false;
             if (submit) {
                 submit.disabled = false;
@@ -432,30 +579,13 @@
             ], { duration: 480, easing: 'ease-out' });
         }
         updateVisitPreview(false);
-        for (const link of document.querySelectorAll('.programme-choose a[href="#plan-a-visit"]')) {
-            link.addEventListener('click', event => {
-                if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-                if (!programmeSelect) return;
-                const value = link.closest('.choose-explorers') ? 'Little explorers (ages 3–4)' : 'Growing together (ages 4–5)';
-                if (!Array.from(programmeSelect.options).some(option => option.value === value)) return;
-                clearOutcome();
-                programmeSelect.value = value;
-                fieldError('programme');
-                updateVisitPreview();
-                event.preventDefault();
-                history.pushState(null, '', link.hash);
-                document.getElementById('plan-a-visit').scrollIntoView({ behavior: motionAllowed() ? 'smooth' : 'instant', block: 'start' });
-                programmeSelect.focus({ preventScroll: true });
-            });
-        }
         visitForm.addEventListener('change', event => {
             clearOutcome();
             if (event.target.name === 'programme') fieldError('programme');
             if (event.target.name === 'visit_preference') fieldError('visit_preference');
             updateVisitPreview();
             const choice = event.target.closest('.radio-choice') || event.target;
-            sparkleAround(choice, 6);
-            petReaction('celebrating', 650);
+
             animate(choice, [
                 { transform: 'scale(.98)' },
                 { transform: 'scale(1.015)', offset: .6 },
@@ -468,7 +598,7 @@
             fieldError('programme');
             fieldError('visit_preference');
             updateVisitPreview(false);
-            programmeSelect?.focus({ preventScroll: true });
+            programmeSelect?.focus();
         });
         if (submit && programmeSelect && window.fetch && visitForm.dataset.visitEndpoint) {
           visitForm.noValidate = true;
@@ -481,7 +611,7 @@
             fieldError('visit_preference', timeMissing ? 'Choose a morning or afternoon visit.' : '');
             if (programmeMissing || timeMissing) {
                 feedback.hidden = true;
-                (programmeMissing ? programmeSelect : visitForm.querySelector('[name="visit_preference"]')).focus({ preventScroll: true });
+                (programmeMissing ? programmeSelect : visitForm.querySelector('[name="visit_preference"]')).focus();
                 return;
             }
             const payload = new FormData(visitForm);
@@ -511,12 +641,12 @@
                     sparkleAround(submit, 12);
                     animate(feedback, [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'translateY(0)' }], { duration: 480, easing: 'ease-out' });
                 }
-                feedback.focus({ preventScroll: true });
+                feedback.focus();
             } catch {
                 feedback.textContent = 'We couldn’t complete the sample request. Your choices are still here. Please try again.';
                 feedback.className = 'form-result error';
                 feedback.hidden = false;
-                feedback.focus({ preventScroll: true });
+                feedback.focus();
             } finally {
                 clearTimeout(timeout);
                 submitting = false;
@@ -531,7 +661,7 @@
 
     const result = document.querySelector('#visit-result');
     if (result && !result.hidden && window.location.hash === '#visit-form') {
-        result.focus({ preventScroll: true });
+        result.focus();
         if (result.classList.contains('success')) {
             petReaction('celebrating', 1400);
             animate(result, [
@@ -542,4 +672,16 @@
             requestAnimationFrame(() => sparkleAround(result, 12));
         }
     }
+})();
+
+(()=>{
+    const preference=matchMedia('(prefers-reduced-motion: reduce)');
+    const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{
+        entry.target.classList.toggle('is-image-awake',entry.isIntersecting);
+        if(entry.isIntersecting&&!entry.target.dataset.revealed){
+            entry.target.dataset.revealed='true';
+            if(!preference.matches)entry.target.animate([{opacity:.35,translate:'0 18px'},{opacity:1,translate:'0 0'}],{duration:650,easing:'ease-out'});
+        }
+    }),{threshold:.1});
+    document.querySelectorAll('.spaces-art').forEach(el=>observer.observe(el));
 })();

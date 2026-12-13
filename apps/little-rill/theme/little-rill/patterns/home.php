@@ -15,9 +15,8 @@ $assets = get_template_directory_uri() . '/assets/images/';
         <!-- wp:heading {"level":1} --><h1 class="wp-block-heading">A kindergarten<br>  for curious hands.</h1><!-- /wp:heading -->
         <!-- wp:paragraph {"className":"hero-description"} --><p class="hero-description">A play-based day of making, stories and outdoor discovery, with time to grow together.</p><!-- /wp:paragraph -->
         <!-- wp:buttons -->
-        <div class="wp-block-buttons"><!-- wp:button --><div class="wp-block-button"><a class="wp-block-button__link wp-element-button" href="#plan-a-visit">Plan a visit</a></div><!-- /wp:button --></div>
+        <div class="wp-block-buttons"><!-- wp:button --><div class="wp-block-button"><a class="wp-block-button__link wp-element-button" href="#school-day">Step into our day</a></div><!-- /wp:button --></div>
         <!-- /wp:buttons -->
-        <!-- wp:paragraph {"className":"hero-secondary"} --><p class="hero-secondary"><a href="#school-day">Step into our day</a></p><!-- /wp:paragraph -->
     </div>
     <!-- /wp:group -->
     <!-- wp:image {"sizeSlug":"full","linkDestination":"none","className":"hero-art"} -->
@@ -31,7 +30,7 @@ $assets = get_template_directory_uri() . '/assets/images/';
     <!-- wp:paragraph {"className":"section-kicker"} --><p class="section-kicker">A little about Little Rill</p><!-- /wp:paragraph -->
     <!-- wp:heading --><h2 class="wp-block-heading">Childhood is a time to <em>wonder.</em></h2><!-- /wp:heading -->
     <!-- wp:paragraph {"className":"philosophy-lead"} --><p class="philosophy-lead">To follow a beetle. To build something that falls over. To ask “why?” and then ask it again.</p><!-- /wp:paragraph -->
-    <!-- wp:paragraph --><p>Our imagined days leave room for all of it. We bring making, movement, stories and time outdoors together, so children can explore in their own way and learn alongside one another.</p><!-- /wp:paragraph -->
+    <!-- wp:paragraph --><p>Making, stories and garden discoveries, with room to learn together.</p><!-- /wp:paragraph -->
 </section>
 <!-- /wp:group -->
 
@@ -108,7 +107,7 @@ $assets = get_template_directory_uri() . '/assets/images/';
         <!-- wp:paragraph --><p>Busy tables for making. A garden for noticing. Quiet corners for slowing down. Our illustrated spaces invite children to choose how they play.</p><!-- /wp:paragraph -->
         <!-- wp:paragraph --><p><a href="#school-day">Explore the school day</a></p><!-- /wp:paragraph -->
     </div><!-- /wp:group -->
-    <!-- wp:image {"sizeSlug":"full","linkDestination":"none","className":"spaces-art"} --><figure class="wp-block-image size-full spaces-art"><img src="<?php echo esc_url($assets . 'stories.webp'); ?>" alt="An imagined reading space with a woven mat, small book shelf, fabric canopy and leafy garden."></figure><!-- /wp:image -->
+    <!-- wp:image {"sizeSlug":"full","linkDestination":"none","className":"spaces-art"} --><figure class="wp-block-image size-full spaces-art"><img src="<?php echo esc_url($assets . 'discovery-corner.webp'); ?>" alt="An illustrated nature discovery table with a magnifier, snail, alphabet blocks and books."></figure><!-- /wp:image -->
 </section><!-- /wp:group -->
 
 <!-- wp:group {"tagName":"section","className":"parent-info section-wrap","anchor":"for-parents"} -->
@@ -116,7 +115,7 @@ $assets = get_template_directory_uri() . '/assets/images/';
     <!-- wp:group {"className":"parent-heading"} --><div class="wp-block-group parent-heading">
         <!-- wp:paragraph {"className":"section-kicker"} --><p class="section-kicker">For the grown-ups</p><!-- /wp:paragraph -->
         <!-- wp:heading --><h2 class="wp-block-heading">A little reassurance<br> goes a long way.</h2><!-- /wp:heading -->
-        <!-- wp:paragraph --><p>The small, practical things matter too. Here is how we imagine the first steps.</p><!-- /wp:paragraph -->
+        <!-- wp:paragraph --><p>A few practical answers for your family.</p><!-- /wp:paragraph -->
     </div><!-- /wp:group -->
     <!-- wp:group {"className":"questions"} --><div class="wp-block-group questions">
         <!-- wp:details --><details class="wp-block-details"><summary>How would settling in work?</summary><!-- wp:paragraph --><p>We would begin with a conversation about your child’s routines and interests, then plan short visits together before gradually extending their time.</p><!-- /wp:paragraph --></details><!-- /wp:details -->
@@ -131,7 +130,7 @@ $assets = get_template_directory_uri() . '/assets/images/';
     <!-- wp:group {"className":"visit-copy"} --><div class="wp-block-group visit-copy">
         <!-- wp:paragraph {"className":"section-kicker"} --><p class="section-kicker">Come and say hello</p><!-- /wp:paragraph -->
         <!-- wp:heading --><h2 class="wp-block-heading">Every beginning<br> starts with a visit.</h2><!-- /wp:heading -->
-        <!-- wp:paragraph --><p>Picture a walk around the garden, a look inside the learning spaces and time for your questions.</p><!-- /wp:paragraph -->
+        <!-- wp:paragraph --><p>Explore the garden, meet the spaces and ask your questions.</p><!-- /wp:paragraph -->
         <!-- wp:list {"className":"visit-steps","ordered":true} --><ol class="wp-block-list visit-steps"><!-- wp:list-item --><li>Choose the programme you would like to explore.</li><!-- /wp:list-item --><!-- wp:list-item --><li>Tell us which part of the day suits you.</li><!-- /wp:list-item --><!-- wp:list-item --><li>See how the sample request is confirmed.</li><!-- /wp:list-item --></ol><!-- /wp:list -->
     </div><!-- /wp:group -->
     <!-- wp:shortcode -->[little_rill_visit]<!-- /wp:shortcode -->

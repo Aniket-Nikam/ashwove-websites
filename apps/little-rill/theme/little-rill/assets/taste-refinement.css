@@ -1,18 +1,4 @@
-/* Little Rill's picture-book spread and reading surfaces. */
-.site-header {
-    background: var(--paper);
-    min-height: 88px;
-    position: relative;
-    z-index: 4;
-}
-.primary-navigation {
-    background: var(--paper);
-}
-.nav-links a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-}
+
 .hero {
     display: block;
     min-height: 760px;
@@ -323,12 +309,6 @@
     }
 }
 @media (max-width: 650px) {
-    .site-header {
-        min-height: 85px;
-    }
-    .header-visit {
-        font-size: 16px;
-    }
     .hero {
         display: flex;
         min-height: 0;
@@ -489,12 +469,10 @@
         padding-bottom: 54px;
     }
 }
-
-/* Paper has thickness, folded corners and a little give under a hand. */
-.button, .wp-block-button__link, .header-visit, .motion-toggle {
+.motion-toggle{
     box-shadow: inset 0 1px 0 #ffffff70, inset 0 -2px 0 #071e1825, 3px 4px 0 #173e3235;
 }
-.button:active, .wp-block-button__link:active, .header-visit:active, .motion-toggle:active {
+.motion-toggle:active{
     box-shadow: inset 0 1px 2px #071e1830, 1px 1px 0 #173e3235;
 }
 .day-tabs {

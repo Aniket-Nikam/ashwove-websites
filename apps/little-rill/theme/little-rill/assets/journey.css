@@ -1,0 +1,61 @@
+/* The resting cutout and animated wing share one opaque actor. */
+.actor-bird-one{left:0;top:0;width:min(7.4%,122px);z-index:1;transform:translateX(-120%);will-change:transform}
+@media(max-width:850px){.actor-bird-one{width:16%;top:8%}}
+@media(prefers-reduced-motion:reduce){
+ .actor-bird-one{transform:translate(49vw,4vh)!important}
+ .actor-bird-one.is-rigged canvas{visibility:hidden}
+ .actor-bird-one.is-rigged>img{opacity:1}
+}
+@media(scripting:none){.actor-bird-one{transform:translate(49vw,4vh)}}
+
+/* Give native links immediate feedback during the document request. */
+.site-header :is(.wordmark,.nav-links a):active{color:#953f27;text-decoration:underline;text-underline-offset:.22em}
+
+@media(prefers-reduced-motion:no-preference){
+ .sparkle-layer{view-transition-name:rill-stars}
+ ::view-transition-group(rill-stars){z-index:5;animation:none;pointer-events:none}
+ ::view-transition-old(rill-stars){display:none}
+ ::view-transition-new(rill-stars){animation:none;mix-blend-mode:normal}
+ .site-header{view-transition-name:rill-island}
+ .giraffe-scrollbar:not([hidden]){view-transition-name:rill-giraffe}
+ ::view-transition{background:#fff9e9;pointer-events:none}
+
+ /* One curved cut travels up two full-size sheets. The small offset
+    between the complementary masks uncovers the printed river beneath. */
+ ::view-transition-group(root){
+   animation:none;
+   background:url(images/paper-boat.webp) 65% 49% / clamp(70px,9vw,136px) auto no-repeat,
+     url(images/stream.svg) center 52% / 110% 24% no-repeat,
+     url(images/paper-sprig.webp) 5% 35% / 16% auto no-repeat,#f6ecd1;
+ }
+ /* Trace the lifted rim on the exposed paper. The same timing and
+    coordinate system drive both masks and their contact shadow. */
+ ::view-transition-image-pair(root){
+   isolation:isolate;
+   background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 2300' preserveAspectRatio='none' fill='none' stroke='%23644625'%3E%3Cpath id='rim' d='M0 1060 C180 965 278 1003 450 1048 S815 1129 1000 1038' stroke-width='52' opacity='.05'/%3E%3Cuse href='%23rim' y='-9'/%3E%3Cuse href='%23rim' y='-14'/%3E%3Cuse href='%23rim' y='-19'/%3E%3C/svg%3E") 0 0 / 100% 230% no-repeat;
+   animation:rim-shadow 550ms cubic-bezier(.42,0,.32,1) both;
+ }
+ @keyframes rim-shadow{to{background-position:0 100%}}
+ ::view-transition-old(root),::view-transition-new(root){
+   mix-blend-mode:normal;opacity:1;
+   mask-size:100% 230%;mask-repeat:no-repeat;
+   animation:lift-edge 550ms cubic-bezier(.42,0,.32,1) both;
+ }
+ ::view-transition-old(root){mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 2300' preserveAspectRatio='none'%3E %3Cpath id='sheet' d='M0 1060 C180 965 278 1003 450 1048 S815 1129 1000 1038 V0 H0 Z' fill='black'/%3E %3Cuse href='%23sheet' y='5' opacity='.38'/%3E %3Cuse href='%23sheet' y='11' opacity='.14'/%3E %3C/svg%3E")}
+ ::view-transition-new(root){mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 2300' preserveAspectRatio='none'%3E %3Cpath id='sheet' d='M0 1200 C180 1105 278 1143 450 1188 S815 1269 1000 1178 V2300 H0 Z' fill='black'/%3E %3Cuse href='%23sheet' y='-5' opacity='.38'/%3E %3Cuse href='%23sheet' y='-11' opacity='.14'/%3E %3C/svg%3E");animation-name:lay-edge}
+ @keyframes lift-edge{from{mask-position:0 0}to{mask-position:0 100%}}
+ @keyframes lay-edge{from{mask-position:0 0}to{mask-position:0 100%}}
+ ::view-transition-group(rill-island),::view-transition-group(rill-giraffe){z-index:3;animation:none}
+ ::view-transition-old(rill-island),::view-transition-old(rill-giraffe){display:none}
+ ::view-transition-new(rill-island),::view-transition-new(rill-giraffe){animation:none;mix-blend-mode:normal}
+}
+html[data-paper-wait]::view-transition-image-pair(root),
+html[data-paper-wait]::view-transition-old(root){animation-play-state:paused}
+html[data-paper-wait]::view-transition-new(root){animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){
+ ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none;mix-blend-mode:normal}
+ ::view-transition-old(root){display:none}
+ html[data-paper-wait]::view-transition-new(root){visibility:hidden}
+ html[data-paper-wait]::view-transition-old(root){display:block;z-index:2;animation:hold-paper 1s paused}
+ @keyframes hold-paper{from,to{opacity:1}}
+}
