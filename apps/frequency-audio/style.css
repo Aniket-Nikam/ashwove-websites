@@ -934,146 +934,105 @@ header .mini-play{width:44px;height:44px;margin-left:auto;display:grid;place-ite
  .has-track .now-playing{width:67px;font-size:12px}
 }
 
-/* Cassette liner notes. The inner gutter doubles as a fold on the printed spread. */
+/* Keep the lead within the desk's lower edge. The tail follows the deck's
+   rotation out of the side of the frame, including on ultrawide displays. */
+.desk:not(.session) .cord{
+ --lead-shape:path("M925 510 C1240 510 1220 830 1030 875 C847 918 768 736 929 735 C1110 734 1330 1080 1670 923 S2090 771 2510 845 L4900 1266")
+}
+.desk.session .cord{clip-path:none}
+.desk.session .cord{--lead-shape:path("M925 510 C1150 510 1340 415 1550 514 S1990 554 2230 533 L4300 352")}
+@media(max-width:700px){
+ .desk:not(.session) .cord{--lead-shape:path("M925 510 C1220 510 1360 725 1620 771 L3100 1032")}
+}
+
+#lead{d:var(--lead-shape)}
+
+/* Cassette liner notes */
 .music{
- --gutter:clamp(22px,3.1vw,42px);
- --rule:1px solid #30261955;
- width:min(1104px,calc(100% - 2 * var(--edge)));
- margin-inline:auto;padding-bottom:clamp(26px,3vw,48px)
+ width:min(1160px,calc(100% - 2 * var(--edge)));
+ margin-inline:auto;padding-block:clamp(12px,1.25vw,24px) clamp(26px,2.6vw,42px)
 }
 .music summary{
- display:flex;align-items:center;gap:13px;min-height:72px;cursor:pointer;
- border-top:2px solid var(--ink);border-bottom:var(--rule);
- font:bold clamp(22px,2.12vw,30px)/1.1 Arial;letter-spacing:-.055em
+ display:flex;align-items:center;gap:12px;min-height:64px;cursor:pointer;
+ border-block:1px solid var(--line);
+ font:bold clamp(21px,1.8vw,27px)/1.1 Arial;letter-spacing:-.05em
 }
 .music summary::-webkit-details-marker{display:none}
-.music summary span{
- display:flex;align-items:center;gap:14px;margin-left:auto;
- font:italic 19px/1.1 Georgia,serif;letter-spacing:-.035em
-}
-.music summary span:before{
- content:"";width:61px;height:13px;
- background:repeating-linear-gradient(90deg,var(--ink) 0 1px,transparent 1px 6px) bottom/100% 6px no-repeat,
- repeating-linear-gradient(90deg,var(--ink) 0 1px,transparent 1px 30px);
- border-right:4px solid var(--hot);padding-right:6px;background-clip:content-box
-}
+.music summary span{margin-left:auto;font:italic 18px/1.2 Georgia,serif;letter-spacing:-.03em}
 .music summary:before{
- content:"";width:32px;height:32px;border-radius:50%;flex:none;
- background:linear-gradient(var(--bg),var(--bg)) center/14px 2px no-repeat,
- linear-gradient(var(--bg),var(--bg)) center/2px 14px no-repeat var(--ink)
+ content:"";width:28px;height:28px;border-radius:50%;flex:none;
+ background:linear-gradient(var(--bg),var(--bg)) center/12px 2px no-repeat,
+ linear-gradient(var(--bg),var(--bg)) center/2px 12px no-repeat var(--ink)
 }
 .music[open] summary:before{
- background:linear-gradient(var(--ink),var(--ink)) center/14px 2px no-repeat,
+ background:linear-gradient(var(--ink),var(--ink)) center/12px 2px no-repeat,
  linear-gradient(var(--ink),var(--ink)) center/2px 0 no-repeat var(--hot)
 }
 .music summary:is(:hover,:focus-visible):before{box-shadow:0 0 0 3px var(--bg),0 0 0 4px var(--hot)}
-.music summary:active:before{scale:.89}
+.music summary:active:before{scale:.91}
 .music :is(summary,a):focus-visible{outline:3px solid #07549e;outline-offset:3px}
 .music ol{
- display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:0;padding:0;
- column-gap:calc(2 * var(--gutter));list-style:none;counter-reset:tape;
- background:repeating-linear-gradient(#3026194d 0 4px,transparent 4px 9px) center/1px 100% no-repeat
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:0;
+ padding:clamp(32px,3.1vw,48px) 0 clamp(26px,2.6vw,40px);
+ gap:clamp(28px,2.8vw,44px) clamp(34px,5vw,76px);list-style:none
 }
-.music li{
- display:flex;align-items:center;gap:clamp(22px,2.45vw,34px);
- padding:clamp(26px,2.85vw,38px) 0 clamp(26px,2.85vw,38px) 18px;
- counter-increment:tape
-}
-.music li:nth-child(n+3){border-top:var(--rule)}
+.music li{display:flex;align-items:center;gap:clamp(22px,2.3vw,34px);padding-left:16px}
 .music img{
- flex:none;width:clamp(72px,9.6vw,120px);height:auto;
+ flex:none;width:clamp(72px,8.8vw,114px);height:auto;
  rotate:-5deg;box-shadow:-3px 4px 8px #20160940
 }
 .music li:nth-child(even) img{rotate:4deg}
-.music li>div{flex:1;min-width:0}
+.music li>div{min-width:0}
 .music small{
- display:flex;align-items:center;gap:10px;text-transform:none;
- font:italic clamp(17px,1.5vw,21px)/1.2 Georgia,serif;letter-spacing:-.03em
+ display:block;text-transform:none;color:#51473c;
+ font:italic clamp(16px,1.28vw,20px)/1.2 Georgia,serif;letter-spacing:-.02em
 }
-.music small:before{
- content:counter(tape,decimal-leading-zero) / "";
- font:700 13px/1 Consolas,monospace;letter-spacing:0;
- padding-right:8px;border-right:3px solid var(--hot)
-}
-.music h3{margin:6px 0 7px;font:bold clamp(26px,3.35vw,43px)/1 Arial;letter-spacing:-.058em}
-.music p{font-size:clamp(15px,1.3vw,17px);line-height:1.4;max-width:none;letter-spacing:-.025em}
-.music a{
- color:inherit;text-decoration:underline;text-decoration-color:#ba441b;
- text-underline-offset:4px;text-decoration-thickness:1px
-}
-.music a:hover,.music a:focus-visible{color:#912e0a;text-decoration-thickness:2px}
+.music h3{margin:4px 0 7px;font:bold clamp(26px,3vw,40px)/1.03 Arial;letter-spacing:-.055em}
+.music p{font-size:clamp(15px,1.25vw,18px);line-height:1.4;max-width:none;letter-spacing:-.025em}
+.music a{color:inherit;text-decoration:underline;text-decoration-color:#a55231;text-underline-offset:4px;text-decoration-thickness:1px}
+.music a:hover,.music a:focus-visible{color:#902f0a;text-decoration-thickness:2px}
 .music li div div{
- display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;
- column-gap:8px;border-top:var(--rule);margin-top:16px;
- font:bold clamp(14px,1.15vw,16px)/1.2 Arial;letter-spacing:-.035em
+ display:flex;align-items:center;flex-wrap:wrap;gap:0 clamp(16px,1.6vw,24px);
+ margin:7px 0 -10px;color:#474238;
+ font:500 clamp(14px,1.05vw,16px)/1.2 Arial;letter-spacing:-.02em
 }
-.music li div div a{display:flex;align-items:center;gap:5px;min-height:44px}
-.music li div div a:after{
- content:"";width:10px;height:10px;background:currentColor;
- clip-path:polygon(12% 0,100% 0,100% 88%,83% 88%,83% 29%,12% 100%,0 88%,71% 17%,12% 17%)
-}
-.music>p{
- margin:0;padding:18px 0 0 18px;border-top:1px solid var(--ink);
- font-size:clamp(14px,1.12vw,16px);color:#494338;text-wrap:pretty;
- background:linear-gradient(var(--hot),var(--hot)) 0 24px/8px 8px no-repeat
-}
-@media(min-width:961px){
- .music li div div{display:grid;grid-template-columns:1fr 1fr auto}
- .music li div div a{justify-self:start}
- .music li div div a:last-child{min-width:7.1em;justify-content:flex-end}
-}
+.music li div div a{display:flex;align-items:center;min-height:44px}
+.music>p{margin:0;text-align:center;font:italic clamp(15px,1.18vw,18px)/1.4 Georgia,serif;color:#554d43;letter-spacing:-.02em}
 @media(max-width:960px){
- .music li{gap:18px;padding-inline-start:13px}
- .music li div div a:after{display:none}
- .music li div div{margin-top:12px}
-}
-@media(min-width:760px) and (max-width:840px){
+ .music li{gap:18px;padding-left:12px}
+ .music li div div{column-gap:13px}
  .music li p{font-size:14px}
- .music li{gap:16px}
- .music img{width:70px}
 }
 @media(max-width:759px){
- .music{max-width:540px}
- .music summary{gap:10px;min-height:62px}
+ .music{max-width:510px}
+ .music summary{gap:10px;min-height:60px}
  .music summary span{font-size:16px}
- .music summary span:before{display:none}
- .music summary:before{width:28px;height:28px}
- .music ol{grid-template-columns:minmax(0,1fr);background:none}
- .music li+li{border-top:var(--rule)}
- .music li{gap:clamp(15px,5vw,28px);padding:23px 0 23px 13px}
- .music img{width:clamp(54px,20vw,102px)}
- .music h3{font-size:clamp(23px,6.5vw,34px)}
- .music li div div{margin-top:10px}
- .music small{gap:7px}
+ .music ol{grid-template-columns:minmax(0,1fr);gap:32px;padding-block:30px}
+ .music li{gap:clamp(15px,5vw,28px)}
+ .music img{width:clamp(54px,20vw,98px)}
+ .music h3{font-size:clamp(23px,6.5vw,32px)}
+ .music li div div{margin-top:2px}
+ .music li p{font-size:15px;text-wrap:balance}
 }
 @media(max-width:360px){
  .music summary{font-size:20px;gap:8px}
  .music summary span{font-size:14px}
  .music li{gap:13px}
- .music li p{font-size:14px;text-wrap:balance}
  .music img{width:50px}
- .music li div div{column-gap:5px;font-size:13px}
+ .music li div div{column-gap:10px;font-size:13px}
+ .music li p{font-size:14px}
 }
-/* One progress value drives layout and print, even during a reversal. */
 @property --frequency-notes-fold{syntax:'<number>';inherits:false;initial-value:0}
 @media(prefers-reduced-motion:no-preference){
- .music summary:before{transition:background-size .24s,rotate .4s var(--ease),scale .16s,box-shadow .2s}
+ .music summary:before{transition:background-size .23s,rotate .35s var(--ease),scale .16s,box-shadow .2s}
  .music[open] summary:before{rotate:180deg}
- .music a:after{transition:translate .2s var(--ease)}
- .music a:is(:hover,:focus-visible):after{translate:2px -2px}
  @supports (height:calc-size(auto,size * .5)) and selector(details::details-content){
   .music::details-content{
-   --fold:cubic-bezier(.42,0,.24,1);
+   --fold:cubic-bezier(.38,.06,.25,1);
    height:calc-size(auto,size * var(--frequency-notes-fold));overflow:visible;
    transform-origin:top;transform:scaleY(var(--frequency-notes-fold));
-   transition:--frequency-notes-fold .36s var(--fold),content-visibility .36s allow-discrete
+   transition:--frequency-notes-fold .3s var(--fold),content-visibility .3s allow-discrete
   }
-  .music[open]::details-content{--frequency-notes-fold:1;transition-duration:.52s}
-  .music li{
-   transform-origin:top;transform:perspective(900px) rotateX(-14deg);
-   transition:transform .32s cubic-bezier(.45,0,.65,1)
-  }
-  .music[open] li{transform:none;transition:transform .42s cubic-bezier(.22,.74,.24,1)}
-  .music[open] li:nth-child(n+3){transition-delay:.1s}
+  .music[open]::details-content{--frequency-notes-fold:1;transition-duration:.42s}
  }
 }
