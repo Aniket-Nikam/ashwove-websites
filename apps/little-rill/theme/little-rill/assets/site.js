@@ -280,79 +280,71 @@
             day.dataset.dayScene = scenes[index].id;
             spread.setAttribute('aria-busy', String(pending >= 0));
             updateTabs(pending);
-
         }
 
+        // Both original spreads stay mounted throughout. No image cloning,
+        // hidden-panel swap or DOM reconstruction at the edge-on position.
+        const phone = matchMedia('(max-width: 700px)');
+        phone.addEventListener('change', () => turning?.finish());
+        addEventListener('pagehide', () => turning?.finish());
         function turnLeaf(index) {
-            const previous = scenes[activeIndex], next = scenes[index];
-            const backwards = index < activeIndex;
-            // A leaf is the earlier illustration on its front and the later
-            // reading page on its back. Its hinge never changes sides.
-            const narrow = matchMedia('(max-width: 700px)').matches;
-            const earlier = backwards ? next : previous;
-            const later = backwards ? previous : next;
-            const assembly = document.createElement('div');
-            assembly.className = 'leaf-assembly';
-            assembly.inert = true;
-            assembly.setAttribute('aria-hidden','true');
-            const sheet = document.createElement('div');
-            sheet.className = 'turning-leaf';
-            function surface(parent, scene, name) {
-                const panel = document.createElement('div');
-                panel.className = 'leaf-face ' + name;
-                const copy = scene.cloneNode(true);
-                copy.hidden = false;
-                copy.removeAttribute('id');
-                copy.removeAttribute('role');
-                copy.removeAttribute('tabindex');
-                copy.removeAttribute('aria-labelledby');
-                for (const item of copy.querySelectorAll('[id]')) item.removeAttribute('id');
-                copy.querySelector('figure').style.borderRadius = getComputedStyle(scene.querySelector('figure')).borderRadius;
-                panel.append(copy);
-                parent.append(panel);
-            }
-            // The unprinted lining prevents the next drawing from appearing
-            // beside the old text. On phones each face is a complete activity.
-            if (narrow) surface(assembly, later, 'under-left');
-            surface(sheet, earlier, 'recto');
-            if (!narrow) surface(sheet, later, 'verso');
-            assembly.append(sheet);
-            spread.append(assembly);
-            let resolve, frame;
+            const from = activeIndex;
+            const backwards = index < from;
+            const upper = scenes[Math.min(from, index)];
+            const lower = scenes[Math.max(from, index)];
+            const narrow = phone.matches;
+            const leaf = narrow ? upper : upper.querySelector('.drawing-leaf');
+            const copy = upper.querySelector('.scene-copy');
+            lower.hidden = upper.hidden = false;
+            lower.classList.add('under-page');
+            upper.classList.add('top-page');
+            spread.classList.add('in-turn');
+            spread.setAttribute('aria-busy','true');
+            let resolve, frame, start;
             const done = new Promise(end => { resolve = end; });
-            const start = performance.now();
-            const arc = narrow ? 107 : 180;
-            function commit() {
-                if (activeIndex === index) return;
-                showScene(index, requestedIndex === index ? -1 : requestedIndex);
-            }
             function finish() {
                 cancelAnimationFrame(frame);
-                commit();
-                assembly.remove();
+                showScene(index, requestedIndex === index ? -1 : requestedIndex);
+                leaf.style.removeProperty('transform');
+                leaf.style.removeProperty('--bend');
+                leaf.style.removeProperty('--depth');
+                copy.classList.remove('covered');
+                upper.classList.remove('top-page');
+                lower.classList.remove('under-page');
+                spread.classList.remove('in-turn');
                 turning = null;
                 resolve();
             }
             function paint(now) {
-                const t = Math.min(1, Math.max(0, (now - start) / 620));
-                const progress = .5 - .5 * Math.cos(Math.PI * t);
-                const angle = arc * (backwards ? 1 - progress : progress);
-                // Update both stationary pages and the selected tab in the same
-                // paint as the change of face. Never splice two different turns.
-                // A phone turns the entire illustrated page. Its under-page
-                // dominates once the projected sheet covers less than half.
-                const crossover = narrow ? 65 : 90;
-                if (backwards ? angle < crossover : angle >= crossover) commit();
-                assembly.classList.toggle('show-verso', angle >= 90);
-                sheet.style.transform = 'rotateY(' + angle + 'deg)';
-                const curl = Math.sin(Math.PI * progress);
-                sheet.style.setProperty('--curl', 11 * curl + '%');
-                sheet.style.setProperty('--shade', String(.46 * curl));
+                start ??= now;
+                const t = Math.min(1, (now - start) / 600);
+                const progress = t*t*(3-2*t);
+                const angle = (narrow ? 106 : 180) * (backwards ? 1-progress : progress);
+                const bend = Math.sin(Math.PI*progress);
+                leaf.style.transform = 'rotateY(' + angle + 'deg)';
+                leaf.style.setProperty('--bend', (bend*9) + '%');
+                leaf.style.setProperty('--depth', (bend*.38).toFixed(3));
+                // Hand off the reading page when the underlying drawing
+                // occupies most of its half. The binding never rotates.
+                const lowerDominates = angle >= 66;
+                if (!narrow) copy.classList.toggle('covered', lowerDominates);
+                if (activeIndex !== index && lowerDominates !== backwards) {
+                    activeIndex = index;
+                    day.dataset.dayScene = scenes[index].id;
+                    scenes[from].inert = true;
+                    scenes[from].setAttribute('aria-hidden','true');
+                    scenes[index].inert = false;
+                    scenes[index].setAttribute('aria-hidden','false');
+                    updateTabs(requestedIndex === index ? -1 : requestedIndex);
+                }
                 if (t < 1) frame = requestAnimationFrame(paint);
                 else finish();
             }
             turning = {done, finish};
-            paint(start);
+            // Prime both faces at rest before the first moving frame.
+            leaf.style.transform = backwards ? 'rotateY('+(narrow?106:180)+'deg)' : 'rotateY(0deg)';
+            if (!narrow) copy.classList.toggle('covered',backwards);
+            frame = requestAnimationFrame(paint);
         }
 
         async function activate(index, moveFocus = false) {
@@ -393,6 +385,11 @@
             }
         }
         scenes.forEach((scene, index) => {
+            const drawing = document.createElement('div');
+            drawing.className = 'drawing-leaf';
+            const figure = scene.querySelector('figure');
+            figure.before(drawing);
+            drawing.append(figure);
             const tab = document.createElement('button');
             tab.type = 'button';
             tab.id = `day-tab-${index}`;

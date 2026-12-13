@@ -89,7 +89,8 @@ add_action('template_redirect', static function () { if (is_404() && trim(parse_
 
 add_action('wp_enqueue_scripts', static function () {
     wp_enqueue_style('little-rill-journey', get_template_directory_uri().'/assets/journey.css', ['little-rill-completion'], filemtime(get_template_directory().'/assets/journey.css'));
-    wp_enqueue_script('little-rill-journey', get_template_directory_uri().'/assets/journey.js', [], filemtime(get_template_directory().'/assets/journey.js'), ['strategy'=>'defer','in_footer'=>true]);
+    // pagereveal can precede deferred footer scripts on cold document loads.
+    wp_enqueue_script('little-rill-journey', get_template_directory_uri().'/assets/journey.js', [], filemtime(get_template_directory().'/assets/journey.js'), false);
 }, 50);
 
 // Canonical navigation is rendered by inc/navigation.php; original CMS menu records are retained.

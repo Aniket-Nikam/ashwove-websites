@@ -37,27 +37,37 @@
  background:radial-gradient(circle at 3px 50%,#72442e 2px,transparent 3px) 0 0 / 15px 20%,
  linear-gradient(transparent 47%,#ad6036 47% 49%,#e6a65b 49% 52%,#844527 52% 54%,transparent 54%) 50% 0 / 15px 20% repeat-y
 }
-@property --curl{syntax:"<percentage>";initial-value:0%;inherits:true}
-@property --shade{syntax:"<number>";initial-value:0;inherits:true}
-.leaf-assembly{position:absolute;inset:0;pointer-events:none;z-index:2;perspective:2300px;perspective-origin:var(--page-width) center}
-.turning-leaf,.leaf-face{position:absolute;inset:0 auto 0 0;width:var(--page-width)}
-.turning-leaf{transform-style:preserve-3d;transform-origin:100% 50%;will-change:transform}
-.leaf-face{overflow:hidden;backface-visibility:hidden;background:var(--sheet)}
-.leaf-face .day-scene{position:absolute;inset:0 auto 0 0;width:200%;display:grid}
+/* The cover and stitches are outside the turning layer. Stack the original
+   decoded spreads in the same grid cell and move only the bound drawing. */
+.school-day .day-experience{perspective:2200px;perspective-origin:var(--page-width) 50%}
+.day-experience .under-page{z-index:1}
+.school-day .day-experience .top-page{z-index:2;background:transparent;transform-style:preserve-3d}
+.day-experience.in-turn{pointer-events:none}
 @media(min-width:701px){
- .leaf-assembly::before{
-  content:"";position:absolute;inset:0 50% 0 0;
-  background:linear-gradient(90deg,transparent 75%,#79501b18),url(images/paper-sprig.webp) center / 22% auto no-repeat,var(--sheet)
+ .drawing-leaf{position:relative;align-self:stretch;display:grid;align-content:center}
+ .top-page{position:relative}
+ .top-page .scene-copy{position:relative}
+ .top-page .scene-copy.covered{visibility:hidden}
+ .top-page:has(.scene-copy:not(.covered))::before{content:"";position:absolute;inset:0 0 0 50%;background:var(--sheet)}
+ .top-page .drawing-leaf{transform-origin:calc(100% + var(--inset)) center;transform-style:preserve-3d;z-index:2}
+ .top-page .drawing-leaf figure{backface-visibility:hidden}
+ .top-page .drawing-leaf::before,.top-page .drawing-leaf::after{
+   position:absolute;content:"";inset:calc(-1 * var(--inset));pointer-events:none;backface-visibility:hidden;
+   border-radius:var(--bend,0%) 0 0 var(--bend,0%) / 16% 0 0 16%;
+   box-shadow:-3px 2px #d7c7ad,-12px 6px 26px rgb(69 40 15 / var(--depth,0))
  }
- .leaf-assembly.show-verso::before{transform:translateX(100%) scaleX(-1)}
+ .top-page .drawing-leaf::before{transform:translateZ(-1px);background:linear-gradient(90deg,#fffdf3,transparent 18%,transparent 80%,#8a5d3219),var(--sheet)}
+ /* Only the curl shadow crosses the new copy. Its ink stays registered
+    on the reading surface underneath, never mirrored or doubled. */
+ .top-page .drawing-leaf::after{
+   transform:rotateY(180deg) translateZ(1px);opacity:var(--depth,0);
+   background:linear-gradient(90deg,#704828,transparent 26%,#fffef3 75%,#ae8044 96%,#fff)
+ }
 }
-.verso .day-scene{left:-100%}
-.turning-leaf .leaf-face{width:100%;border-radius:var(--curl) 0 0 var(--curl) / 15% 0 0 14%;box-shadow:-3px 0 #dfcfb2,-12px 4px 28px rgb(64 38 13 / var(--shade))}
-.turning-leaf .recto{transform:translateZ(.65px)}
-.turning-leaf .verso{transform:rotateY(180deg) translateZ(.65px);border-radius:0 var(--curl) var(--curl) 0 / 0 15% 14% 0;--side:270deg}
-.turning-leaf .leaf-face::after{
- content:"";position:absolute;inset:0;opacity:var(--shade);
- background:linear-gradient(var(--side,90deg),#643918,#fffbe1 var(--curl),transparent 38%,transparent 75%,#633c20)
+@media(max-width:700px){
+ .school-day .day-experience .top-page{background:var(--sheet);transform-origin:100% 50%;backface-visibility:hidden;
+   border-radius:var(--bend,0%) 0 0 var(--bend,0%) / 12% 0 0 12%;
+   box-shadow:-8px 2px 24px rgb(69 40 15 / var(--depth,0))}
 }
 .school-day .day-heading{position:relative}
 .school-day .day-status{margin:12px 0 16px;font-size:14px;line-height:20px;color:var(--ink)}
@@ -74,7 +84,6 @@
  .school-day .day-experience::before{width:26px}
  .school-day .day-experience::after{width:16px;background-size:12px 14.2857%}
  .school-day .day-experience .day-scene,.school-day .day-experience .day-scene[hidden]{display:block!important;padding:16px 29px 24px 15px}
- .leaf-face .day-scene{width:100%}
  .school-day .scene-copy{padding:18px 3px 0}
  .school-day .day-heading>p:not(.day-status){font-size:17px}
 }

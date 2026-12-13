@@ -1,44 +1,69 @@
-/* Cross-document snapshots stay native, including history and modifier clicks. */
+/* Native links and history own navigation. Hold the old snapshot only
+   while the visible destination artwork is being prepared. */
 (() => {
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    const root = document.documentElement;
     let current;
-    addEventListener('pageswap', event => {
+    function interrupt() {
         current?.skipTransition();
-
-    });
-    addEventListener('pagereveal', event => {
+        root.removeAttribute('data-paper-wait');
+        current = null;
+    }
+    addEventListener('pageswap', interrupt);
+    addEventListener('pagereveal', async event => {
         const transition = event.viewTransition;
         if (!transition) return;
-        const stage = document.querySelector('.paper-theatre');
-        transition.ready.catch(() => {});
-        if (reduced.matches && (!stage || stage.dataset.ready)) return transition.skipTransition();
-        if (stage && !stage.dataset.ready) {
-            // Release native navigation even if the enhancement script failed to load.
-            const fallback = setTimeout(() => transition.skipTransition(), 4500);
-            document.addEventListener('gardenready', () => {
-                clearTimeout(fallback);
-                if (reduced.matches) transition.skipTransition();
-            }, {once:true});
-        }
         current = transition;
-        const release = () => {
-            if (current === transition) current = null;
-        };
-        transition.finished.then(release, release);
-        transition.ready.catch(release);
-        // Prioritise the destination's first visible artwork while the old page lifts.
-        // Keep the browser in charge of navigation, even on a failed asset.
-        for (const image of document.querySelectorAll('main img')) {
-            const rect = image.getBoundingClientRect();
-            if (!rect.width || rect.bottom <= 0 || rect.top >= innerHeight) continue;
+        root.setAttribute('data-paper-wait','');
+        transition.ready.catch(()=>{});
+        if (document.readyState === 'loading') {
+            await new Promise(resolve => document.addEventListener('DOMContentLoaded', resolve, {once:true}));
+            if (current !== transition) return;
+        }
+        const stage = document.querySelector('.paper-theatre');
+        const pending = [document.fonts.ready, transition.ready];
+        if (stage && !stage.dataset.ready) {
+            pending.push(new Promise(resolve => document.addEventListener('gardenready',resolve,{once:true})));
+        }
+        const visible = [...document.querySelectorAll('main img')].filter(image => {
+            if (stage?.contains(image)) return false;
+            const box = image.getBoundingClientRect();
+            return box.width && box.top < innerHeight && box.bottom > 0;
+        });
+        for (const image of visible) {
             image.loading = 'eager';
             image.fetchPriority = 'high';
-            image.decode().catch(() => {});
+            pending.push(image.decode());
         }
+        if (!reduced.matches) {
+            for (const file of ['stream.svg','paper-boat.webp','paper-sprig.webp']) {
+                const img = new Image();
+                img.src = new URL('images/'+file, script);
+                pending.push(img.decode());
+            }
+        }
+        const release = () => {
+            if (current !== transition) return;
+            clearTimeout(timeout);
+            root.removeAttribute('data-paper-wait');
+            if (reduced.matches) interrupt();
+        };
+        const timeout = setTimeout(release,4000);
+        Promise.allSettled(pending).then(results => {
+            if (current !== transition) return;
+            if (results.some(result=>result.status==='rejected')) transition.skipTransition();
+            requestAnimationFrame(release);
+        });
+        transition.finished.finally(()=>{
+            clearTimeout(timeout);
+            if (current === transition) {
+                current = null;
+                root.removeAttribute('data-paper-wait');
+            }
+        }).catch(()=>{});
     });
-    addEventListener('pointerdown', () => current?.skipTransition(), {passive:true});
-    addEventListener('keydown', () => current?.skipTransition());
-    reduced.addEventListener('change', () => {
-        if (reduced.matches) current?.skipTransition();
-    });
+    const script = document.currentScript.src;
+    addEventListener('pointerdown', interrupt, {passive:true});
+    addEventListener('keydown', interrupt);
+    reduced.addEventListener('change', () => { if (reduced.matches) interrupt(); });
 })();

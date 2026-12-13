@@ -8,8 +8,8 @@
 }
 @media(scripting:none){.actor-bird-one{transform:translate(49vw,4vh)}}
 
-/* The two document snapshots take turns covering an illustrated endpaper.
-   They never share the reading area. Keep the controls on their own plane. */
+/* Give native links immediate feedback during the document request. */
+.site-header :is(.wordmark,.nav-links a):active{color:#953f27;text-decoration:underline;text-underline-offset:.22em}
 
 @media(prefers-reduced-motion:no-preference){
  .sparkle-layer{view-transition-name:rill-stars}
@@ -19,51 +19,43 @@
  .site-header{view-transition-name:rill-island}
  .giraffe-scrollbar:not([hidden]){view-transition-name:rill-giraffe}
  ::view-transition{background:#fff9e9;pointer-events:none}
+
+ /* One curved cut travels up two full-size sheets. The small offset
+    between the complementary masks uncovers the printed river beneath. */
  ::view-transition-group(root){
    animation:none;
-   background:
-    url(images/paper-boat.webp) 52% 47% / clamp(96px,12vw,172px) auto no-repeat,
-    url(images/puppet-poppies.webp) -3% 59% / 19% auto no-repeat,
-    url(images/paper-sprig.webp) 104% 49% / 19% auto no-repeat,
-    url(images/stream.svg) center 56% / 100% 34% no-repeat,
-    url(images/puppet-canopy.webp) top right / 44% auto no-repeat,
-    url(images/stream.svg) center 111% / 135% 42% no-repeat,#edf1d8;
+   background:url(images/paper-boat.webp) 65% 49% / clamp(70px,9vw,136px) auto no-repeat,
+     url(images/stream.svg) center 52% / 110% 24% no-repeat,
+     url(images/paper-sprig.webp) 5% 35% / 16% auto no-repeat,#f6ecd1;
  }
- ::view-transition-old(root),::view-transition-new(root){mix-blend-mode:normal;opacity:1;animation:paper-lift 460ms linear both}
- ::view-transition-new(root){animation-name:paper-land}
+ /* Trace the lifted rim on the exposed paper. The same timing and
+    coordinate system drive both masks and their contact shadow. */
+ ::view-transition-image-pair(root){
+   isolation:isolate;
+   background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 2300' preserveAspectRatio='none' fill='none' stroke='%23644625'%3E%3Cpath id='rim' d='M0 1060 C180 965 278 1003 450 1048 S815 1129 1000 1038' stroke-width='52' opacity='.05'/%3E%3Cuse href='%23rim' y='-9'/%3E%3Cuse href='%23rim' y='-14'/%3E%3Cuse href='%23rim' y='-19'/%3E%3C/svg%3E") 0 0 / 100% 230% no-repeat;
+   animation:rim-shadow 550ms cubic-bezier(.42,0,.32,1) both;
+ }
+ @keyframes rim-shadow{to{background-position:0 100%}}
+ ::view-transition-old(root),::view-transition-new(root){
+   mix-blend-mode:normal;opacity:1;
+   mask-size:100% 230%;mask-repeat:no-repeat;
+   animation:lift-edge 550ms cubic-bezier(.42,0,.32,1) both;
+ }
+ ::view-transition-old(root){mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 2300' preserveAspectRatio='none'%3E %3Cpath id='sheet' d='M0 1060 C180 965 278 1003 450 1048 S815 1129 1000 1038 V0 H0 Z' fill='black'/%3E %3Cuse href='%23sheet' y='5' opacity='.38'/%3E %3Cuse href='%23sheet' y='11' opacity='.14'/%3E %3C/svg%3E")}
+ ::view-transition-new(root){mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 2300' preserveAspectRatio='none'%3E %3Cpath id='sheet' d='M0 1200 C180 1105 278 1143 450 1188 S815 1269 1000 1178 V2300 H0 Z' fill='black'/%3E %3Cuse href='%23sheet' y='-5' opacity='.38'/%3E %3Cuse href='%23sheet' y='-11' opacity='.14'/%3E %3C/svg%3E");animation-name:lay-edge}
+ @keyframes lift-edge{from{mask-position:0 0}to{mask-position:0 100%}}
+ @keyframes lay-edge{from{mask-position:0 0}to{mask-position:0 100%}}
  ::view-transition-group(rill-island),::view-transition-group(rill-giraffe){z-index:3;animation:none}
  ::view-transition-old(rill-island),::view-transition-old(rill-giraffe){display:none}
  ::view-transition-new(rill-island),::view-transition-new(rill-giraffe){animation:none;mix-blend-mode:normal}
- /* The free corners lift first. A curved edge and moving shadow follow
-    the paper across the endpaper, with a short, shallow landing. */
- ::view-transition-image-pair(root){isolation:isolate;filter:drop-shadow(1px 3px 0 #d8bd87) drop-shadow(5px 12px 12px #56382044)}
- ::view-transition-old(root),::view-transition-new(root){overflow:clip;transform-origin:42% 50%}
- ::view-transition-new(root){transform-origin:58% 50%}
- @keyframes paper-lift{
-  0%{transform:perspective(145vw) rotateY(0);border-radius:0;filter:brightness(1)}
-  18%{transform:perspective(145vw) translateX(-3%) scale(.93) rotateY(12deg) skewY(-1deg);border-radius:0 8% 14% 0 / 0 7% 12% 0;filter:brightness(.99)}
-  39%{transform:perspective(145vw) translateX(-8%) scale(.78) rotateY(62deg) skewY(-3deg);border-radius:2% 34% 48% 2% / 2% 12% 21% 2%;filter:brightness(.84)}
-  48%,100%{transform:perspective(145vw) translateX(-10%) scale(.73) rotateY(90deg);border-radius:45%;filter:brightness(.73)}
- }
- @keyframes paper-land{
-  0%,52%{transform:perspective(145vw) translateX(10%) scale(.73) rotateY(-90deg);border-radius:45%;filter:brightness(.76)}
-  66%{transform:perspective(145vw) translateX(6%) scale(.83) rotateY(-48deg) skewY(2deg);border-radius:36% 2% 2% 28% / 14% 2% 2% 10%;filter:brightness(.92)}
-  87%{transform:perspective(145vw) translateX(.6%) scale(.985) rotateY(-4deg) skewY(.35deg);border-radius:6% 0 0 4%;filter:brightness(1)}
-  100%{transform:perspective(145vw) rotateY(0);border-radius:0;filter:brightness(1)}
- }
 }
-@media(max-width:650px) and (prefers-reduced-motion:no-preference){
- ::view-transition-group(root){background-size:92px auto,26% auto,25% auto,145% 18%,87% auto,160% 36%;background-position:52% 50%, -6% 58%,107% 54%,center 56%,top right,center 98%}
-}
-
-/* Keep the actual outgoing page in view until the single garden is painted. */
-@media(scripting:enabled){
- html:has(.paper-theatre:not([data-ready]))::view-transition-old(root),
- html:has(.paper-theatre:not([data-ready]))::view-transition-new(root){animation-play-state:paused}
-}
+html[data-paper-wait]::view-transition-image-pair(root),
+html[data-paper-wait]::view-transition-old(root){animation-play-state:paused}
+html[data-paper-wait]::view-transition-new(root){animation-play-state:paused}
 @media(prefers-reduced-motion:reduce){
  ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none;mix-blend-mode:normal}
  ::view-transition-old(root){display:none}
- html:has(.paper-theatre:not([data-ready]))::view-transition-old(root){display:block;z-index:2;animation:hold-garden 1s paused}
- @keyframes hold-garden{from,to{opacity:1}}
+ html[data-paper-wait]::view-transition-new(root){visibility:hidden}
+ html[data-paper-wait]::view-transition-old(root){display:block;z-index:2;animation:hold-paper 1s paused}
+ @keyframes hold-paper{from,to{opacity:1}}
 }
