@@ -10,3 +10,14 @@
 *.sql.gz
 .DS_Store
 Thumbs.db
+
+# Local caches and verification output
+**/.cache/
+**/.vite/
+**/.next/cache/
+**/.turbo/
+**/playwright-report/
+**/test-results/
+**/coverage/
+**/__pycache__/
+*.tsbuildinfo
