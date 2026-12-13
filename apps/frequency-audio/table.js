@@ -285,14 +285,17 @@ if (canvas) {
   let pending=false, paused=false
   function level(){
     $('.volume span').textContent=volume.value+'%'
+    volume.setAttribute('aria-valuetext',volume.value+' percent')
     if(master)master.gain.setTargetAtTime(.38*volume.valueAsNumber/100,audio.currentTime,.018)
   }
   volume.oninput=level
+  level()
   function status(text){
     $('.key').setAttribute('aria-pressed',String(playing))
     $('#state').textContent=playing?'Playing':paused?'Paused':'Loaded'
     $('.liner p').textContent=playing?'Move the fader between the bass pulse and the shimmer of bells.':paused?'Press the orange key to resume, or eject to pick another tape.':songs[selected].note
     play.classList.toggle('on',playing)
+    play.setAttribute('aria-pressed',String(playing))
     $('#play span').textContent=text
     redraw()
   }

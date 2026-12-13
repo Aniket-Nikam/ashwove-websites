@@ -4,6 +4,44 @@ const still=matchMedia('(prefers-reduced-motion: reduce)')
 const box=find('.unbox'),deskSection=find('#listen')
 const fan=all('.samples,.leaf')
 const trace=find('.trace')
+// Track one piece of hardware from the fitted tray into the printed drawing.
+const lift=find('.lift'),skin=find('.skin')
+const header=find('header'),needle=document.createElement('span')
+needle.className='cue'
+needle.setAttribute('aria-hidden','true')
+header.append(needle)
+let lastPosition=''
+function placeNeedle(){
+ const active=find('header [aria-current]')
+ if(!active)return
+ const rect=active.getBoundingClientRect()
+ const x=rect.left+rect.width/2
+ if(lastPosition!==x){needle.style.left=x+'px';lastPosition=x}
+}
+function transferPlayer(){
+ const end=trace.getBoundingClientRect()
+ const h=innerHeight
+ const allowed=!still.matches&&innerWidth>1100&&h>=660&&innerWidth/h<2.1
+ const bottom=box.getBoundingClientRect().bottom
+ const progress=allowed?clamp((h-bottom)/Math.max(1,end.top+h*.38-bottom)):1
+ const moving=progress>0&&progress<1
+ lift.style.visibility=moving||allowed&&progress===1?'hidden':''
+ skin.style.visibility=allowed&&progress===0?'hidden':''
+ if(moving){
+  const start=lift.getBoundingClientRect()
+  const m=new DOMMatrix(getComputedStyle(lift).transform)
+  const angle=Math.atan2(m.b,m.a)*180/Math.PI
+  const width=lift.offsetWidth*Math.hypot(m.a,m.b)
+  const t=progress*progress*(3-2*progress)
+  const x=(start.left+start.width/2-end.left-end.width/2)*Math.pow(1-progress,2.6)
+  const y=(start.top+start.height/2-end.top-end.height/2)*(1-t)
+  skin.style.transform='translate('+x+'px,'+y+'px) rotate('+(angle*(1-t))+'deg) scale('+(1+(width/end.width-1)*(1-t))+')'
+ }else skin.style.transform=''
+ const scan=still.matches?1:clamp(((allowed ? .62 : .88)*h-end.top)/Math.min(h*.38,end.height*.78))
+ trace.style.setProperty('--scan',scan)
+ trace.style.setProperty('--ink',moving||allowed&&progress===0?0:1)
+ trace.closest('.leaf').style.setProperty('--lines',clamp((scan-.53)*2.2))
+}
 function setActive(){
  if(!deskSection)return
  const r=deskSection.getBoundingClientRect()
@@ -26,15 +64,16 @@ function paint(){
   const percent=still.matches?1:clamp((innerHeight-y)/(innerHeight*.6))
   el.style.setProperty('--spread',.65+.35*percent)
  })
- if(trace){
-  const area=trace.getBoundingClientRect()
-  const amount=still.matches?1:clamp((innerHeight*.89-area.top)/Math.min(innerHeight*.42,area.height*.85))
-  trace.style.setProperty('--scan',amount)
-
+ if(trace)transferPlayer()
+ if(deskSection&&!still.matches){
+  const top=deskSection.getBoundingClientRect().top
+  deskSection.style.setProperty("--deal",clamp((top-innerHeight*.12)/(innerHeight*.78)))
  }
  setActive()
+ placeNeedle()
 }
-addEventListener('scroll',paint,{passive:true})
+let queued=false
+addEventListener('scroll',()=>{if(!queued){queued=true;requestAnimationFrame(()=>{queued=false;paint()})}},{passive:true})
 addEventListener('resize',paint)
 addEventListener('pageshow',paint)
 still.addEventListener('change',paint)
@@ -56,6 +95,7 @@ function carry(event){
  if(!event.viewTransition)return
  if(still.matches){event.viewTransition.skipTransition();return}
  const swap=event.type==='pageswap'
+ if(!swap)paint()
  const route=swap?event.activation:window.navigation?.activation
  if(!route?.from?.url||!route.entry?.url)return
  const from=new URL(route.from.url),to=new URL(route.entry.url)
@@ -64,7 +104,6 @@ function carry(event){
  const carryingTape=design&&/^[0-3]$/.test(tape)&&to.hash==='#listen'
  // The oversize cover is cropped by its section. A snapshot escapes that crop.
  if(!carryingTape&&(design||to.pathname.endsWith('design.html'))){
-  event.viewTransition.skipTransition()
   return
  }
  if(carryingTape&&!swap){find('#listen')?.scrollIntoView({behavior:'instant'});window.arrivingTape=event.viewTransition.finished}
@@ -75,7 +114,7 @@ function carry(event){
  if(!carryingTape&&!swap&&to.hash==='#listen')art=find('.device')||art
  if(art.getBoundingClientRect().bottom<65 && find('.device'))art=find('.device')
  const rect=art.getBoundingClientRect()
- if(rect.bottom<65||rect.top>innerHeight)return
+ if(rect.bottom<65||rect.top>innerHeight||(!carryingTape&&rect.top<0))return
  art.style.viewTransitionName='object'
  event.viewTransition.finished.finally(()=>art.style.removeProperty('view-transition-name'))
 }
