@@ -1,0 +1,12 @@
+<?php get_header(); $art = get_template_directory_uri() . '/assets/images/'; ?>
+<main id="main" class="rill-inner visit-book">
+<?php while (have_posts()) : the_post(); $chapters=get_extended(get_post_field('post_content', get_the_ID())); ?>
+    <div class="inner-breadcrumb"><a href="<?php echo esc_url(home_url('/')); ?>">Little Rill</a><span aria-hidden="true"> / </span> Plan a visit</div>
+    <section class="visit-opening"><div><p class="inner-kicker">Come and say hello</p><h1><?php the_title(); ?></h1><div class="inner-intro"><?php echo apply_filters('the_content', $chapters['main']); ?></div><a class="button" href="#sample-visit">Try planning a visit <span aria-hidden="true">↓</span></a></div><figure class="visit-postcard"><img src="<?php echo esc_url($art . 'builders.webp'); ?>" alt="Children building a little block house together on a woven garden mat." width="1536" height="1024"><figcaption>A little look around. A chance to ask.</figcaption></figure></section>
+    <section class="visit-preparation" aria-labelledby="visit-expectations"><h2 id="visit-expectations">A little less unknown.</h2><div><h3>Wander together</h3><p>Picture a walk through the garden and a peek inside the making and story spaces.</p></div><div><h3>Ask what matters</h3><p>Routines, settling in, muddy shoes. Small questions are welcome here.</p></div><div><h3>Find a gentle start</h3><p>Explore which imagined programme and part of the day feels right for your family.</p></div></section>
+    <?php if ($chapters['extended']) : ?><section class="admissions-chapter" aria-label="Fictional admissions guidance"><div><?php echo apply_filters('the_content', $chapters['extended']); ?></div></section><?php endif; ?>
+    <section class="visit-planner" id="sample-visit" aria-labelledby="sample-title"><div class="planner-heading"><p class="inner-kicker">Your little look around</p><h2 id="sample-title">Let’s make a beginning.</h2><p>This is a fictional school. Try the form with preset choices; no personal details, email or real booking.</p></div><?php echo do_shortcode('[little_rill_visit]'); ?></section>
+    <aside class="visit-after"><h2>What happens to this request?</h2><p>A successful sample is recorded privately in this local demonstration. In a real school enquiry, the team would reply to agree a date. Nothing is sent to a school here.</p><a class="text-link" href="<?php echo esc_url(home_url('/programmes/')); ?>">Take another look at the programmes <span aria-hidden="true">↗</span></a></aside>
+<?php endwhile; ?>
+</main>
+<?php get_footer(); ?>

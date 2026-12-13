@@ -1,5 +1,13 @@
 # Little Rill asset provenance
 
+## December 10 dry watering cutout
+
+Built-in `image_gen` edited the existing `garden-play-bank-master.png` to remove baked spray and restore grass/leaf/soil behind it. The original remains unchanged. Derived source: `art-masters/garden-play-bank-dry.png`; runtime: `theme/little-rill/assets/images/garden-play-bank-dry.webp` (transparent WebP, quality 90). The generated source was copied from the tool's `generated_images` output, not left as a runtime dependency outside the repository. Original composition and sprite alignment were visually checked on desktop/mobile; generative texture reconstruction is not claimed pixel-identical.
+
+Final prompt: “Edit target: supplied transparent paper-cut children's garden bank illustration. Preserve canvas dimensions, every child's face/body, block house, woven mat, entire grass island edge, flowers, watering can and seedling planter in precisely the same positions. ONLY remove every pale-blue/white water droplet and spray between the watering can's perforated spout and the seedling planter. Seamlessly restore grass/leaves/soil behind droplets. The watering can must be dry, empty air between spout and plants. Preserve transparent area outside island and children. No new artwork, no repositioning, no crop. Needed as identical aligned runtime sprite for separate animated water.”
+
+Water is now 24 small code-native SVG droplets with continuously changing coordinates, anchored in the dry cutout's viewBox. It is not an animated raster shimmer. Reduced motion hides the stream and leaves the dry scene. Original 20 PNG masters total 53,145,534 bytes (50.68 MiB); the explicit theme packager excludes them while retaining source/provenance in Git. New derived PNG is also outside that package by directory design. No purchased or third-party image was introduced.
+
 The original six main illustrations and three motion layers were created using the built-in image generation tool on 5–6 December 2026 (India time). The later paper-puppet stage is documented below. Existing Little Rill artwork supplied the style references for subsequent generations. The children and learning spaces are fictional illustrations. The images represent the portfolio concept.
 
 | Asset | Original | Delivered export |
@@ -91,3 +99,20 @@ Create ONE isolated small flying songbird cut-paper puppet on a genuinely transp
 ### Foreground flowering sprig
 
 Create ONE isolated foreground garden sprig cut from textured paper on a genuinely transparent background, matching the handmade material and palette of the Little Rill garden reference. The reference is for style. An elegant curved green stem growing from lower center with rich pine-green and fresh leaf-green tapered leaves and two small butter-yellow paper blossoms. Organic asymmetrical branching, full leaves and flowers comfortably inside the canvas. Layered painted fibrous stock with cut edges, subtle overlapping paper shadows, refined children's editorial craft. No pot, ground, landscape, sky, border, text, labels or other objects. Preserve a truly transparent background. This separate cut-paper puppet will sway gently from the base of its stem.
+# Garden depth and scroll control refinement
+
+The foreground river-bank overlay reuses `garden-stage.webp` through a CSS clipping mask and matching responsive cover geometry. No new raster asset or third-party material was added. The giraffe scrollbar is original HTML/CSS artwork with native-scroll interaction code. Water emitters use the existing `puppet-yellow.webp` image's 726×936 pixel coordinate system.
+
+## Collaborative garden and discovery corner
+
+The later founder refinement adds two original built-in image_gen assets: `theme/little-rill/assets/images/builders-master.png` / `builders.webp` and `discovery-corner-master.png` / `discovery-corner.webp`. The first uses the existing fictional children as character/material references and shows both building one block structure. The second is a different nature-learning still life. Exact prompts, references, paths and export settings are in `theme/little-rill/assets/story-artwork-prompts.json`. The PNG masters are retained; WebP exports preserve transparency where present. No paid asset or API was used.
+
+The new discovery corner was also imported into the local WordPress Media Library and only its native homepage image block changed. The garden pair replaces the previous two separate floating-hand puppets. Existing paper bird artwork is animated with a wing-weighted WebGL mesh; no third-party bird asset was added.
+
+## Final grounded garden composition
+
+The revised hero uses `theme/little-rill/assets/images/garden-play-bank-master.png` and its transparent `garden-play-bank.webp` export. Built-in image_gen created the coherent bank, woven mat, three fictional children and seedling planter using the earlier artwork as references. It replaces the isolated stones and separate child sprites in the live hero. Exact prompt, reference paths and export settings are in `theme/little-rill/assets/garden-final-prompts.json`. No asset purchases or CLI/API fallback were used. Earlier masters remain preserved.
+
+`giraffe-head.svg` and `giraffe-body.svg` are original editable vector artwork for the existing scrollbar. The parent's inline moon/star decoration was subsequently removed following founder review. No external illustration library or font was added.
+
+The live scrollbar now uses a continuous inline neck-and-torso SVG outline in `assets/giraffe-scrollbar.js`, derived from the original body artwork. `giraffe-body.svg` remains preserved as source history; `giraffe-head.svg` remains the live head asset.

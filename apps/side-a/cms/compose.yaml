@@ -1,0 +1,51 @@
+name: ash-side-a-cms
+services:
+  db:
+    image: mariadb:10.11.20@sha256:aed943ea1f5904cc600bc1459fb25fe09b1a4cf76b6c1ef9a65af57a8b9f1738
+    environment:
+      MARIADB_DATABASE: side_a
+      MARIADB_USER: side_a
+      MARIADB_PASSWORD_FILE: /run/secrets/db_password
+      MARIADB_ROOT_PASSWORD_FILE: /run/secrets/db_root_password
+    secrets: [db_password, db_root_password]
+    volumes: [database:/var/lib/mysql]
+    networks: [database]
+    mem_limit: 768m
+    healthcheck:
+      test: [CMD, healthcheck.sh, --connect, --innodb_initialized]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+  wordpress:
+    image: wordpress:7.1.5-php8.3-apache@sha256:5514072bf6fadd563e98959724880fbc0afb99455a8644e878d373aabf7706d5
+    depends_on:
+      db: {condition: service_healthy}
+    ports: ["127.0.0.1:8106:80"]
+    environment:
+      WORDPRESS_DB_HOST: db
+      WORDPRESS_DB_NAME: side_a
+      WORDPRESS_DB_USER: side_a
+      WORDPRESS_DB_PASSWORD_FILE: /run/secrets/db_password
+      WORDPRESS_CONFIG_EXTRA: |
+        define('WP_ENVIRONMENT_TYPE', 'local');
+        define('WP_HOME', 'http://127.0.0.1:8106');
+        define('WP_SITEURL', 'http://127.0.0.1:8106');
+        define('DISABLE_WP_CRON', true);
+        define('WP_HTTP_BLOCK_EXTERNAL', true);
+        define('DISALLOW_FILE_EDIT', true);
+        define('WP_AUTO_UPDATE_CORE', false);
+    secrets: [db_password]
+    volumes:
+      - wordpress:/var/www/html
+      - ./content.php:/var/www/html/wp-content/mu-plugins/side-a-content.php:ro
+    networks: [database, frontend]
+    mem_limit: 768m
+secrets:
+  db_password: {file: ./secrets/db_password.txt}
+  db_root_password: {file: ./secrets/db_root_password.txt}
+volumes:
+  database:
+  wordpress:
+networks:
+  database: {internal: true}
+  frontend:

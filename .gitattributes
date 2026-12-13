@@ -6,3 +6,7 @@
 *.webp binary
 *.woff2 binary
 *.ttf binary
+
+*.mp3 binary
+*.ico binary
+*.jpg binary
