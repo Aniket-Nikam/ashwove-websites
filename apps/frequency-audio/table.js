@@ -156,6 +156,7 @@ async function change(sleeve,loading){
  delete desk.dataset.moving
  $('.loaded').inert=!loading
  busy=false
+ refresh()
  if(loading)$('#state').textContent='Loaded'
  if(desk.getBoundingClientRect().bottom>0&&desk.getBoundingClientRect().top<innerHeight)
  (loading?$('#play'):sleeve).focus({preventScroll:true,focusVisible:false})
@@ -199,7 +200,7 @@ for(const sleeve of sleeves){
    }
  }
 }
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!busy&&desk.classList.contains('session'))change(sleeves[selected],false)})
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!desk.closest('[hidden]')&&!busy&&desk.classList.contains('session'))change(sleeves[selected],false)})
 $('#eject').onclick=()=>change(sleeves[selected],false)
 const device=$('.device')
 function fallback(){
@@ -369,9 +370,43 @@ media.onended=()=>{indicate('Ended');tick()}
 media.onerror=failure
 function pauseIfPlaying(){if(!media.paused)media.pause()}
 addEventListener('pagehide',pauseIfPlaying)
-document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseIfPlaying()})
-new IntersectionObserver(([entry])=>{if(!entry.isIntersecting)pauseIfPlaying()}).observe(desk)
-addEventListener('hashchange',()=>{if(location.hash!=='#listen')pauseIfPlaying()})
+// Keep Listen as a link and use a separate native play key beside it.
+const listenLink=$('header .listen'), mini=document.createElement('button')
+const label=document.createElement('span')
+label.className='now-playing'
+mini.className='mini-play'
+mini.hidden=true
+listenLink.prepend(label)
+listenLink.before(mini)
+mini.onclick=()=>play.click()
+function refresh(){
+ const loaded=desk.classList.contains('session')
+ const bounds=desk.getBoundingClientRect()
+ const away=desk.closest('[hidden]')||bounds.top>innerHeight*.4||bounds.bottom<innerHeight*.27
+ const show=loaded&&!!away
+ if(show===!mini.hidden&&mini.disabled===busy&&label.textContent===songs[selected].title&&mini.classList.contains('playing')===!media.paused)return
+ mini.hidden=!show
+ listenLink.classList.toggle('has-track',show)
+ const title=songs[selected].title
+ if(show){
+  if(label.textContent!==title)label.textContent=title
+  listenLink.setAttribute('aria-label','Listen — return to '+title)
+  mini.disabled=busy
+  mini.classList.toggle('playing',!media.paused)
+  mini.setAttribute('aria-label',(media.paused?'Play ':'Pause ')+title)
+ }else listenLink.removeAttribute('aria-label')
+}
+for(const type of ['play','pause','ended'])media.addEventListener(type,refresh)
+window.deck={refresh,async choose(value,active){
+ if(!/^[0-3]$/.test(value))return
+ if(desk.classList.contains('session')){
+  if(selected===+value)return
+  await change(sleeves[selected],false)
+ }
+ if(active()&&location.hash==='#listen'&&!desk.closest('[hidden]'))await change(sleeves[+value],true)
+}}
+refresh()
+
 resetSound=()=>{
  sessionId++
  pendingTime=0
@@ -402,7 +437,7 @@ for(const sleeve of sleeves){
 }
 
 const requested=new URLSearchParams(location.search).get('tape')
-if(location.hash==='#listen'&&/^[0-3]$/.test(requested)){
+if(!document.currentScript?.dataset.dynamic&&location.hash==='#listen'&&/^[0-3]$/.test(requested)){
  document.querySelector('#listen').scrollIntoView({behavior:'instant'})
  const loadRequested=()=>change(sleeves[+requested],true)
  requestAnimationFrame(()=>{
