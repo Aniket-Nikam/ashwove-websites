@@ -10,3 +10,14 @@
 *.sql.gz
 .DS_Store
 Thumbs.db
+**/.cache/
+**/.vite/
+**/.pytest_cache/
+**/__pycache__/
+**/playwright-report/
+**/test-results/
+**/coverage/
+**/*.blend1
+**/*.blend2
+*.pem
+*.key
