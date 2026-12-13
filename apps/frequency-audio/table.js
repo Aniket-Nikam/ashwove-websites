@@ -32,7 +32,10 @@ function printTape(sleeve){
 function flip(el,from,to,ms){
  const end=getComputedStyle(el).transform
  const center='translate(-50%,-50%)'
- return motion(el,[{transform:center+' '+relative(from,to)+' rotate('+to.a+'deg)'},{transform:end}],ms)
+ const start=center+' '+relative(from,to)+' rotate('+to.a+'deg)'
+ const a=motion(el,[{transform:start},{transform:center+' translateY(-2px) rotate('+(to.a+.65)+'deg) scale(1.008)',offset:.86},{transform:end}],ms)
+ a.effect.updateTiming({easing:'cubic-bezier(.23,.66,.32,1)'})
+ return a
 }
 async function change(sleeve,loading){
  if(busy)return
@@ -51,7 +54,10 @@ async function change(sleeve,loading){
   resetSound()
   const offset=desk.getBoundingClientRect().top-document.querySelector("header").offsetHeight
   if(Math.abs(offset)>12)desk.parentElement.scrollIntoView({behavior:reduce.matches?"instant":"smooth"})
- }else resetSound()
+ }else{
+  flight.innerHTML=slot.innerHTML
+  resetSound()
+ }
  $('.choice').inert=loading
 
  desk.classList.toggle('session',loading)
@@ -66,14 +72,14 @@ async function change(sleeve,loading){
   // Keep the sleeve above the deck and slide the tape out of the case.
   sleeve.classList.add('travelling')
   animations.push(flip(machine,start,end,loading?680:790),flip(sleeve,before,after,loading?590:520))
-  if(!loading){animations[0].effect.updateTiming({delay:255,duration:635});animations[1].effect.updateTiming({delay:415})}
+  if(!loading){animations[0].effect.updateTiming({delay:435,duration:565});animations[1].effect.updateTiming({delay:530})}
   const show={opacity:1,visibility:'visible',translate:'0 0'},hide={opacity:0,visibility:'visible',translate:'0 -18px'}
   for(const el of [$('.opening'),$('.catalog'),...sleeves.filter(s=>s!==sleeve)]){
-    put(el,loading?[show,hide]:[hide,show],loading?275:400,loading?0:485)
+    put(el,loading?[show,hide]:[hide,show],loading?275:400,loading?0:650)
   }
   for(const el of [$('.console'),$('.liner')]){
     const a={...hide,translate:el.matches('.liner')?'-12% 0':'0 25px'}
-    put(el,loading?[a,show]:[show,a],450,loading?390:0)
+    put(el,loading?[a,show]:[show,a],330,loading?820:0)
   }
   const origin=loading?after:before,target=loading?dest:startSlot
   const table=desk.getBoundingClientRect()
@@ -84,19 +90,33 @@ async function change(sleeve,loading){
   const dx=origin.x-target.x,dy=origin.y-target.y
   const angle=loading?end.a:start.a
   const ratio=origin.w*1.42/target.w
+  // The case turns on its short edge. The tape clears the rim before it seats.
+  const frame=(offset,x,y,scale,turn,depth,cut=0,opacity=1)=>({
+    offset,opacity,transform:at(x,y,scale,turn),clipPath:'inset(0 '+cut+'% 0 0 round 4%)',
+    filter:'drop-shadow(0 '+depth+'px '+(depth*.75)+'px #100b0566)'
+  })
   const frames=[
-    {opacity:0,transform:at(dx,dy,ratio,origin.a-90),clipPath:'inset(0 94% 0 0)',offset:0},
-    {opacity:1,transform:at(dx*.77,dy*.76-26,ratio,origin.a-65),clipPath:'inset(0 0 0 0)',offset:.31},
-    {opacity:1,transform:at(dx*.27,dy*.25-52,.96,angle-11),clipPath:'inset(0 0 0 0)',offset:.59},
-    {opacity:1,transform:at(0,-5,1.025,angle),clipPath:'inset(0 0 0 0)',offset:.89},
-    {opacity:1,transform:at(0,0,1,angle),clipPath:'inset(0 0 0 0)',offset:1}]
-  const pull=motion(flight,loading?frames:frames.reverse().map(f=>({...f,offset:1-f.offset})),loading?790:570,loading?250:0)
-  pull.effect.updateTiming({easing:'cubic-bezier(.38,0,.32,1)'})
+   frame(0,dx,dy,ratio,origin.a-90,2,100,0),
+   frame(.21,dx*.88,dy*.86-22,ratio,origin.a-78,10,29),
+   frame(.42,dx*.57,dy*.51-47,ratio*.5+.55,angle-38,24),
+   frame(.72,dx*.045,dy*.04-17,1.056,angle-2,15),
+   frame(.86,0,-4,1.014,angle,5),
+   frame(.94,0,1,.997,angle,1),
+   frame(1,0,0,1,angle,0)]
+  const pull=motion(flight,loading?frames:frames.slice().reverse().map(f=>({...f,offset:1-f.offset})),loading?820:690,loading?370:0)
+  pull.effect.updateTiming({easing:'cubic-bezier(.35,.07,.35,1)'})
   animations.push(pull)
-  put($('.well'),loading?[{opacity:0},{opacity:1,offset:.25},{opacity:1,offset:.98},{opacity:0}]:[{opacity:1},{opacity:1,offset:.65},{opacity:0}],loading?1040:650)
-  if(loading)put(slot,[{opacity:0},{opacity:1}],55,990)
-  put(machine.querySelectorAll('.hub')[0],[{opacity:0},{opacity:0}],loading?1040:650)
-  put(machine.querySelectorAll('.hub')[1],[{opacity:0},{opacity:0}],loading?1040:650)
+  put(sleeve.querySelector('.case'),[
+   {boxShadow:'0 6px 8px #25180938'},
+   {boxShadow:'-9px 25px 27px #25180955',offset:.38},
+   {boxShadow:'0 6px 8px #25180938'}],loading?590:520,loading?0:530)
+
+
+  put($('.well'),loading?[{opacity:0},{opacity:1,offset:.25},{opacity:1,offset:.98},{opacity:0}]:[{opacity:1},{opacity:1,offset:.78},{opacity:0}],loading?1190:920)
+  animations.at(-1).effect.updateTiming({easing:'linear'})
+  if(loading)put(slot,[{opacity:0},{opacity:1}],55,1135)
+  put(machine.querySelectorAll('.hub')[0],[{opacity:0},{opacity:0}],loading?1190:920)
+  put(machine.querySelectorAll('.hub')[1],[{opacity:0},{opacity:0}],loading?1190:920)
   await Promise.allSettled(animations.map(a=>a.finished))
   animations.forEach(a=>a.cancel())
   sleeve.classList.remove('travelling')

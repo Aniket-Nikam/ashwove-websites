@@ -27,3 +27,9 @@ See evidence/frequency/final in the parent workspace. Desktop.mp4 and Mobile.mp4
 The full-width wordmark from cbe0061 now sits behind the opened packaging. The home diagram and guide use leaders measured from the artwork. The design cover enlarges the actual play key. Reva informed the recurring mark and orange print colour. Record Shelf informed the direct sleeve links. Folio Room informed the reversible sleeve movement. On supporting browsers, pageswap and pagereveal pair visible players or matching sleeve artwork across documents. The desk waits for the arriving sleeve before insertion. Native links and the static composition remain available with reduced motion.
 
 The continuous Desktop.mp4 and Mobile.mp4 recordings in evidence/frequency/edition show unboxing, the annotated spread, listening, ejection and the Low Tide transition. The prior scroll-first implementation is preserved in 22e5fac.
+
+## Finishing pass
+
+The previous version is 62dc376. The controlled masks in Creative Engineering informed the scroll-linked change from the player to its drawing. The Reva interaction study informed the measured sleeve lift, clearance and return. The composition studies informed the paired prints and greater contrast on closing links. Full-page crossfades were removed because they doubled the copy. The cropped design cover uses a direct cut. Matching sleeves keep their own transition.
+
+Desktop.mp4 and Mobile.mp4 in evidence/frequency/finish show the scroll, controls, ejection and direct tape link. Frame checks cover insertion and ejection at 245, 570, 825 and 1020 ms. Chromium checks covered reverse scrolling, history, direct loading and reduced motion.
