@@ -40,9 +40,56 @@ function selectFeature(i){
  all('[data-feature]').forEach(el=>el.setAttribute('aria-pressed',Number(el.dataset.feature)===i))
  lens.setAttribute('aria-label',all('.point')[i].getAttribute('aria-label')+' detail')
 }
-all('[data-feature]').forEach(el=>el.onclick=()=>{selectFeature(+el.dataset.feature);const lens=find('.lens');if(lens.getBoundingClientRect().top<find('header').offsetHeight)lens.scrollIntoView({block:'center'})})
+all('[data-feature]').forEach(el=>el.onclick=()=>{selectFeature(+el.dataset.feature);const lens=find('.lens');const rect=lens.getBoundingClientRect();if(rect.top<find('header').offsetHeight||rect.bottom>innerHeight)lens.scrollIntoView({block:'nearest'})})
 if(find('.lens'))selectFeature(0)
-for(const image of document.images){
- if(image.complete&&image.naturalWidth)image.classList.add('ready')
- else image.addEventListener('load',()=>image.classList.add('ready'),{once:true})
+
+// Only pair artwork visible at both ends of a navigation.
+function carry(event){
+ if(!event.viewTransition || still.matches)return
+ const swap=event.type==='pageswap'
+ const route=swap?event.activation:window.navigation?.activation
+ if(!route?.from?.url||!route.entry?.url)return
+ const from=new URL(route.from.url),to=new URL(route.entry.url)
+ const tape=to.searchParams.get('tape')
+ const design=from.pathname.endsWith('design.html')
+ const carryingTape=design&&/^[0-3]$/.test(tape)&&to.hash==='#listen'
+ if(carryingTape&&!swap){find('#listen')?.scrollIntoView({behavior:'instant'});window.arrivingTape=event.viewTransition.finished}
+ let art=carryingTape
+   ?find(swap?'.edition:nth-child('+(+tape+1)+') .case':'[data-id="'+tape+'"] .case')
+   :find('.cover img,.drawing img,.lift img')
+ if(!art)return
+ if(art.getBoundingClientRect().bottom<65 && find('.device'))art=find('.device')
+ const rect=art.getBoundingClientRect()
+ if(rect.bottom<65||rect.top>innerHeight)return
+ art.style.viewTransitionName='object'
+ event.viewTransition.finished.finally(()=>art.style.removeProperty('view-transition-name'))
+}
+addEventListener('pageswap',carry)
+addEventListener('pagereveal',carry)
+
+// Route the leaders to the actual hardware at the current type size.
+const spread=find('.book,.leaf')
+if(spread){
+ const lines=document.createElementNS('http://www.w3.org/2000/svg','svg')
+ lines.classList.add('leaders')
+ lines.setAttribute('aria-hidden','true')
+ spread.append(lines)
+ const guide=!!find('.book')
+ function annotate(){
+  if(innerWidth<(guide?1000:1101)){lines.replaceChildren();return}
+  const bounds=spread.getBoundingClientRect(),art=find(guide?'.drawing':'.diagram img').getBoundingClientRect()
+  lines.innerHTML=all(guide?'.manual button':'.details dt').map((label,i)=>{
+   const pos=label.getBoundingClientRect(),left=pos.left<art.left
+   const x=(left?pos.right+12:pos.left-12)-bounds.left,y=pos.top+pos.height/2-bounds.top
+   const part=guide?all('.point')[i].getBoundingClientRect():null
+   const tx=guide?part.left+part.width/2:art.left+art.width*[.51,.955,.67][i]
+   const ty=guide?part.top+part.height/2:art.top+art.height*[.042,.29,.64][i]
+   const end=tx-bounds.left,ey=ty-bounds.top,corner=(left?art.left:art.right)-bounds.left
+   return '<path d="M'+x+' '+y+' H'+corner+' L'+end+' '+ey+'"/>'+(guide?'':'<circle cx="'+end+'" cy="'+ey+'" r="5"/>')
+  }).join('')
+ }
+ new ResizeObserver(annotate).observe(spread)
+ addEventListener('resize',annotate)
+ addEventListener('load',annotate)
+ annotate()
 }

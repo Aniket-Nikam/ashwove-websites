@@ -21,3 +21,9 @@ The previous homepage required a click to continue. Home now leads from the open
 The Record Shelf selection principle carries through the sleeve, cassette label, elapsed time and mix. Folio Room informed the measured sleeve movement and a separate cassette animation reversed before the sleeve returns. Reva Prasetya informed the printed motif shared by packaging, foldout and closing material samples. Ordinary scroll replaces scroll interception, and touch uses taps to leave vertical swipes free.
 
 See evidence/frequency/final in the parent workspace. Desktop.mp4 and Mobile.mp4 start with scrolling in fresh Chromium contexts. Listening.mp4 shows drag, loading, blend, ejection and replacement. Reduced motion, keyboard playback and navigation history were checked at widths of 320, 390, 768, 1024 and 1440 CSS pixels.
+
+## Artwork and navigation
+
+The full-width wordmark from cbe0061 now sits behind the opened packaging. The home diagram and guide use leaders measured from the artwork. The design cover enlarges the actual play key. Reva informed the recurring mark and orange print colour. Record Shelf informed the direct sleeve links. Folio Room informed the reversible sleeve movement. On supporting browsers, pageswap and pagereveal pair visible players or matching sleeve artwork across documents. The desk waits for the arriving sleeve before insertion. Native links and the static composition remain available with reduced motion.
+
+The continuous Desktop.mp4 and Mobile.mp4 recordings in evidence/frequency/edition show unboxing, the annotated spread, listening, ejection and the Low Tide transition. The prior scroll-first implementation is preserved in 22e5fac.

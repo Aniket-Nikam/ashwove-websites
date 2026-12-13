@@ -66,7 +66,7 @@ async function change(sleeve,loading){
   // Keep the sleeve above the deck and slide the tape out of the case.
   sleeve.classList.add('travelling')
   animations.push(flip(machine,start,end,loading?680:790),flip(sleeve,before,after,loading?590:520))
-  if(!loading){animations[0].effect.updateTiming({delay:160,duration:690});animations[1].effect.updateTiming({delay:365})}
+  if(!loading){animations[0].effect.updateTiming({delay:255,duration:635});animations[1].effect.updateTiming({delay:415})}
   const show={opacity:1,visibility:'visible',translate:'0 0'},hide={opacity:0,visibility:'visible',translate:'0 -18px'}
   for(const el of [$('.opening'),$('.catalog'),...sleeves.filter(s=>s!==sleeve)]){
     put(el,loading?[show,hide]:[hide,show],loading?275:400,loading?0:485)
@@ -86,12 +86,12 @@ async function change(sleeve,loading){
   const ratio=origin.w*1.42/target.w
   const frames=[
     {opacity:0,transform:at(dx,dy,ratio,origin.a-90),clipPath:'inset(0 94% 0 0)',offset:0},
-    {opacity:1,transform:at(dx*.77,dy*.76-14,ratio,origin.a-65),clipPath:'inset(0 0 0 0)',offset:.31},
-    {opacity:1,transform:at(dx*.27,dy*.25-38,.96,angle-11),clipPath:'inset(0 0 0 0)',offset:.59},
+    {opacity:1,transform:at(dx*.77,dy*.76-26,ratio,origin.a-65),clipPath:'inset(0 0 0 0)',offset:.31},
+    {opacity:1,transform:at(dx*.27,dy*.25-52,.96,angle-11),clipPath:'inset(0 0 0 0)',offset:.59},
     {opacity:1,transform:at(0,-5,1.025,angle),clipPath:'inset(0 0 0 0)',offset:.89},
     {opacity:1,transform:at(0,0,1,angle),clipPath:'inset(0 0 0 0)',offset:1}]
-  const pull=motion(flight,loading?frames:frames.reverse().map(f=>({...f,offset:1-f.offset})),loading?730:490,loading?310:0)
-  pull.effect.updateTiming({easing:'cubic-bezier(.45,0,.25,1)'})
+  const pull=motion(flight,loading?frames:frames.reverse().map(f=>({...f,offset:1-f.offset})),loading?790:570,loading?250:0)
+  pull.effect.updateTiming({easing:'cubic-bezier(.38,0,.32,1)'})
   animations.push(pull)
   put($('.well'),loading?[{opacity:0},{opacity:1,offset:.25},{opacity:1,offset:.98},{opacity:0}]:[{opacity:1},{opacity:1,offset:.65},{opacity:0}],loading?1040:650)
   if(loading)put(slot,[{opacity:0},{opacity:1}],55,990)
@@ -334,5 +334,9 @@ if (canvas) {
 const requested=new URLSearchParams(location.search).get('tape')
 if(location.hash==='#listen'&&/^[0-3]$/.test(requested)){
  document.querySelector('#listen').scrollIntoView({behavior:'instant'})
- change(sleeves[+requested],true)
+ const loadRequested=()=>change(sleeves[+requested],true)
+ requestAnimationFrame(()=>{
+  if(window.arrivingTape)window.arrivingTape.then(loadRequested)
+  else loadRequested()
+ })
 }
