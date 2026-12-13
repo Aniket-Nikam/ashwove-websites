@@ -9,7 +9,7 @@ const songs=[
  {color:'#477d6a',light:'#acdabd',speed:.27,bass:[31,36,33,38],bells:[67,74,71,79,72,76,79,76,69,76,72,81,74,81,78,74],note:'Press the orange key. Watch the hubs turn as a low pulse rolls in.'}
 ]
 let selected=0,resetSound,drag=null,busy=false
-const easing='cubic-bezier(.23,.76,.2,1)'
+const easing='cubic-bezier(.25,.7,.18,1)'
 const motion=(el,frames,ms,delay=0)=>el.animate(frames,{duration:ms,delay,easing,fill:'both'})
 function position(el){
  const r=el.getBoundingClientRect()
@@ -37,6 +37,9 @@ function flip(el,from,to,ms){
 async function change(sleeve,loading){
  if(busy)return
  busy=true; $('.key').disabled=true
+ desk.dataset.moving=''
+ $('.catalog').textContent=''
+ $('.loaded').inert=true
  const moving=!reduce.matches&&!!Element.prototype.animate
  const before=position(sleeve),start=position(machine)
  const startSlot=position(slot)
@@ -50,7 +53,7 @@ async function change(sleeve,loading){
   if(Math.abs(offset)>12)desk.parentElement.scrollIntoView({behavior:reduce.matches?"instant":"smooth"})
  }else resetSound()
  $('.choice').inert=loading
- $('.loaded').inert=!loading
+
  desk.classList.toggle('session',loading)
  sleeve.classList.toggle('picked',loading)
  const after=position(sleeve),end=position(machine)
@@ -60,37 +63,51 @@ async function change(sleeve,loading){
  machine.style.setProperty('--turn','0deg')
  if(moving){
   const put=(...a)=>animations.push(motion(...a))
-  // Send the case behind the deck. Carry the smaller matching tape above it.
+  // Keep the sleeve above the deck and slide the tape out of the case.
   sleeve.classList.add('travelling')
-  animations.push(flip(machine,start,end,800),flip(sleeve,before,after,690))
+  animations.push(flip(machine,start,end,loading?680:790),flip(sleeve,before,after,loading?590:520))
+  if(!loading){animations[0].effect.updateTiming({delay:160,duration:690});animations[1].effect.updateTiming({delay:365})}
   const show={opacity:1,visibility:'visible',translate:'0 0'},hide={opacity:0,visibility:'visible',translate:'0 -18px'}
   for(const el of [$('.opening'),$('.catalog'),...sleeves.filter(s=>s!==sleeve)]){
-    put(el,loading?[show,hide]:[hide,show],loading?275:400,loading?0:320)
+    put(el,loading?[show,hide]:[hide,show],loading?275:400,loading?0:485)
   }
   for(const el of [$('.console'),$('.liner')]){
     const a={...hide,translate:el.matches('.liner')?'-12% 0':'0 25px'}
     put(el,loading?[a,show]:[show,a],450,loading?390:0)
   }
-  const origin=loading?before:after,target=loading?dest:startSlot
+  const origin=loading?after:before,target=loading?dest:startSlot
   const table=desk.getBoundingClientRect()
   flight.style.width=target.w+'px'
   flight.style.left=target.x-table.left+'px'
   flight.style.top=target.y-table.top+'px'
   const at=(x,y,r,a)=>'translate(-50%,-50%) translate('+x+'px,'+y+'px) scale('+r+') rotate('+a+'deg)'
   const dx=origin.x-target.x,dy=origin.y-target.y
+  const angle=loading?end.a:start.a
+  const ratio=origin.w*1.42/target.w
   const frames=[
-   {opacity:0,transform:at(dx,dy,.32,origin.a-90)},
-   {opacity:1,transform:at(dx*.65,dy*.65-48,.85,-20)},
-   {opacity:1,transform:at(0,0,1,end.a*(loading?1:0)+(loading?0:start.a))}]
-  put(flight,loading?frames:frames.reverse(),680,loading?160:0)
-  put($('.well'),loading?[{opacity:0},{opacity:1,offset:.24},{opacity:1,offset:.94},{opacity:0}]:[{opacity:1},{opacity:1,offset:.65},{opacity:0}],loading?805:610);if(loading)put(slot,[{opacity:0},{opacity:1}],95,730)
+    {opacity:0,transform:at(dx,dy,ratio,origin.a-90),clipPath:'inset(0 94% 0 0)',offset:0},
+    {opacity:1,transform:at(dx*.77,dy*.76-14,ratio,origin.a-65),clipPath:'inset(0 0 0 0)',offset:.31},
+    {opacity:1,transform:at(dx*.27,dy*.25-38,.96,angle-11),clipPath:'inset(0 0 0 0)',offset:.59},
+    {opacity:1,transform:at(0,-5,1.025,angle),clipPath:'inset(0 0 0 0)',offset:.89},
+    {opacity:1,transform:at(0,0,1,angle),clipPath:'inset(0 0 0 0)',offset:1}]
+  const pull=motion(flight,loading?frames:frames.reverse().map(f=>({...f,offset:1-f.offset})),loading?730:490,loading?310:0)
+  pull.effect.updateTiming({easing:'cubic-bezier(.45,0,.25,1)'})
+  animations.push(pull)
+  put($('.well'),loading?[{opacity:0},{opacity:1,offset:.25},{opacity:1,offset:.98},{opacity:0}]:[{opacity:1},{opacity:1,offset:.65},{opacity:0}],loading?1040:650)
+  if(loading)put(slot,[{opacity:0},{opacity:1}],55,990)
+  put(machine.querySelectorAll('.hub')[0],[{opacity:0},{opacity:0}],loading?1040:650)
+  put(machine.querySelectorAll('.hub')[1],[{opacity:0},{opacity:0}],loading?1040:650)
   await Promise.allSettled(animations.map(a=>a.finished))
   animations.forEach(a=>a.cancel())
   sleeve.classList.remove('travelling')
  }
  flight.replaceChildren(); $('.key').disabled=!loading
+ delete desk.dataset.moving
+ $('.loaded').inert=!loading
  busy=false
- ;(loading?$('#play'):sleeve).focus({preventScroll:true,focusVisible:false})
+ if(loading)$('#state').textContent='Loaded'
+ if(desk.getBoundingClientRect().bottom>0&&desk.getBoundingClientRect().top<innerHeight)
+ (loading?$('#play'):sleeve).focus({preventScroll:true,focusVisible:false})
 }
 for(const sleeve of sleeves){
  let ignoreClick=false
@@ -103,6 +120,7 @@ for(const sleeve of sleeves){
  }
  sleeve.onpointermove=e=>{
    if(drag?.id!==e.pointerId)return
+   if(e.pointerType==="touch")return
    const x=e.clientX-drag.x,y=e.clientY-drag.y
    if(Math.hypot(x,y)<6&&!drag.moved)return
    drag.moved=true
@@ -111,12 +129,14 @@ for(const sleeve of sleeves){
    const r=machine.getBoundingClientRect()
    drag.inside=e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom
    desk.classList.toggle('target',drag.inside)
+   $('.catalog').textContent=drag.inside?'Release to load':'Drop on the player'
  }
  sleeve.onpointerup=sleeve.onpointercancel=e=>{
    if(drag?.id!==e.pointerId)return
    const d=drag
    drag=null
    desk.classList.remove('target')
+   $('.catalog').textContent=''
    if(!d.moved)return
    ignoreClick=true
    if(e.type==='pointerup'&&d.inside)change(sleeve,true)
@@ -124,7 +144,7 @@ for(const sleeve of sleeves){
     const old=sleeve.style.translate
     sleeve.classList.remove('drag')
     sleeve.style.translate=''
-    if(!reduce.matches)sleeve.animate([{translate:old},{translate:'0 0'}],{duration:380,easing})
+    if(!reduce.matches&&sleeve.animate)sleeve.animate([{translate:old},{translate:'0 0'}],{duration:380,easing})
    }
  }
 }
@@ -152,7 +172,13 @@ if (canvas) {
     const w=canvas.width,h=canvas.height,m=mix()
     const time=(playing||paused) && !reduce.matches ? audio.currentTime-start : 0
     const beat=Math.exp(-6*(Math.max(0,time)%(2*songs[selected].speed)))
-    if(playing) machine.style.setProperty("--turn",time*98+"deg")
+    if(playing&&!reduce.matches){
+      machine.querySelector('.left').style.rotate=(time*92)+'deg'
+      machine.querySelector('.right').style.rotate=(time*116)+'deg'
+    }
+    const sec=audio?Math.floor(Math.max(0,audio.currentTime-start)):0
+    const elapsed=Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')
+    if($('#elapsed').textContent!==elapsed)$('#elapsed').textContent=elapsed
     ctx.clearRect(0,0,w,h)
     ctx.lineWidth=Math.max(1,w/1700)
     for(let j=0;j<32;j++){
@@ -221,6 +247,7 @@ if (canvas) {
     osc.stop(when+duration+.01)
   }
   function sequence(){
+    if(reduce.matches&&Math.floor(audio.currentTime-start)%60!==Number($('#elapsed').textContent.split(':')[1]))redraw()
     if(next<audio.currentTime-.1)next=audio.currentTime+.02
     while(next<audio.currentTime+.14){
       const base=songs[selected].bass[Math.floor(step/8)%4]
@@ -243,6 +270,8 @@ if (canvas) {
   volume.oninput=level
   function status(text){
     $('.key').setAttribute('aria-pressed',String(playing))
+    $('#state').textContent=playing?'Playing':paused?'Paused':'Loaded'
+    $('.liner p').textContent=playing?'Move the fader between the bass pulse and the shimmer of bells.':paused?'Press the orange key to resume, or eject to pick another tape.':songs[selected].note
     play.classList.toggle('on',playing)
     $('#play span').textContent=text
     redraw()
@@ -297,7 +326,7 @@ if (canvas) {
   document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()})
   new IntersectionObserver(([entry])=>{if(!entry.isIntersecting&&audio)stop()}).observe(desk)
   addEventListener('hashchange',()=>{if(location.hash!=='#listen')stop()})
-  resetSound=()=>{stop();fader.value=38;blend()}
+  resetSound=()=>{stop();machine.querySelectorAll('.hub').forEach(h=>h.style.rotate='');fader.value=38;blend()}
   blend()
 }
 

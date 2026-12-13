@@ -13,3 +13,11 @@ The founder described the cassette-selection preview as “a positive creative d
 - Reva Prasetya informed the recurring twin-reel graphic, hierarchy, tactile feedback and next-page preview. The packaging, material samples and closing actions use the same print vocabulary. Native scrolling replaces inertial movement. Reduced motion skips the staged transformation.
 
 The original three-page revision is at cbe0061. The independent desk is preserved in evidence/frequency/proof/site in the parent workspace. The production screenshots and continuous recordings are in evidence/frequency/production.
+
+## Scroll-first refinement
+
+The previous homepage required a click to continue. Home now leads from the opened box through a folded illustrated insert to the playable desk and closing invitations. The guide keeps all four explanations in reading order. Design shows all four editions with direct loading links.
+
+The Record Shelf selection principle carries through the sleeve, cassette label, elapsed time and mix. Folio Room informed the measured sleeve movement and a separate cassette animation reversed before the sleeve returns. Reva Prasetya informed the printed motif shared by packaging, foldout and closing material samples. Ordinary scroll replaces scroll interception, and touch uses taps to leave vertical swipes free.
+
+See evidence/frequency/final in the parent workspace. Desktop.mp4 and Mobile.mp4 start with scrolling in fresh Chromium contexts. Listening.mp4 shows drag, loading, blend, ejection and replacement. Reduced motion, keyboard playback and navigation history were checked at widths of 320, 390, 768, 1024 and 1440 CSS pixels.
