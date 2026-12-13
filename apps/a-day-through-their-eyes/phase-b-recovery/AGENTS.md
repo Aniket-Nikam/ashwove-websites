@@ -1,0 +1,3 @@
+# Phase B art-production recovery
+
+Read RECOVERY-DIRECTIVE.md. Gate B remains rejected and Phase C blocked. Work only on bounded exterior art/motion experiments. The previous Phase A/Phase B candidate is checkpointed at bb4318f0ba461fac401add6f919bf23152e59026 and in the separately hash-verified checkpoint-before-pivot archive. Do not alter its source or preview. Preserve generated originals and distinguish AI stills, compositing, native 3D renders, continuous rendered animation and actual browser recordings. No expenditure, push, deployment, interior environments or unrelated project changes. Stop after evidence establishes a feasible method or a genuine NO-GO; do not iterate indefinitely on a proven limitation.

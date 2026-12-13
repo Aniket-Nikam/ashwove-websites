@@ -1,0 +1,61 @@
+{
+  "blender": "5.3.1",
+  "binary": "C:\\Program Files\\Blender Foundation\\Blender 5.3\\blender.exe",
+  "python": "3.13.13 (main, Sep 28 2026, 06:58:05) [MSC v.1944 64 bit (AMD64)]",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "tests": [
+    {
+      "backend": "OPTIX",
+      "renderSeconds": 4.731800556182861,
+      "ok": true
+    }
+  ],
+  "backends": [
+    {
+      "backend": "OPTIX",
+      "devices": [
+        {
+          "name": "NVIDIA GeForce RTX 3050 6GB Laptop GPU",
+          "type": "CUDA",
+          "use": true
+        },
+        {
+          "name": "12th Gen Intel Core i5-12450HX",
+          "type": "CPU",
+          "use": false
+        },
+        {
+          "name": "NVIDIA GeForce RTX 3050 6GB Laptop GPU",
+          "type": "OPTIX",
+          "use": true
+        }
+      ]
+    },
+    {
+      "backend": "CUDA",
+      "devices": [
+        {
+          "name": "NVIDIA GeForce RTX 3050 6GB Laptop GPU",
+          "type": "CUDA",
+          "use": true
+        },
+        {
+          "name": "12th Gen Intel Core i5-12450HX",
+          "type": "CPU",
+          "use": false
+        },
+        {
+          "name": "NVIDIA GeForce RTX 3050 6GB Laptop GPU",
+          "type": "OPTIX",
+          "use": true
+        }
+      ]
+    },
+    {
+      "backend": "CPU",
+      "devices": []
+    }
+  ],
+  "selectedBackend": "OPTIX",
+  "glbBytes": 70984
+}

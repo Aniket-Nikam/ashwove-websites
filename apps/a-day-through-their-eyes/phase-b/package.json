@@ -1,0 +1,1 @@
+{"name":"day-eyes-exterior-feasibility","private":true,"type":"module","scripts":{"dev":"vite --host 127.0.0.1 --port 8099","build":"vite build"},"dependencies":{"three":"^0.187.0","vite":"^8.4.2"}}

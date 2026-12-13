@@ -1,0 +1,25 @@
+{
+  "checkedAt": "2026-12-11T12:42:13.316Z",
+  "mesh": [],
+  "meshAvailability": {
+    "available": false,
+    "reason": "feature_unavailable"
+  },
+  "video": [],
+  "motion": [],
+  "edit": [],
+  "image": [
+    "nano-banana-pro",
+    "nano-banana-3",
+    "nano-banana-3-edit",
+    "nano-banana-3-svg",
+    "nano-banana-3-layers",
+    "nano-banana-2.1",
+    "nano-banana-2",
+    "nano-banana-2-lite",
+    "p-image-ideogram",
+    "gen-4",
+    "gen-4-image-turbo"
+  ],
+  "notes": "Read-only capability check. No paid tool or generation submitted."
+}

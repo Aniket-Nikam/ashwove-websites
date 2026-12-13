@@ -1,0 +1,26 @@
+/* A flight across the garden, with a clear exit and no in-place reversals. */
+.actor-bird-one,.actor-bird-two{left:0;top:8%;opacity:0;will-change:transform}
+.actor-bird-two{top:19%;width:6.5%}
+.actor-bird-one>img,.actor-bird-two>img,.actor-bird-one>canvas,.actor-bird-two>canvas{transform:none;scale:1}
+.paper-theatre[data-playing=false] .actor-bird-one{transform:translate(65vw,0);opacity:1}
+.paper-theatre[data-playing=false] .actor-bird-two{transform:translate(80vw,0);opacity:1}
+.primary-navigation a[aria-current=page]{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:8px}
+.chapter-trail{display:flex;gap:20px;align-items:center;justify-content:space-between;padding:26px var(--space);background:#e6edda;border-bottom:1px solid #b6c0ad}
+.chapter-trail p{margin:0;font-size:16px}.chapter-trail strong{display:block;font:500 25px/1.25 var(--display);margin-top:6px}.chapter-trail .button{display:inline-flex;align-items:center;gap:20px;min-height:48px;white-space:normal}.chapter-trail .trail-back{min-height:44px;display:inline-flex;align-items:center;font-size:16px}.trail-position{font-size:14px;letter-spacing:.08em}.chapter-trail .trail-copy{margin-right:auto}
+@media(max-width:850px){.actor-bird-one{left:0;top:12%;width:19%}.actor-bird-two{left:0;top:22%;width:14%}}
+@media(max-width:650px){.chapter-trail{flex-wrap:wrap;gap:16px;padding-block:22px}.chapter-trail .trail-copy{flex-basis:100%}.chapter-trail strong{font-size:24px}.chapter-trail .button{margin-left:auto}.paper-theatre[data-playing=false] .actor-bird-one{transform:translate(20vw,0)}.paper-theatre[data-playing=false] .actor-bird-two{transform:translate(65vw,0)}}
+@view-transition{navigation:auto}
+@media(prefers-reduced-motion:no-preference){
+    main{view-transition-name:rill-page}.site-header{view-transition-name:rill-island}
+    ::view-transition-group(root){animation-duration:0s}
+    ::view-transition-old(rill-island),::view-transition-new(rill-island){animation:none;mix-blend-mode:normal}
+    ::view-transition-old(rill-page){animation:paper-away .22s ease-in both}
+    ::view-transition-new(rill-page){animation:paper-arrive .36s cubic-bezier(.2,.7,.2,1) both;mix-blend-mode:normal}
+    html[data-page-direction=back]::view-transition-old(rill-page){animation-name:paper-back-away}
+    html[data-page-direction=back]::view-transition-new(rill-page){animation-name:paper-back-arrive}
+    @keyframes paper-away{to{opacity:0;transform:translateX(-24px) rotate(-.4deg)}}
+    @keyframes paper-arrive{from{opacity:.5;transform:translateX(28px) rotate(.4deg)}to{opacity:1;transform:none}}
+    @keyframes paper-back-away{to{opacity:0;transform:translateX(24px)}}
+    @keyframes paper-back-arrive{from{opacity:.5;transform:translateX(-28px)}to{opacity:1;transform:none}}
+}
+@media(prefers-reduced-motion:reduce){::view-transition-old(*),::view-transition-new(*){animation:none!important}}

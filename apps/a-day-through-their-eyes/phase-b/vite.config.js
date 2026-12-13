@@ -1,0 +1,6 @@
+import {defineConfig} from 'vite';import {fileURLToPath} from 'node:url';import fs from 'node:fs';import path from 'node:path';
+const root=fileURLToPath(new URL('.',import.meta.url));
+// Authoring textures, Blender renders and full-size PNG posters stay in source.
+// Only these runtime assets and on-demand review images enter the web build.
+const selected=['assets/exterior.glb','assets/poster.webp','assets/poster-mobile.webp','draco/draco_decoder.wasm','draco/draco_wasm_wrapper.js','draco/DRACO-LICENSE.txt','draco/THREE-LICENSE.txt'];
+export default defineConfig({publicDir:false,plugins:[{name:'selected-runtime-assets',closeBundle(){for(const file of selected){const target=path.join(root,'dist',file);fs.mkdirSync(path.dirname(target),{recursive:true});fs.copyFileSync(path.join(root,'public',file),target);}for(const folder of ['references','comparisons']){const source=path.join(root,'public',folder);if(fs.existsSync(source))fs.cpSync(source,path.join(root,'dist',folder),{recursive:true});}}}],build:{rollupOptions:{input:{main:fileURLToPath(new URL('./index.html',import.meta.url)),credits:fileURLToPath(new URL('./credits.html',import.meta.url)),comparison:fileURLToPath(new URL('./comparison.html',import.meta.url))}}}});

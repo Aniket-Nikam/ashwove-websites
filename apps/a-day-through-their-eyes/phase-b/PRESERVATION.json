@@ -1,0 +1,25 @@
+{
+  "date": "2026-12-11",
+  "branch": "codex/day-eyes-phase-a",
+  "head": "b3df22897b585b26f4330c3c7e55edf9dce5d639",
+  "worktree": "C:/Users/Aniket/.codex/worktrees/day-eyes/ashwove-websites",
+  "staging": "C:\\Users\\Aniket\\Documents\\ChatGPT\\Project\\evidence\\day-eyes-phase-b\\app",
+  "protectedSource": {
+    "repo": "C:\\Users\\Aniket\\Documents\\ChatGPT\\Project\\ashwove-websites",
+    "files": 185,
+    "changed": [],
+    "headUnchanged": true,
+    "statusUnchanged": true
+  },
+  "phaseA": {
+    "files": 24,
+    "changed": [],
+    "conceptHashesVerified": 3
+  },
+  "scope": "apps/a-day-through-their-eyes/phase-b",
+  "trackedEdits": "",
+  "stagedEdits": "",
+  "push": false,
+  "deployment": false,
+  "mirrorPolicy": "Copy only Phase B source/evidence; exclude node_modules, dist and .blend1. No removals. Verify SHA256 after copy."
+}

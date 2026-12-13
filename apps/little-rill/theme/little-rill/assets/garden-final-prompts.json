@@ -1,0 +1,18 @@
+{
+  "created": "2026-12-06",
+  "tool": "Built-in image_gen imagegen",
+  "assets": [
+    {
+      "master": "images/garden-play-bank-master.png",
+      "web": "images/garden-play-bank.webp",
+      "transparent": true,
+      "references": [
+        "images/builders.webp",
+        "images/puppet-yellow.webp",
+        "images/garden-stage.webp"
+      ],
+      "prompt": "Use case: compositing / illustration-story. Asset type: transparent website hero foreground for Little Rill Kindergarten. Reference 1 builders.webp: preserve these exact two preschool character identities/clothes and their shared block-building action. Reference 2 puppet-yellow.webp: preserve this girl's identity/clothes, improve her pose to actively water a seedling. Reference 3 garden-stage.webp: material, ground, light and palette reference. Create ONE coherent wide foreground illustration, landscape about 1.8:1, genuinely transparent background. The two children from ref1 kneel on a clearly visible large natural woven coir play mat on a broad grassy garden bank, building the coral-roofed wooden block house together, hands touching the blocks. On the RIGHT, separated from them by a little open garden ground, the curly-haired brown-skinned girl in yellow from ref2 kneels on the SAME lawn and tips her sage watering can toward a terracotta rectangular seedling planter to her LEFT. Water must visibly leave the actual perforated rose at the end of the left-facing spout and land in the dark soil beside two healthy small broad-leaf seedlings. Clear spout-to-seedling cause-and-effect. Keep her face fully visible and joyful. All three figures anatomically coherent, complete and uncropped. Show the grounded base: a wide textured grassy bank connected continuously to the RIGHT edge, earthy edge and tiny daisies along its front; the mat lies flat on grass with a clear oval outline and visible woven texture, feet/knees sit on the mat, planter sits firmly on the grass. The grassy bank can extend fully to the right edge so it joins an existing garden shore; never a floating stepping stone, isolated rock platform, raft or island. Clear softly curved left bank edge with TRANSPARENT space outside and below it where the existing website's stream will remain visible. No water body/background scene, no boat, no pavilion, no birds, no mushrooms or giant foreground flowers, no text. Rich premium handmade layered fibrous paper collage with sculptural cut edges, warm lighting and realistic soft paper shadows, matching reference identities and warm pine green/coral/butter yellow/cream palette. Balanced scale: children on left two thirds, gardener/planter on right third; three heads similar size. Leave transparent breathing room above heads and below bank; full silhouettes, no cut-off heads or knees."
+    }
+  ],
+  "exports": "PNG master preserved, Sharp WebP quality 90 retaining alpha."
+}

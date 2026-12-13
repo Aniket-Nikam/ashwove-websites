@@ -1,0 +1,167 @@
+{
+  "version": 2,
+  "status": "Canonical production specification; derived from approved visual targets, not measured from generated pixels",
+  "units": "metres",
+  "coordinates": "Blender Z up; school entrance faces negative Y; floor Z=0; facade Y=0; door centre X=0",
+  "school": {
+    "width": 10.8,
+    "depth": 6.4,
+    "eaveHeight": 3.2,
+    "ridgeHeight": 4.8,
+    "roofRidgeAxis": "X",
+    "roofOverhang": 0.48,
+    "roofMaterial": "matte terracotta overlapping shingles; warm birch fascias",
+    "walls": "horizontal birch boards with visible seams, softened grain and worn matte painted inserts",
+    "door": {
+      "width": 1.25,
+      "height": 2.2,
+      "thickness": 0.09,
+      "hinge": [
+        -0.625,
+        -0.8,
+        0
+      ],
+      "openDirection": "inward; remains closed for Phase B arrival",
+      "material": "vertical warm wood planks, round dark wooden knob"
+    },
+    "portal": {
+      "width": 2.8,
+      "archTop": 3.8,
+      "depth": 0.5,
+      "material": "layered curved birch plywood end grain",
+      "frontY": -0.85
+    },
+    "upperWindow": {
+      "centre": [
+        0,
+        -0.95,
+        2.95
+      ],
+      "diameter": 1,
+      "mullions": "one horizontal and one vertical"
+    },
+    "rightWindow": {
+      "centreX": 3.25,
+      "sillHeight": 0.75,
+      "width": 2.8,
+      "height": 1.8,
+      "frame": "muted moss painted timber, 3 columns and 2 rows"
+    },
+    "leftWindow": {
+      "centreX": -3.6,
+      "sillHeight": 1,
+      "width": 1.15,
+      "height": 1.5
+    },
+    "interiorReferenceOnly": {
+      "floorHeight": 0,
+      "hallDepth": 2.6,
+      "cubbies": "future right-hand wall; not modelled as a Phase B interior",
+      "doorContinuity": "same opening and sill, never a new scene swap"
+    }
+  },
+  "garden": {
+    "gateCentre": [
+      0,
+      -10.5,
+      0
+    ],
+    "gateOpening": 1.6,
+    "gateHeight": 0.9,
+    "gate": "single original timber leaf, rounded top, dark metal hinges; open before arrival; no door/gate interaction outside the three beats",
+    "fence": "matching pale weathered birch, 0.8m high; planted into the miniature plinth",
+    "pathWidth": 1.55,
+    "pathCentreline": [
+      [
+        0,
+        -11,
+        0
+      ],
+      [
+        -0.6,
+        -8,
+        0
+      ],
+      [
+        -0.35,
+        -5,
+        0
+      ],
+      [
+        0,
+        -1,
+        0
+      ]
+    ],
+    "surface": "irregular clay and stone pavers, traversable central corridor; no steps on Pip's route",
+    "vegetation": "felt moss clumps, handmade branching trees, herb beds, small terracotta/dried ochre flowers; all original geometry"
+  },
+  "pip": {
+    "height": 0.98,
+    "headWidth": 0.28,
+    "headHeight": 0.29,
+    "headCentreZ": 0.74,
+    "shoulderWidth": 0.3,
+    "coatHemZ": 0.32,
+    "hipHeight": 0.38,
+    "kneeHeight": 0.22,
+    "ankleHeight": 0.06,
+    "face": "warm brown matte clay, small black inset eyes, soft cheek contour, understated mouth and brows",
+    "hair": "short dark felt curls, consistent silhouette under cap",
+    "cap": "olive felt, segmented soft crown and short brim, no exposed mechanical joints",
+    "coat": "ochre wool, two large wooden buttons, lap seam, folded cuffs and two small pockets",
+    "backpack": "small dusty terracotta cloth pack, rounded flap and oatmeal straps",
+    "boots": "rounded dark brown felt/leather, distinct soles, always planted during stance phase",
+    "rig": "single armature, body/head/upper-lower legs/feet/upper-lower arms; distance-driven walk cycle; no changing sprite identities",
+    "walk": {
+      "strideMetres": 0.43,
+      "cycleSecondsAtNormalPace": 0.85,
+      "footContact": "world-space stance; solve leg joints to planted foot targets",
+      "phaseBRoute": "gate to 1.6m before doorway; no threshold crossing",
+      "exportedClipSeconds": 2.166666746,
+      "note": "The browser scales clip time by metres / stride, rather than autoplay seconds."
+    }
+  },
+  "palette": {
+    "paper": "#F1E9DC",
+    "birch": "#EAD8B8",
+    "ochre": "#B7832E",
+    "moss": "#626C4A",
+    "terracotta": "#AC6850",
+    "boots": "#4C3829"
+  },
+  "lighting": "warm low morning key from front-left, soft shadows, neutral sky fill; same sun and exposure for every camera",
+  "beats": [
+    {
+      "name": "Establish",
+      "progress": [
+        0,
+        0.22
+      ],
+      "action": "Pip idle at gate; elevated 3/4 view"
+    },
+    {
+      "name": "Notice",
+      "progress": [
+        0.22,
+        0.42
+      ],
+      "action": "controlled dolly toward Pip's shoulder, looking ahead toward entrance"
+    },
+    {
+      "name": "Approach",
+      "progress": [
+        0.42,
+        1
+      ],
+      "action": "short distance-driven walk and camera tracking; stop outside school"
+    }
+  ],
+  "reconciliation": [
+    "Choose one facade footprint and X-axis ridge; generated roof and window changes are not adopted between views.",
+    "The door's round upper window remains above the rectangular opening, not a circular door cutout.",
+    "Gate and path share one world origin and fixed entry axis across desktop/mobile cameras.",
+    "Pip's scarf, cap, pack and covered joints use one mesh/material set in every view.",
+    "Raise the birch portal in front of the front roof edge, preventing the upper circular window from being bisected; hall traversal is still unimplemented."
+  ]
+}

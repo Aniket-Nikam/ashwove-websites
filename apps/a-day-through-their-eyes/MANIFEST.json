@@ -1,0 +1,47 @@
+{
+  "date": "2026-12-11",
+  "phase": "A; unapproved visual concepts",
+  "tool": "Built-in image_gen",
+  "outputs": [
+    {
+      "file": "assets/pip-turnaround.png",
+      "original": "C:/Users/Aniket/.codex/generated_images/01a26366-0cca-7120-9632-13634d7ac86a/exec-a5b027ed-fac3-40cb-b1f1-4cd40d207b0f.png",
+      "sha256": "b052a0d6b369c80e02911560376fb10e4dd5c3defb867a5e6aea6544413f9354"
+    },
+    {
+      "file": "assets/keyframes.png",
+      "original": "C:/Users/Aniket/.codex/generated_images/01a26366-0cca-7120-9632-13634d7ac86a/exec-386ed1d8-db87-4c21-a868-60d7ba7725d4.png",
+      "sha256": "1583a616ee7e4aafe909e1375046dd8a96d29d3401eafb3c13a73d8c6eddc25c"
+    },
+    {
+      "file": "assets/mobile-exterior.png",
+      "original": "C:/Users/Aniket/.codex/generated_images/01a26366-0cca-7120-9632-13634d7ac86a/exec-14b98d74-8ccf-4ce1-af99-03d1d5051672.png",
+      "sha256": "ee6f15506942e3380578c38e97e468db5865e594e4f33c993042206151f95cb4"
+    }
+  ],
+  "files": [
+    "index.html",
+    "composition.html",
+    "review.css",
+    "server.cjs",
+    "capture.cjs",
+    "AGENTS.md",
+    "FOUNDER-BRIEF.md",
+    "PROMPTS.json",
+    "REVIEW.md",
+    "assets/keyframes.png",
+    "assets/mobile-exterior.png",
+    "assets/pip-turnaround.png",
+    "evidence/checks.json",
+    "evidence/composition-1024.png",
+    "evidence/composition-1440.png",
+    "evidence/composition-320.png",
+    "evidence/composition-390.png",
+    "evidence/composition-768.png",
+    "evidence/review-1024.png",
+    "evidence/review-1440.png",
+    "evidence/review-320.png",
+    "evidence/review-390.png",
+    "evidence/review-768.png"
+  ]
+}

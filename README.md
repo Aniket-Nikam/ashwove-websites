@@ -5,7 +5,7 @@ Two original website concepts with separate application folders and no shared ru
 | App | Stack | Local URL |
 | --- | --- | --- |
 | [Little Rill](apps/little-rill/) | Native WordPress theme, PHP, MariaDB, Docker Compose | http://127.0.0.1:8097/ |
-| [SIDE A](apps/side-a/) | HTML, CSS, JavaScript, Node.js, official Spotify embeds | http://127.0.0.1:8096/ |
+| [SIDE A](apps/side-a/) | HTML, CSS, JavaScript, Node.js, native CC0 audio and Spotify embeds | http://127.0.0.1:8096/ |
 
 ## Folder structure
 

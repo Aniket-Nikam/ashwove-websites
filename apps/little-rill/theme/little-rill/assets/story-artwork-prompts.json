@@ -1,0 +1,21 @@
+{
+  "created": "2026-12-06",
+  "tool": "Built-in image_gen imagegen; no paid API or CLI fallback",
+  "assets": [
+    {
+      "master": "images/builders-master.png",
+      "web": "images/builders.webp",
+      "transparent": true,
+      "references": ["images/puppet-boy.webp", "images/puppet-pink.webp"],
+      "prompt": "Create a production website illustration asset, transparent cutout, landscape aspect ratio about 1.6:1. The two attached cutouts are character and textured paper material references. Preserve these two children: tousled brown-haired boy in forest green dungarees and cream shirt on left; straight black-haired girl with yellow bow and coral pink dress on right. Change their poses so they are clearly BUILDING SOMETHING TOGETHER: kneeling facing one another, collaborating on a little wooden block bridge with a cheerful coral triangular roof and small archway between them, both hands visibly touching/placing blocks on the same construction. Hands anatomically clear, natural fingers, joyful faces with dot eyes and rosy cheeks. Both children complete and uncropped including knees/shoes, construction fully visible. This is a single cohesive pair of paper puppets with the building, without any background, ground slab, river, boat, plants, furniture or lettering. Transparent margin around the entire silhouette. Rich handmade layered fibrous paper-cut collage, folded edges, intricate leaf-shaped paper hair exactly like references, warm soft lighting and real paper shadows. Maintain preschool age and proportions; no change to identities or clothing. Designed to sit on a river-bank illustration behind a freely floating separate boat."
+    },
+    {
+      "master": "images/discovery-corner-master.png",
+      "web": "images/discovery-corner.webp",
+      "transparent": false,
+      "references": ["images/making.webp"],
+      "prompt": "New original illustration for Little Rill Kindergarten, landscape 3:2, use attached image only as material/palette/style reference, NOT as an edit target. Rich handmade fibrous paper-cut collage, sculptural folded paper edges and warm soft shadows. A different subject and composition from the attached children-building scene: an enchanting child-height nature discovery corner in a bright little garden classroom, WITHOUT people. Foreground a small pine green magnifying glass resting on a large leaf with a tiny friendly snail; a round shallow wooden tray of acorns, pebbles, seed pods and yellow petals, several chunky alphabet blocks with simple single letters A B C, one small stack of picture books closed (not open), a sun-yellow pot holding a fern. Behind them a low coral shelf and an arched window looking into a flowering garden. Compose a close, intimate tabletop still life rather than a room panorama; varied scales with magnifying glass/leaf prominent at lower left, alphabet blocks centre, fern upper right. Pine green, soft coral, butter yellow, cream and sky-blue details matching reference. No children, no adult, no readable labels except the three simple block letters, no boat, no sofa, no repetition of the reference's cardboard castle. Detailed believable paper craft, joyful and premium picture-book art, ample subject margin for responsive oval/arch crops."
+    }
+  ],
+  "exports": "PNG masters copied without editing; WebP exports created with Sharp at quality 90, preserving alpha."
+}

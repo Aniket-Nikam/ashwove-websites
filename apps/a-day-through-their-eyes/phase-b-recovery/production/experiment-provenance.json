@@ -1,0 +1,26 @@
+[
+  {
+    "file": "public/experiments/ai-pip.png",
+    "kind": "Built-in image_gen still; not geometry or motion",
+    "bytes": 2461838,
+    "sha256": "6053cffacd3427bb772aac40aafbe63ce612aa1aed224acbb1c467a53754f760"
+  },
+  {
+    "file": "public/experiments/ai-entrance.png",
+    "kind": "Built-in image_gen still; not geometry or motion",
+    "bytes": 2996232,
+    "sha256": "4cc08f5bda9212c7538b2a65f4ce7f8babd267d6bde0ae4212d6479711398c0f"
+  },
+  {
+    "file": "public/experiments/native-pip.png",
+    "kind": "Native original Cycles render",
+    "bytes": 2007839,
+    "sha256": "9b2c9993fe5a2b5be1bebeb8a892b02c71fca92d337a7cfb3d3c02c142b55052"
+  },
+  {
+    "file": "public/experiments/native-entrance.png",
+    "kind": "Native original Cycles render",
+    "bytes": 2120981,
+    "sha256": "07025d29a2fe0f33bcdd0df250b6c007935c30d1090d24d9d6e8b787cd2a84e4"
+  }
+]

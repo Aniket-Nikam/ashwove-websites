@@ -1,0 +1,15 @@
+{
+  "sourceCommit": "bb4318f0ba461fac401add6f919bf23152e59026",
+  "sourceBranch": "codex/day-eyes-phase-a",
+  "recoveryBranch": "codex/day-eyes-art-pivot",
+  "intendedSourceFilesCommitted": 87,
+  "archive": "C:/Users/Aniket/Documents/ChatGPT/Project/evidence/day-eyes-recovery/checkpoint-before-pivot/phase-a-and-b.zip",
+  "manifest": "C:/Users/Aniket/Documents/ChatGPT/Project/evidence/day-eyes-recovery/checkpoint-before-pivot/manifest.json",
+  "archiveSha256": "fc2219e4976af752c8adb437ebe8ab7d36dd1cdb0ded4a4e78593c96efd5ddf4",
+  "verifiedFiles": 322,
+  "uncompressedBytes": 327032673,
+  "zipBytes": 322031345,
+  "verification": "Every archive entry corresponding to an intended project file was streamed and SHA256-compared with its source. Blender sources and ignored evidence are preserved here, not solely in Git.",
+  "exclusions": ["node_modules", "dist", "*.blend1"],
+  "push": false
+}

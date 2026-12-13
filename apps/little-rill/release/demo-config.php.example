@@ -1,0 +1,13 @@
+<?php
+// Reviewed configuration example, not an installer or production authorization.
+// Merge only the relevant constants into an approved isolated portfolio environment.
+define('LITTLE_RILL_PRIVATE_DEMO', true);
+define('LITTLE_RILL_DEMO_RECEIPT_DIR', '/approved/private/path/little-rill-demo-receipts');
+define('DISALLOW_FILE_EDIT', true);
+define('WP_ENVIRONMENT_TYPE', 'staging');
+// The receipt directory must exist, be writable by PHP, and stay outside the webroot.
+// Keep blog_public=0 until explicit indexing approval. Set a log/receipt retention
+// and deletion policy, administrator recovery channel, HTTPS and rate/backup checks.
+// Do not copy the lab's global HTTP/mail isolation into a public WP installation:
+// core, update, password recovery and provider dependencies require explicit review.
+// This app writes synthetic preset choices directly. It never uses SMTP for visits.

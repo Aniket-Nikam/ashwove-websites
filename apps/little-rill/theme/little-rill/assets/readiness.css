@@ -1,0 +1,20 @@
+/* Shared corrections: keep colors synchronous; animate geometry, never unreadable ink. */
+.site-header{background:#fffdf6!important;backdrop-filter:none}
+html{scroll-padding-top:120px}main,[id]{scroll-margin-top:120px}
+.day-tabs .day-tab{transition:transform .2s,box-shadow .2s!important;color:#173e32!important;background:#fffdf6!important}
+.day-tabs .day-tab[aria-selected=true]{background:#173e32!important;color:#fffdf6!important}
+.day-tabs .day-tab:hover,.day-tabs .day-tab[aria-selected=true]:hover{background:#f3ad92!important;color:#173e32!important}
+.day-tabs .day-tab:active{background:#f4d476!important;color:#173e32!important}
+.visit-preview::before,.visit-preview::after{display:none}
+.programme::after{background:var(--paper)}
+.actor-boat{left:8%;bottom:9%;width:11%;z-index:5}
+.actor-bird-one{left:68%;top:9%}.actor-bird-two{left:85%;top:17%}
+.actor-bird-two>img,.actor-bird-two>canvas{transform:none}
+.wordmark{min-height:44px;display:inline-flex;flex-direction:column;justify-content:center}
+html.menu-locked{overflow:hidden!important;overscroll-behavior:none}
+html.menu-locked body{overflow:hidden!important}
+.not-found{padding:40px var(--space) 70px;max-width:1000px;margin:auto}.not-found h1{font:600 clamp(42px,6vw,72px)/1.1 var(--display);max-width:15ch}.not-found img{width:150px}.not-found nav{display:flex;flex-wrap:wrap;gap:24px;align-items:center}
+@media(min-width:651px) and (max-width:1100px){.hero-copy{width:48%;max-width:none;padding-right:20px;background:none;isolation:isolate}.hero-copy::before{content:"";position:absolute;inset:0 -20px -80px 0;background:linear-gradient(90deg,#e7edce 82%,#e7edce00);mask-image:linear-gradient(#000 calc(100% - 120px),transparent);pointer-events:none;z-index:-1}.hero-copy p{max-width:28ch}.actor-bird-one{left:72%}.actor-bird-two{left:87%}}
+@media(max-width:850px){.hero-copy::before{display:none}.hero{display:flex;flex-direction:column;min-height:0}.hero-copy{position:relative;width:100%;max-width:none;padding:30px var(--space);background:#e7edce}.hero-copy h1{max-width:17ch}.hero-copy p{max-width:42ch}.hero-art{position:relative!important;inset:auto!important;width:100%!important;height:600px}.actor-bird-one{left:56%;top:10%}.actor-bird-two{left:82%;top:17%}}
+@media(max-width:650px){.hero-art{height:620px}.actor-boat{left:7%;bottom:19%;width:23%}.day-tabs{gap:6px}.day-tabs .day-tab{font-size:15px;padding:10px 5px}.site-header{scroll-margin-top:0}}
+@media(prefers-reduced-motion:reduce){.day-tab{transition:none!important}}

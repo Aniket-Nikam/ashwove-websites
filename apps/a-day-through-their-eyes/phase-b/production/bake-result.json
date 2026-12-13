@@ -1,0 +1,7 @@
+{
+  "operator": "bpy.ops.object.bake(type=NORMAL)",
+  "width": 128,
+  "height": 128,
+  "ok": true,
+  "scope": "Pipeline smoke test, not a claim of baked lighting in the production exterior"
+}
