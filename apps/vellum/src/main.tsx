@@ -1,7 +1,8 @@
 import { Arrow } from "./controls";
 import { Bottle, Mark } from "./Pigment";
 import { Atelier, Tip, shades, useSample } from "./Atelier";
-import { Treatments, Visit, groups, services } from "./Visit";
+import { hours } from "./hours";
+import { Treatments, Visit, groups, services, emptyDraft } from "./Visit";
 import { useState, useLayoutEffect, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import gsap from "gsap";
@@ -10,6 +11,7 @@ import "@fontsource/manrope/latin-800.css";
 import "@fontsource/manrope/latin-500.css";
 import "./style.css";
 import "./pages.css";
+import "./consultation.css";
 
 gsap.registerPlugin(ScrollTrigger);
 const pages = [
@@ -53,7 +55,12 @@ function Header({ page }: { page: number }) {
   }, [open]);
   return (
     <header className={open ? "open" : page || solid ? "solid" : ""}>
-      <a className="logo" href={link("/")} aria-label="Vellum home">
+      <a
+        className="logo"
+        href={link("/")}
+        aria-current={!page ? "page" : undefined}
+        aria-label="Vellum home"
+      >
         <Mark /> <span>Vellum</span>
       </a>
       <a
@@ -65,14 +72,15 @@ function Header({ page }: { page: number }) {
       </a>
       <button
         className="menu"
+        aria-controls="primary"
         aria-expanded={open}
         onClick={() => toggle(!open)}
       >
         {open ? "Close" : "Menu"}
         <i />
       </button>
-      <nav>
-        {pages.slice(open ? 0 : 1, 4).map((label) => (
+      <nav id="primary" aria-label="Main">
+        {pages.slice(open ? 0 : 1, open ? 5 : 4).map((label) => (
           <a
             key={label}
             aria-current={pages[page] === label ? "page" : undefined}
@@ -155,14 +163,7 @@ function Home() {
           <a
             className="object"
             aria-label={"Explore " + shades[shade][0]}
-            href={
-              "/colour-atelier?shade=" +
-              shade +
-              "&finish=" +
-              finish +
-              "&shape=" +
-              shape
-            }
+            href={link("/colour-atelier", shade)}
           >
             <Bottle id={shade} />
           </a>
@@ -176,10 +177,10 @@ function Home() {
             by appointment.
           </p>
           <a className="action" href={link("/treatments")}>
-            Find a treatment <Arrow />
+            View treatments & prices <Arrow />
           </a>
         </div>
-        <div className="rack">
+        <div className="rack" role="group" aria-label="Preview a shade">
           <div>
             {looks.map((x, j) => (
               <button
@@ -192,23 +193,13 @@ function Home() {
               </button>
             ))}
           </div>
-          <a
-            aria-live="polite"
-            href={
-              "/colour-atelier?shade=" +
-              shade +
-              "&finish=" +
-              finish +
-              "&shape=" +
-              shape
-            }
-          >
+          <a aria-live="polite" href={link("/colour-atelier", shade)}>
             {shades[shade][0]} <Arrow />
           </a>
         </div>
         <a href="#services" className="down">
           <Arrow angle={90} />
-          Scroll to explore
+          Explore treatments
         </a>
       </section>
       <section id="services" className="index">
@@ -265,17 +256,7 @@ function Home() {
         <p>Pick a bottle to try the shade in three finishes.</p>
         <div>
           {[0, 1, 7, 5, 10, 11, 12, 14].map((n) => (
-            <a
-              key={n}
-              href={
-                "/colour-atelier?shade=" +
-                n +
-                "&finish=" +
-                finish +
-                "&shape=" +
-                shape
-              }
-            >
+            <a key={n} href={link("/colour-atelier", n)}>
               <Bottle id={n} />
               <span>{shades[n][0]}</span>
             </a>
@@ -297,6 +278,7 @@ function Studio() {
         <p>
           Vellum is an independent nail and beauty atelier. One seat at the
           table, one appointment at a time.
+          <span className="hours">{hours}</span>
         </p>
         <figure>
           <img
@@ -384,6 +366,7 @@ function Footer() {
 
 function App() {
   const { page, key } = useNavigation();
+  const [draft, setDraft] = useState(emptyDraft);
   useLayoutEffect(() => {
     document.title = page
       ? pages[page] + " | VELLUM"
@@ -515,7 +498,7 @@ function App() {
       });
     });
     const anchor = document.getElementById(location.hash.slice(1));
-    if (anchor && !scrollY) {
+    if (!key && anchor && !scrollY) {
       document.fonts.ready.then(() => {
         if (anchor.isConnected && !scrollY)
           anchor.scrollIntoView({ behavior: "instant" });
@@ -528,7 +511,15 @@ function App() {
       <div className="rim" aria-hidden="true" />
       <Header key={"head" + key} page={page} />
       <main key={key} tabIndex={-1} className={page ? "inner" : ""}>
-        {[<Home />, <Treatments />, <Atelier />, <Studio />, <Visit />][page]}
+        {
+          [
+            <Home />,
+            <Treatments />,
+            <Atelier />,
+            <Studio />,
+            <Visit draft={draft} update={setDraft} />,
+          ][page]
+        }
       </main>
       <Footer key={"footer" + key} />
     </>

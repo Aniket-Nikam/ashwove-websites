@@ -10,8 +10,8 @@ From this directory with Node 24, run `npm ci` and `npm run dev -- --host 127.0.
 
 - The mirror, bottle and sample strip introduce three looks. The bottle shelf opens individual shades.
 - The Colour Atelier fan accepts clicks, touch, sliding across the tips, Tab, Enter, Space and left/right arrows. The selected name remains in a live region. CSS and GSAP respect reduced motion. Navigation uses ordinary links with optional native view transitions.
-- Only numeric shade, finish, shape and service indexes pass between pages. Contact details and the preview remain in React state. Gel removal adds 20 minutes and $15 to eligible nail treatments. Brow services exclude nail preferences and removal. Bare manicures omit lacquer. Pedicures omit shape.
-- Prices and durations are examples. Colours on screen are approximate.
+- Only numeric shade, finish, shape and service indexes travel in links. The consultation draft stays in React memory across internal navigation. Start over or reload to clear the demo contact fields. The preview makes no reservation. Gel removal adds 20 minutes and $15 to eligible nail treatments. Brow services exclude nail preferences and removal. Bare manicures omit lacquer. Pedicures omit shape.
+- The fictional seven-day schedule and time windows are defined in src/hours.ts. They describe preferences only. Prices and durations are examples. Colours on screen are approximate.
 
 ## Assets
 

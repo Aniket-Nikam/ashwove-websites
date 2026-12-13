@@ -212,6 +212,7 @@ export function Fan({
             {choose ? (
               <button
                 className="stick"
+                aria-label={shades[id][0]}
                 onKeyDown={(e) => {
                   const dir =
                     e.key === "ArrowLeft" ? -1 : e.key === "ArrowRight" ? 1 : 0;
@@ -224,10 +225,6 @@ export function Fan({
                       ?.querySelectorAll("button")
                       [next].focus();
                   }
-                }}
-                onPointerUp={(e) => {
-                  if (e.pointerType === "touch" && !gesture.current?.drag)
-                    choose(id);
                 }}
                 aria-pressed={active}
                 onClick={() => choose(id)}
@@ -260,29 +257,30 @@ export function useSample() {
     ),
     finish = numberParam("finish", 3),
     shape = numberParam("shape", 3);
-  const link = (url: string) =>
-    id < 0
-      ? url
-      : url +
-        (url.includes("?") ? "&" : "?") +
-        "shade=" +
-        id +
-        "&finish=" +
-        finish +
-        "&shape=" +
-        shape;
+  const link = (url: string, next = id) => {
+    const target = new URL(url, location.origin);
+    const params = target.searchParams;
+    const service = new URLSearchParams(location.search).get("service");
+    if (service !== null && /^\d+$/.test(service) && !params.has("service"))
+      params.set("service", service);
+    if (next >= 0) {
+      params.set("shade", String(next));
+      params.set("finish", String(finish));
+      params.set("shape", String(shape));
+    }
+    return target.pathname + target.search + target.hash;
+  };
   return { id, finish, shape, link };
 }
 export function Atelier() {
-  const { id: stored, finish, shape } = useSample();
+  const { id: stored, finish, shape, link } = useSample();
   const id = Math.max(0, stored);
-  const query = "?shade=" + id + "&finish=" + finish + "&shape=" + shape;
   function select(next: number, f = finish, s = shape) {
-    history.replaceState(
-      null,
-      "",
-      "?shade=" + next + "&finish=" + f + "&shape=" + s,
-    );
+    const q = new URLSearchParams(location.search);
+    q.set("shade", String(next));
+    q.set("finish", String(f));
+    q.set("shape", String(s));
+    history.replaceState(history.state, "", "?" + q);
     dispatchEvent(new Event("sample"));
   }
   return (
@@ -295,9 +293,6 @@ export function Atelier() {
             <button
               key={g}
               aria-pressed={Math.floor(id / 5) === n}
-              onPointerUp={(e) => {
-                if (e.pointerType === "touch") select(n * 5 + (id % 5));
-              }}
               onClick={() => select(n * 5 + (id % 5))}
             >
               {g}
@@ -310,7 +305,7 @@ export function Atelier() {
           finish={finish}
           choose={(n) => select(n)}
         />
-        <p>Tap a tip or slide across the fan.</p>
+        <p>Pick a tip or drag across the fan.</p>
       </div>
       <div className="choices">
         <div aria-live="polite" className="caption">
@@ -324,10 +319,6 @@ export function Atelier() {
               <button
                 key={v}
                 aria-pressed={(j ? shape : finish) === n}
-                onPointerUp={(e) => {
-                  if (e.pointerType === "touch")
-                    j ? select(id, finish, n) : select(id, n);
-                }}
                 onClick={() => (j ? select(id, finish, n) : select(id, n))}
               >
                 <Tip id={id} shape={j ? n : 1} finish={j ? finish : n} />
@@ -336,10 +327,13 @@ export function Atelier() {
             ))}
           </fieldset>
         ))}
-        <a className="action" href={"/appointments" + query}>
-          Plan my appointment <Arrow />
+        <a className="action" href={link("/appointments")}>
+          {new URLSearchParams(location.search).has("service")
+            ? "Return to appointment"
+            : "Plan my appointment"}{" "}
+          <Arrow />
         </a>
-        <a className="compare textlink" href={"/treatments" + query}>
+        <a className="compare textlink" href={link("/treatments")}>
           Compare treatments <Arrow />
         </a>
         <small>

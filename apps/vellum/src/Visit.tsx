@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { studio, hours } from "./hours";
+import { useRef, useState } from "react";
 import { Arrow } from "./controls";
 import { Mark } from "./Pigment";
 import {
@@ -90,14 +91,15 @@ const studies = [
   [13020889, "A softly defined brow"],
 ] as const;
 export function Treatments() {
+  const selected = numberParam("service", services.length, -1);
   const { id, shape, finish, link } = useSample();
   return (
     <section className="treat">
       <div className="catalog">
         <h1>Treatments</h1>
         <p>
-          Illustrative prices in USD. Select a service to preview an enquiry.
-          Gel removal adds 20 minutes and $15.
+          Choose a treatment to plan your appointment. Prices are illustrative,
+          in USD. Gel removal adds 20 minutes and $15 to nail services.
         </p>
         {id >= 0 && (
           <a className="saved" href={link("/colour-atelier")}>
@@ -127,12 +129,24 @@ export function Treatments() {
                     <a
                       key={x.name}
                       className="service"
+                      aria-label={
+                        (i === selected ? "Continue with " : "Choose ") +
+                        x.name +
+                        ", " +
+                        x.time +
+                        " minutes, $" +
+                        x.price +
+                        ". " +
+                        x.detail
+                      }
                       href={link("/appointments?service=" + i)}
                     >
                       <strong>{x.name}</strong>
                       <span>{x.time} min</span>
                       <b>${x.price}</b>
-                      <Arrow />
+                      <em>
+                        {i === selected ? "Continue" : "Choose"} <Arrow />
+                      </em>
                       <p>{x.detail}</p>
                     </a>
                   ),
@@ -141,224 +155,375 @@ export function Treatments() {
           </section>
         ))}
       </div>
+      <div className="end-links">
+        <a className="textlink" href={link("/colour-atelier")}>
+          {id >= 0 ? "Edit your look" : "Explore nail colours"} <Arrow />
+        </a>
+        <a className="action" href={link("/appointments")}>
+          Plan an appointment <Arrow />
+        </a>
+      </div>
     </section>
   );
 }
-export function Visit() {
-  const shade = numberParam("shade", shades.length, -1);
-  const [id, set] = useState(() =>
-    numberParam("service", services.length, shade >= 0 ? 1 : -1),
-  );
-  const [remove, change] = useState(false),
-    [include, carry] = useState(true);
-  const [review, show] = useState<Record<string, string>>();
+export const emptyDraft = {
+  remove: false,
+  day: "Any day",
+  time: "Any time",
+  visitor: "",
+  email: "",
+  notes: "",
+};
+type Draft = typeof emptyDraft;
+export function Visit({
+  draft,
+  update,
+}: {
+  draft: Draft;
+  update: (draft: Draft) => void;
+}) {
+  const { id: shade, shape, finish, link } = useSample();
+  const id = numberParam("service", services.length, shade >= 0 ? 1 : -1);
   const x = services[id];
   const nail = x && x.group !== "Beauty";
-  const colour = nail && id > 0 && shade >= 0;
-  const sample = colour
+  const colour = nail && id > 0;
+  const toes = x?.group === "Pedicures";
+  const showTip = colour && shade >= 0;
+  const extra = nail && draft.remove;
+  const total = x ? x.price + (extra ? 15 : 0) : 0;
+  const minutes = x ? x.time + (extra ? 20 : 0) : 0;
+  const [review, show] = useState(false);
+  const [checked, validate] = useState(false);
+  const fields = useRef<HTMLFormElement>(null);
+  const errors = {
+    service: !x ? "Choose a treatment to preview your visit." : "",
+    visitor: !draft.visitor.trim() ? "Enter a fictional name." : "",
+    email: !draft.email.trim()
+      ? "Enter a demo email."
+      : !/^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/.test(draft.email.trim())
+        ? "Use an address like alex@example.com."
+        : "",
+  };
+  function feedback(name: keyof typeof errors) {
+    return checked && errors[name] ? (
+      <small className="error" id={name + "-error"}>
+        {errors[name]}
+      </small>
+    ) : null;
+  }
+  function validation(name: keyof typeof errors) {
+    const invalid = checked && !!errors[name];
+    return {
+      required: true,
+      "aria-invalid": invalid,
+      "aria-describedby": invalid ? name + "-error" : undefined,
+    };
+  }
+  function change(patch: Partial<Draft>) {
+    update({ ...draft, ...patch });
+  }
+  function editQuery(key: "service" | "shade", value: string) {
+    const q = new URLSearchParams(location.search);
+    if (key === "shade") {
+      if (x) q.set("service", String(id));
+      for (const k of ["shade", "finish", "shape"]) q.delete(k);
+    } else q.set(key, value);
+    history.replaceState(
+      history.state,
+      "",
+      location.pathname + (q.size ? "?" + q : ""),
+    );
+    dispatchEvent(new Event("sample"));
+  }
+  function toggle(next: boolean) {
+    show(next);
+    window.scrollTo({ top: 0, behavior: "instant" });
+    requestAnimationFrame(() =>
+      document.querySelector("h1")?.focus({ preventScroll: true }),
+    );
+  }
+  const tip = showTip ? (
+    <Tip id={shade} finish={finish} shape={toes ? 1 : shape} />
+  ) : (
+    <Mark />
+  );
+  const sample = showTip
     ? [
         shades[shade][0],
-        finishes[numberParam("finish", 3)],
-        x.group !== "Pedicures" ? shapes[numberParam("shape", 3)] : null,
-      ]
-        .filter(Boolean)
-        .join(" · ")
+        finishes[finish],
+        ...(toes ? [] : [shapes[shape]]),
+      ].join(" · ")
     : "";
-  const total =
-    x &&
-    x.time +
-      (remove && nail ? 20 : 0) +
-      " min · $" +
-      (x.price + (remove && nail ? 15 : 0)) +
-      " USD";
-  function focusTitle() {
-    requestAnimationFrame(() => document.querySelector("h1")?.focus());
-  }
+  const currentService = id >= 0 ? "?service=" + id : "";
   return (
-    <section className="visit">
+    <section className={"visit" + (review ? " reviewing" : "")}>
       <div className="consult">
         <h1 tabIndex={-1}>{review ? "Your enquiry" : "Appointments"}</h1>
         <p>
-          <b>Portfolio demonstration only.</b> Use fictional details. Nothing is
-          sent to a salon and no appointment is reserved.
+          <b>Portfolio demonstration only.</b>{" "}
+          {review
+            ? "This is a preview. Nothing was sent and no appointment was booked."
+            : "Use fictional details. Nothing is sent or reserved."}
         </p>
       </div>
-      <aside className="slip" aria-live="polite">
-        <div className="chip">
-          {colour && include ? (
-            <Tip
-              id={shade}
-              finish={numberParam("finish", 3)}
-              shape={x.group === "Pedicures" ? 1 : numberParam("shape", 3)}
-            />
-          ) : (
-            <Mark />
-          )}
-        </div>
-        <div>
-          <h2>{x?.name || "Your visit"}</h2>
-          {colour && include && <p>{sample}</p>}
-          {nail && remove && <p>Includes gel removal</p>}
-          <strong>{total || "Choose a treatment for timing and price."}</strong>
-        </div>
-      </aside>
-      <form
-        hidden={!!review}
-        autoComplete="off"
-        onSubmit={(e) => {
-          e.preventDefault();
-          show(
-            Object.fromEntries(new FormData(e.currentTarget)) as Record<
-              string,
-              string
-            >,
-          );
-          focusTitle();
-          window.scrollTo({ top: 0, behavior: "instant" });
-        }}
-      >
-        <label>
-          Treatment
-          <select
-            required
-            value={id < 0 ? "" : id}
-            onChange={(e) =>
-              set(e.target.value === "" ? -1 : Number(e.target.value))
+      {!review && (
+        <form
+          id="plan"
+          ref={fields}
+          autoComplete="off"
+          noValidate
+          onSubmit={(e) => {
+            e.preventDefault();
+            validate(true);
+            if (Object.values(errors).some(Boolean)) {
+              requestAnimationFrame(() =>
+                fields.current
+                  ?.querySelector<HTMLElement>("[aria-invalid=true]")
+                  ?.focus(),
+              );
+              return;
             }
-          >
-            <option value="">Select a treatment</option>
-            {groups.map((g) => (
-              <optgroup label={g} key={g}>
-                {services.map(
-                  (v, i) =>
-                    v.group === g && (
-                      <option key={i} value={i}>
-                        {v.name} · ${v.price}
-                      </option>
-                    ),
+            toggle(true);
+          }}
+        >
+          <fieldset>
+            <legend>Your treatment *</legend>
+            <a
+              className="compare-menu textlink"
+              href={
+                link("/treatments") + (x ? "#" + x.group.replace(" ", "-") : "")
+              }
+            >
+              Compare treatments <Arrow />
+            </a>
+            <label>
+              <span className="sr">Treatment (required)</span>
+              <select
+                name="service"
+                {...validation("service")}
+                value={x ? id : ""}
+                onChange={(e) => editQuery("service", e.target.value)}
+              >
+                <option value="" disabled>
+                  Choose a treatment
+                </option>
+                {groups.map((g) => (
+                  <optgroup label={g} key={g}>
+                    {services.map(
+                      (v, i) =>
+                        v.group === g && (
+                          <option key={i} value={i}>
+                            {v.name} · ${v.price}
+                          </option>
+                        ),
+                    )}
+                  </optgroup>
+                ))}
+              </select>
+              {feedback("service")}
+            </label>
+            {nail && (
+              <label className="check">
+                <input
+                  type="checkbox"
+                  checked={draft.remove}
+                  onChange={(e) => change({ remove: e.target.checked })}
+                />
+                Remove existing gel <span>+20 min · $15</span>
+              </label>
+            )}
+            {(colour || shade >= 0) && (
+              <div className="preference">
+                {showTip && <span className="mini-tip">{tip}</span>}
+                <a
+                  className="textlink"
+                  href={link("/colour-atelier" + currentService)}
+                >
+                  {!colour
+                    ? "Edit saved look"
+                    : showTip
+                      ? "Edit " + shades[shade][0]
+                      : "Choose a colour (optional)"}{" "}
+                  <Arrow />
+                </a>
+                {shade >= 0 && (
+                  <button
+                    type="button"
+                    className="remove"
+                    onClick={() => editQuery("shade", "")}
+                  >
+                    Remove look
+                  </button>
                 )}
-              </optgroup>
-            ))}
-          </select>
-        </label>
-        {nail && (
-          <label className="check">
-            <input
-              type="checkbox"
-              checked={remove}
-              onChange={(e) => change(e.target.checked)}
-            />
-            Remove existing gel (+20 min, $15)
-          </label>
-        )}
-        {colour && (
-          <label className="check">
-            <input
-              type="checkbox"
-              checked={include}
-              onChange={(e) => carry(e.target.checked)}
-            />
-            <Tip
-              id={shade}
-              finish={numberParam("finish", 3)}
-              shape={x.group === "Pedicures" ? 1 : numberParam("shape", 3)}
-            />
-            {sample}
-          </label>
-        )}
-
-        <div className="pair">
-          <label>
-            Preferred day
-            <select name="day">
-              {[
-                "Any day",
-                "Tuesday",
-                "Wednesday",
-                "Thursday",
-                "Friday",
-                "Saturday",
-              ].map((d) => (
-                <option key={d}>{d}</option>
+              </div>
+            )}
+            {x && (!colour || (toes && showTip)) && (
+              <p className="hint">
+                {!nail
+                  ? "Brow treatments don’t include nail preferences or gel removal."
+                  : !colour
+                    ? "A bare manicure includes shaping and buffing without polish."
+                    : "Pedicures use your shade and finish only."}{" "}
+                {shade >= 0 &&
+                  (!colour
+                    ? "Your look is saved separately."
+                    : "Your nail shape is saved for manicures.")}
+              </p>
+            )}
+          </fieldset>
+          <fieldset>
+            <legend>When suits you?</legend>
+            <p className="hint">Studio hours · {hours}</p>
+            <div className="pair">
+              <label>
+                Preferred day
+                <select
+                  name="day"
+                  value={draft.day}
+                  onChange={(e) => change({ day: e.target.value })}
+                >
+                  {["Any day", ...studio.days].map((d) => (
+                    <option key={d}>{d}</option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                Preferred time
+                <select
+                  name="time"
+                  value={draft.time}
+                  onChange={(e) => change({ time: e.target.value })}
+                >
+                  <option>Any time</option>
+                  {studio.windows.map((w) => (
+                    <option key={w.name} value={w.name}>
+                      {w.name} · {w.start}–{w.end}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
+            <label>
+              Preferences (optional)
+              <textarea
+                name="notes"
+                value={draft.notes}
+                onChange={(e) => change({ notes: e.target.value })}
+                rows={2}
+                maxLength={500}
+                placeholder="Design ideas or anything we should know"
+              />
+            </label>
+          </fieldset>
+          <fieldset>
+            <legend>Demo contact</legend>
+            <div className="pair">
+              {(["visitor", "email"] as const).map((k) => (
+                <label key={k}>
+                  {k === "visitor" ? "Demo name *" : "Demo email *"}
+                  <input
+                    type={k === "visitor" ? "text" : "email"}
+                    name={k}
+                    {...validation(k)}
+                    value={draft[k]}
+                    maxLength={k === "visitor" ? 60 : 120}
+                    onChange={(e) => change({ [k]: e.target.value })}
+                    placeholder={
+                      k === "visitor" ? "Alex Lee" : "alex@example.com"
+                    }
+                  />
+                  {feedback(k)}
+                </label>
               ))}
-            </select>
-          </label>
-          <label>
-            Time of day
-            <select name="time">
-              {["Any time", "Morning", "Afternoon", "Evening"].map((d) => (
-                <option key={d}>{d}</option>
-              ))}
-            </select>
-          </label>
+            </div>
+            <p className="hint">* Required · Use a fictional name and email.</p>
+          </fieldset>
+        </form>
+      )}
+      <aside
+        className="slip"
+        aria-live="polite"
+        aria-atomic="true"
+        aria-label="Appointment summary"
+      >
+        <div className="summary-head">
+          <div className="chip">{tip}</div>
+          <div>
+            <h2>{x?.name || "Your visit"}</h2>
+            <p>
+              {sample ||
+                (colour
+                  ? "Colour undecided"
+                  : !x
+                    ? "Select a treatment for an estimate."
+                    : x.group)}
+            </p>
+          </div>
         </div>
-        <label>
-          Preferences (optional)
-          <textarea
-            name="notes"
-            rows={2}
-            maxLength={500}
-            placeholder="Shape, shade or design ideas"
-          />
-        </label>
-        <div className="pair">
-          <label>
-            Demo name
-            <input
-              name="visitor"
-              placeholder="Alex Lee"
-              required
-              maxLength={60}
-              pattern=".*\S.*"
-            />
-          </label>
-          <label>
-            Demo email
-            <input
-              type="email"
-              name="email"
-              placeholder="alex@example.com"
-              required
-              maxLength={120}
-            />
-          </label>
-        </div>
-        {x && (
-          <p className="due">
-            {x.name} · {total}
-          </p>
-        )}
-        <button className="action">
-          Preview enquiry <Arrow />
-        </button>
-      </form>
-      {review && (
+        <dl>
+          <div>
+            <dt>Day &amp; time</dt>
+            <dd>
+              {draft.day} · {draft.time}
+            </dd>
+          </div>
+          {x && (
+            <>
+              <div>
+                <dt>Duration</dt>
+                <dd>{minutes} min</dd>
+              </div>
+              <div>
+                <dt>Base price</dt>
+                <dd>${x.price}</dd>
+              </div>
+              {extra && (
+                <div>
+                  <dt>Gel removal · 20 min</dt>
+                  <dd>+$15</dd>
+                </div>
+              )}
+              <div className="estimate">
+                <dt>Estimated total</dt>
+                <dd>${total} USD</dd>
+              </div>
+            </>
+          )}
+        </dl>
+        <small>Illustrative pricing only.</small>
+      </aside>
+      {review ? (
         <article>
-          <h2>Visit preferences</h2>
+          <h2>Contact details</h2>
           <p>
-            {review.day} · {review.time}
-          </p>
-          <p>{review.notes}</p>
-          <p>
-            {review.visitor}
+            {draft.visitor.trim()}
             <br />
-            {review.email}
+            {draft.email.trim()}
           </p>
-          <p>Preview complete. No booking was made.</p>
-          <button
-            className="action"
-            onClick={() => {
-              window.scrollTo({ top: 0, behavior: "instant" });
-              show(undefined);
-              focusTitle();
+          {draft.notes.trim() && (
+            <>
+              <h2>Preferences</h2>
+              <p>{draft.notes.trim()}</p>
+            </>
+          )}
+          <button className="action" onClick={() => toggle(false)}>
+            <Arrow angle={180} /> Edit enquiry
+          </button>
+          <a
+            className="textlink"
+            href="/appointments"
+            onClick={(e) => {
+              if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey)
+                update(emptyDraft);
             }}
           >
-            Edit details
-          </button>{" "}
-          <a className="textlink" href="/appointments">
             Start over <Arrow />
           </a>
         </article>
+      ) : (
+        <button type="submit" form="plan" className="action preview">
+          Preview enquiry <Arrow />
+        </button>
       )}
     </section>
   );

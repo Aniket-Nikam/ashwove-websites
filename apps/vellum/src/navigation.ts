@@ -57,12 +57,30 @@ export function useNavigation() {
       const key = ++sequence;
       active?.skipTransition();
       const y = back ? history.state?.y : undefined;
+      // Return to a page without restoring an outdated copy of the look or treatment.
+      if (back) {
+        const last = new URL(path, location.origin);
+        for (const field of ["shade", "shape", "finish", "service"]) {
+          const value = last.searchParams.get(field);
+          if (value === null) url.searchParams.delete(field);
+          else url.searchParams.set(field, value);
+        }
+      }
+      const headingPair =
+        (page === 1 || page === 4) &&
+        !!document.querySelector(".visit,.treat") &&
+        scrollY < 30 &&
+        !url.hash &&
+        !y &&
+        !document.querySelector("header.open");
+
       const mount = () => {
         if (key !== sequence) return;
         if (!back) {
           remember();
           history.pushState({}, "", url);
         }
+        if (back) history.replaceState(history.state, "", url);
         path = location.pathname + location.search;
         flushSync(() => render({ page, key }));
         const anchor = document.getElementById(url.hash.slice(1));
@@ -81,12 +99,13 @@ export function useNavigation() {
           page === 4 &&
           url.searchParams.has("shade");
         document.documentElement.classList.toggle("carry", carry);
+        document.documentElement.classList.toggle("pairing", headingPair);
         const transition = (active = document.startViewTransition(mount));
         transition.ready.catch(() => {});
         transition.finished.finally(() => {
           if (active === transition) {
             active = undefined;
-            document.documentElement.classList.remove("carry");
+            document.documentElement.classList.remove("carry", "pairing");
           }
         });
       };
@@ -119,6 +138,18 @@ export function useNavigation() {
         return;
       }
       e.preventDefault();
+      if (
+        url.href === location.href &&
+        a.closest("header,footer") &&
+        !document.querySelector("header.open")
+      ) {
+        active?.skipTransition();
+        window.scrollTo({
+          top: 0,
+          behavior: reduced.matches ? "instant" : "smooth",
+        });
+        return;
+      }
       go(url);
     }
     function pop() {
