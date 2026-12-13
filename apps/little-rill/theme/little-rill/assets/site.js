@@ -23,17 +23,13 @@
     updateMotion();
     reducedMotion.addEventListener('change', updateMotion);
 
-    function animateIllustration(scene) {
-        scene.querySelector('figure')?.classList.add('is-image-awake');
-    }
-
     const sparkleLayer = document.createElement('div');
     sparkleLayer.className = 'sparkle-layer';
     sparkleLayer.setAttribute('aria-hidden', 'true');
     document.body.append(sparkleLayer);
     const sparkleColours = ['#f4d476', '#e99078', '#7ea565', '#79b6cb'];
 
-    function sparkleAt(x, y, count = 8) {
+    function sparkleAt(x, y, count = 8, elapsed = 0) {
         if (!motionAllowed()) return;
         for (let index = 0; index < count; index++) {
             while (sparkleLayer.childElementCount >= 32) {
@@ -58,6 +54,7 @@
                 { opacity: .9, transform: `translate(calc(-50% + ${dx * .7}px), calc(-50% + ${dy * .7}px)) rotate(55deg) scale(.9)`, offset: .6 },
                 { opacity: 0, transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy + 10}px)) rotate(100deg) scale(.2)` },
             ], { duration: 720, delay: (index % 3) * 25, fill: 'backwards', easing: 'ease-out' });
+            if (effect && elapsed) effect.currentTime = elapsed;
             if (effect) effect.finished.catch(() => {}).finally(() => spark.remove());
             else spark.remove();
         }
@@ -79,28 +76,39 @@
     document.addEventListener('pointerdown', event => {
         if (event.pointerType === 'mouse' && event.target.closest(playfulControls)) petReaction('pressed', 350);
     });
+    // Reuse the original four paper stars on action buttons and book tabs.
+    // Leave text navigation, summaries and the visit receipt to their own feedback.
+    const starKey = 'little-rill:button-stars';
     document.addEventListener('click', event => {
-        const control = event.target.closest('button, a[href], summary');
-        if (control?.matches('.visit-form button[type=submit], .visit-reset')) return;
-        if (!control || control.disabled || control.getAttribute('aria-disabled') === 'true') return;
-        const bounds = control.getBoundingClientRect();
-        const x = event.detail ? event.clientX : bounds.left + bounds.width / 2;
-        const y = event.detail ? event.clientY : bounds.top + bounds.height / 2;
+        const button = event.target.closest('.button, .wp-block-button__link, .day-tab, .menu-toggle, .footer-return');
+        if (!button || !motionAllowed() || button.matches(':disabled,[aria-disabled=true],.visit-reset,[type=submit]')) return;
+        const rect = button.getBoundingClientRect();
+        const x = event.detail ? event.clientX : rect.left + rect.width / 2;
+        const y = event.detail ? event.clientY : rect.top + rect.height / 2;
         sparkleAt(x, y);
         petReaction('pressed');
-        if (control.tagName !== 'SUMMARY') {
-            animate(control, [
-                { transform: 'scale(1) rotate(0deg)' },
-                { transform: 'scale(.96) rotate(-1deg)', offset: .3 },
-                { transform: 'scale(1.025) rotate(.6deg)', offset: .65 },
-                { transform: 'scale(1) rotate(0deg)' },
-            ], { duration: 420, easing: 'ease-out' });
-        }
+        if (!button.href || event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || button.target) return;
+        const target = new URL(button.href);
+        if (target.origin !== location.origin || target.pathname === location.pathname) return;
+        try {
+            sessionStorage.setItem(starKey, JSON.stringify({path:target.pathname,x,y,time:Date.now()}));
+        } catch { /* Storage is optional. The originating page already responded. */ }
     });
+    // A native navigation replaces the document. Continue only the unspent
+    // portion of that same burst on an independent, pointer-transparent layer.
+    try {
+        const burst = JSON.parse(sessionStorage.getItem(starKey));
+        sessionStorage.removeItem(starKey);
+        if (burst?.path === location.pathname) {
+            const age = Date.now() - burst.time;
+            if (age >= 0 && age < 770) sparkleAt(burst.x, burst.y, 8, age);
+        }
+    } catch { /* Private browsing can disable session storage. */ }
 
     const menuButton = document.querySelector('.menu-toggle');
     const navigation = document.querySelector('.primary-navigation');
-    const smallScreen = window.matchMedia('(max-width: 900px)');
+    const smallScreen = window.matchMedia('(max-width: 959px)');
+    document.documentElement.classList.add('has-menu');
 
     let menuOpen = false;
     let menuScroll = 0;
@@ -192,39 +200,198 @@
         }
         setTabOrientation();
 
+        const spread = day.querySelector('.day-experience');
+        const status = day.querySelector('.day-status') || document.createElement('p');
+        status.className = 'day-status';
+        status.setAttribute('role', 'status');
+        status.setAttribute('aria-live', 'polite');
+        status.setAttribute('aria-atomic', 'true');
+        const pictures = scenes.map(scene => ({image: scene.querySelector('img'), state: 'idle', promise: null}));
         let activeIndex = -1;
-        const pageEffects = new Set();
-        function activate(index, moveFocus = false) {
-            if (index === activeIndex) {
-                animateIllustration(scenes[index]);
-                if (moveFocus) tabs.children[index].focus();
-                return;
-            }
-            for (const effect of pageEffects) effect.cancel();
-            pageEffects.clear();
-            const previous = scenes[activeIndex];
+        let requestedIndex = 0;
+        let requestVersion = 0;
+        let turning = null;
+        day.dataset.dayState = 'opening';
+
+        // Decode the actual responsive image element, not a detached image whose
+        // cached source may differ. A failed request is retryable on the next press.
+        function preparePicture(index, retry = false) {
+            const picture = pictures[index];
+            if (picture.state === 'ready') return Promise.resolve();
+            if (picture.state === 'loading') return picture.promise;
+            if (picture.state === 'failed' && !retry) return picture.promise;
+            const image = picture.image;
+            const failed = picture.state === 'failed';
+            picture.state = 'loading';
+            image.loading = 'eager';
+            image.fetchPriority = index === 0 || index === requestedIndex ? 'high' : 'low';
+            picture.promise = new Promise((resolve, reject) => {
+                const cleanup = () => {
+                    image.removeEventListener('load', loaded);
+                    image.removeEventListener('error', broken);
+                };
+                const broken = () => { cleanup(); reject(new Error('Scene illustration unavailable')); };
+                const loaded = () => {
+                    cleanup();
+                    if (!image.naturalWidth) return reject(new Error('Scene illustration unavailable'));
+                    const decoded = image.decode ? image.decode() : Promise.resolve();
+                    decoded.then(resolve, reject);
+                };
+                image.addEventListener('load', loaded, {once: true});
+                image.addEventListener('error', broken, {once: true});
+                if (failed) {
+                    const source = image.getAttribute('src');
+                    image.removeAttribute('src');
+                    image.setAttribute('src', source);
+                } else if (image.complete) {
+                    loaded();
+                }
+            }).then(() => { picture.state = 'ready'; }, error => {
+                picture.state = 'failed';
+                throw error;
+            });
+            return picture.promise;
+        }
+
+        reducedMotion.addEventListener('change', () => {
+            if (!motionAllowed()) turning?.finish();
+        });
+
+        function updateTabs(pending = -1) {
+            [...tabs.children].forEach((tab, index) => {
+                tab.setAttribute('aria-selected', String(index === activeIndex));
+                tab.tabIndex = index === requestedIndex ? 0 : -1;
+                tab.toggleAttribute('data-pending', index === pending);
+                tab.setAttribute('aria-busy', String(index === pending));
+                tab.querySelector('.day-marker').textContent = index === pending ? '…' : index === activeIndex ? '−' : '+';
+            });
+        }
+
+        function showScene(index, pending = -1) {
             scenes.forEach((scene, sceneIndex) => {
                 const selected = index === sceneIndex;
                 scene.hidden = !selected;
                 scene.inert = !selected;
                 scene.setAttribute('aria-hidden', String(!selected));
-                const tab = tabs.children[sceneIndex];
-                tab.setAttribute('aria-selected', String(selected));
-                tab.tabIndex = selected ? 0 : -1;
-                tab.querySelector('.day-marker').textContent = selected ? '−' : '+';
             });
             activeIndex = index;
-            if (previous) animateIllustration(scenes[index]);
-            if (previous) {
-                const effect=animate(scenes[index].querySelector('figure'),[{clipPath:'inset(0 10% 0 0)',transform:'perspective(1000px) rotateY(8deg) rotate(-.8deg) scale(.99)'},{clipPath:'inset(0 0% 0 0)',transform:'rotate(0deg) scale(1)'}],{duration:340,easing:'cubic-bezier(.2,.7,.25,1)'});
-                if(effect)pageEffects.add(effect);
-            }
-            if (moveFocus) {
-                tabs.children[index].focus();
-            }
+            day.classList.remove('day-awaiting-picture');
+            day.dataset.dayState = 'ready';
+            day.dataset.dayScene = scenes[index].id;
+            spread.setAttribute('aria-busy', String(pending >= 0));
+            updateTabs(pending);
+
         }
 
-        scenes.forEach(scene=>scene.querySelectorAll('img').forEach(image=>{image.loading='eager';image.decode?.().catch(()=>{});}));
+        function turnLeaf(index) {
+            const previous = scenes[activeIndex], next = scenes[index];
+            const backwards = index < activeIndex;
+            // A leaf is the earlier illustration on its front and the later
+            // reading page on its back. Its hinge never changes sides.
+            const narrow = matchMedia('(max-width: 700px)').matches;
+            const earlier = backwards ? next : previous;
+            const later = backwards ? previous : next;
+            const assembly = document.createElement('div');
+            assembly.className = 'leaf-assembly';
+            assembly.inert = true;
+            assembly.setAttribute('aria-hidden','true');
+            const sheet = document.createElement('div');
+            sheet.className = 'turning-leaf';
+            function surface(parent, scene, name) {
+                const panel = document.createElement('div');
+                panel.className = 'leaf-face ' + name;
+                const copy = scene.cloneNode(true);
+                copy.hidden = false;
+                copy.removeAttribute('id');
+                copy.removeAttribute('role');
+                copy.removeAttribute('tabindex');
+                copy.removeAttribute('aria-labelledby');
+                for (const item of copy.querySelectorAll('[id]')) item.removeAttribute('id');
+                copy.querySelector('figure').style.borderRadius = getComputedStyle(scene.querySelector('figure')).borderRadius;
+                panel.append(copy);
+                parent.append(panel);
+            }
+            // The unprinted lining prevents the next drawing from appearing
+            // beside the old text. On phones each face is a complete activity.
+            if (narrow) surface(assembly, later, 'under-left');
+            surface(sheet, earlier, 'recto');
+            if (!narrow) surface(sheet, later, 'verso');
+            assembly.append(sheet);
+            spread.append(assembly);
+            let resolve, frame;
+            const done = new Promise(end => { resolve = end; });
+            const start = performance.now();
+            const arc = narrow ? 107 : 180;
+            function commit() {
+                if (activeIndex === index) return;
+                showScene(index, requestedIndex === index ? -1 : requestedIndex);
+            }
+            function finish() {
+                cancelAnimationFrame(frame);
+                commit();
+                assembly.remove();
+                turning = null;
+                resolve();
+            }
+            function paint(now) {
+                const t = Math.min(1, Math.max(0, (now - start) / 620));
+                const progress = .5 - .5 * Math.cos(Math.PI * t);
+                const angle = arc * (backwards ? 1 - progress : progress);
+                // Update both stationary pages and the selected tab in the same
+                // paint as the change of face. Never splice two different turns.
+                // A phone turns the entire illustrated page. Its under-page
+                // dominates once the projected sheet covers less than half.
+                const crossover = narrow ? 65 : 90;
+                if (backwards ? angle < crossover : angle >= crossover) commit();
+                assembly.classList.toggle('show-verso', angle >= 90);
+                sheet.style.transform = 'rotateY(' + angle + 'deg)';
+                const curl = Math.sin(Math.PI * progress);
+                sheet.style.setProperty('--curl', 11 * curl + '%');
+                sheet.style.setProperty('--shade', String(.46 * curl));
+                if (t < 1) frame = requestAnimationFrame(paint);
+                else finish();
+            }
+            turning = {done, finish};
+            paint(start);
+        }
+
+        async function activate(index, moveFocus = false) {
+            const version = ++requestVersion;
+            requestedIndex = index;
+            if (moveFocus) tabs.children[index].focus({preventScroll: true});
+            if (turning) {
+                updateTabs(index);
+                spread.setAttribute('aria-busy', 'true');
+                await turning.done;
+                if (version !== requestVersion) return;
+            }
+            if (index === activeIndex) {
+                status.textContent = '';
+                spread.setAttribute('aria-busy', 'false');
+                updateTabs();
+                return;
+            }
+            updateTabs(index);
+            status.textContent = `Opening ${labels[index]}…`;
+            spread.setAttribute('aria-busy', 'true');
+            pictures[index].image.fetchPriority = 'high';
+            try {
+                if (pictures[index].state !== 'ready') await preparePicture(index, true);
+                if (version !== requestVersion) return;
+                status.textContent = '';
+                if (activeIndex >= 0 && motionAllowed()) turnLeaf(index);
+                else showScene(index);
+            } catch {
+                if (version !== requestVersion) return;
+                spread.setAttribute('aria-busy', 'false');
+                status.textContent = `${labels[index]} unavailable. Select to retry.`;
+                updateTabs();
+                // If the very first picture fails, show an available decoded
+                // spread instead of an empty frame. Never override a newer request.
+                const available = pictures.findIndex(picture => picture.state === 'ready');
+                if (activeIndex < 0 && available >= 0) showScene(available);
+            }
+        }
         scenes.forEach((scene, index) => {
             const tab = document.createElement('button');
             tab.type = 'button';
@@ -251,48 +418,55 @@
             });
             tabs.append(tab);
         });
-        day.querySelector('.day-heading').append(tabs);
-        activate(0);
-    }
-
-    const hero = document.querySelector('.hero');
-    if (hero) {
-        const copy = hero.querySelector('.hero-copy');
-        [...copy.children].forEach((element, index) => {
-            animate(element, [
-                { opacity: 0, transform: 'translateY(24px)' },
-                { opacity: 1, transform: 'translateY(0)' },
-            ], { duration: 780, delay: 100 + index * 100, fill: 'backwards', easing: 'cubic-bezier(.2,.7,.2,1)' });
+        // Only deliberate horizontal gestures turn a leaf. Preserve vertical scroll and zoom.
+        let start;
+        spread.addEventListener('pointerdown', event => {
+            start = event.pointerType === 'touch' && event.isPrimary ? event : null;
         });
-        animate(hero.querySelector('.hero-art'), [
-            { opacity: 0 },
-            { opacity: 1 },
-        ], { duration: 1200, easing: 'cubic-bezier(.2,.7,.2,1)' });
+        spread.addEventListener('pointercancel', () => { start = null; });
+        spread.addEventListener('pointerup', event => {
+            const origin = start;
+            start = null;
+            if (!origin || origin.pointerId !== event.pointerId || activeIndex < 0) return;
+            const dx = origin.clientX - event.clientX;
+            if (Math.abs(dx) < Math.max(42, Math.abs(origin.clientY - event.clientY) * 1.6)) return;
+            const target = requestedIndex + Math.sign(dx);
+            if (scenes[target]) activate(target);
+        });
+        day.querySelector('.day-heading').append(tabs);
+        day.querySelector('.day-heading').append(status);
+        scenes.forEach(scene => { scene.hidden = true; scene.inert = true; scene.setAttribute('aria-hidden', 'true'); });
+        pictures.forEach((picture, index) => preparePicture(index).then(() => {
+            if (activeIndex < 0 && index === 0 && requestedIndex !== 0 && pictures[requestedIndex].state === 'loading') {
+                // An early request must not suppress the opening picture when it
+                // becomes ready. Show it while retaining the user's pending choice.
+                showScene(0, requestedIndex);
+            } else if (activeIndex < 0 && pictures[requestedIndex].state === 'failed') showScene(index);
+        }).catch(() => {}));
+        activate(0);
     }
 
     if ('IntersectionObserver' in window) {
         const observer = new IntersectionObserver(entries => {
             for (const entry of entries) {
                 if (!entry.isIntersecting) continue;
-                if (entry.target.matches('.day-experience')) {
-                    const current = entry.target.querySelector('.day-scene:not([hidden])');
-                    if (current) animateIllustration(current);
+                const note = entry.target.matches('.spaces-copy, .chapter-copy, figcaption, .visit-postcard');
+                if (entry.boundingClientRect.top > innerHeight * .36) {
+                    const tilt = entry.target.closest('.chapter-blue') ? '-2deg' : '2deg';
+                    animate(entry.target, [
+                        {translate: note ? '0 18px' : '0 12px', rotate: note ? tilt : '0deg'},
+                        {translate: '0 0', rotate: '0deg'},
+                    ], { duration: note ? 520 : 380, easing: 'cubic-bezier(.2,.7,.2,1)' });
                 }
-                const isPaperNote = entry.target.matches('.spaces-copy');
-                const restingTilt = window.matchMedia('(max-width: 650px)').matches ? 0 : 1;
-                animate(entry.target, [
-                    { opacity: 0, transform: isPaperNote ? 'translateY(24px) rotate(4deg)' : 'translateY(28px)' },
-                    { opacity: 1, transform: isPaperNote ? `translateY(0) rotate(${restingTilt}deg)` : 'translateY(0)' },
-                ], { duration: isPaperNote ? 900 : 750, easing: 'cubic-bezier(.2,.7,.2,1)' });
                 observer.unobserve(entry.target);
             }
         }, { threshold: .18 });
-        for (const section of document.querySelectorAll('.philosophy, .day-experience, .programme-heading, .spaces-copy, .parent-heading, .visit-copy')) {
+        for (const section of document.querySelectorAll('.philosophy, .programme-heading, .spaces-copy, .parent-heading, .visit-copy, .chapter-copy, .story-spread figcaption, .visit-postcard')) {
             observer.observe(section);
         }
     }
 
-    for (const disclosure of document.querySelectorAll('.wp-block-details')) {
+    for (const disclosure of document.querySelectorAll('.wp-block-details, .admissions-chapter, .garden-prompt')) {
         const summary = disclosure.querySelector('summary');
         let requestedOpen = disclosure.open;
         let disclosureEffect = null;
@@ -323,14 +497,14 @@
             const effect = animate(disclosure, [
                 { height: `${initialHeight}px` },
                 { height: `${finalHeight}px` },
-            ], { duration: 520, easing: 'cubic-bezier(.22,.8,.22,1)' });
+            ], { duration: 325, easing: 'cubic-bezier(.22,.8,.22,1)' });
             disclosureEffect = effect;
             if (requestedOpen) {
                 for (const content of disclosure.querySelectorAll(':scope > :not(summary)')) {
                     animate(content, [
                         { opacity: 0, transform: 'translateY(-10px) rotate(-.4deg)' },
                         { opacity: 1, transform: 'translateY(0) rotate(0deg)' },
-                    ], { duration: 420, delay: 90, fill: 'backwards', easing: 'ease-out' });
+                    ], { duration: 230, delay: 15, fill: 'backwards', easing: 'ease-out' });
                 }
             }
             const finishDisclosure = () => {
@@ -427,7 +601,7 @@
             fieldError('programme');
             fieldError('visit_preference');
             updateVisitPreview(false);
-            programmeSelect?.focus({ preventScroll: true });
+            programmeSelect?.focus();
         });
         if (submit && programmeSelect && window.fetch && visitForm.dataset.visitEndpoint) {
           visitForm.noValidate = true;
@@ -440,7 +614,7 @@
             fieldError('visit_preference', timeMissing ? 'Choose a morning or afternoon visit.' : '');
             if (programmeMissing || timeMissing) {
                 feedback.hidden = true;
-                (programmeMissing ? programmeSelect : visitForm.querySelector('[name="visit_preference"]')).focus({ preventScroll: true });
+                (programmeMissing ? programmeSelect : visitForm.querySelector('[name="visit_preference"]')).focus();
                 return;
             }
             const payload = new FormData(visitForm);
@@ -470,12 +644,12 @@
                     sparkleAround(submit, 12);
                     animate(feedback, [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'translateY(0)' }], { duration: 480, easing: 'ease-out' });
                 }
-                feedback.focus({ preventScroll: true });
+                feedback.focus();
             } catch {
                 feedback.textContent = 'We couldn’t complete the sample request. Your choices are still here. Please try again.';
                 feedback.className = 'form-result error';
                 feedback.hidden = false;
-                feedback.focus({ preventScroll: true });
+                feedback.focus();
             } finally {
                 clearTimeout(timeout);
                 submitting = false;
@@ -490,7 +664,7 @@
 
     const result = document.querySelector('#visit-result');
     if (result && !result.hidden && window.location.hash === '#visit-form') {
-        result.focus({ preventScroll: true });
+        result.focus();
         if (result.classList.contains('success')) {
             petReaction('celebrating', 1400);
             animate(result, [
@@ -512,5 +686,5 @@
             if(!preference.matches)entry.target.animate([{opacity:.35,translate:'0 18px'},{opacity:1,translate:'0 0'}],{duration:650,easing:'ease-out'});
         }
     }),{threshold:.1});
-    document.querySelectorAll('.spaces-art,.day-scene figure').forEach(el=>observer.observe(el));
+    document.querySelectorAll('.spaces-art').forEach(el=>observer.observe(el));
 })();

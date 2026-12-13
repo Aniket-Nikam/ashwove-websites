@@ -1,0 +1,177 @@
+/* Secondary chapters of the existing paper garden. No homepage selectors. */
+.rill-inner{--chapter-rust:#9a482c;--chapter-sage:#e6edda}
+.rill-inner h1,.rill-inner h2{text-wrap:balance}
+
+.rill-inner .story-title{padding-block:42px 46px}
+.rill-inner .story-title h1{max-width:16ch}
+
+.rill-inner .editable-story>.story-spread{padding-block:clamp(38px,5vw,72px);gap:clamp(28px,5vw,72px)}
+.rill-inner .story-spread img{aspect-ratio:1.25;border-radius:42% 47% 12px 12px / 20% 24% 12px 12px;animation:none;display:block}
+.rill-inner .story-spread:nth-child(even) img{border-radius:12px 12px 42% 5% / 12px 12px 20% 4%}
+.rill-inner .story-spread .story-copy{max-width:49ch}
+.rill-inner .story-copy h2{font-size:clamp(34px,3.7vw,52px);max-width:18ch}
+.rill-inner .story-copy p{margin-block:18px}
+.rill-inner .story-copy>p:last-child{margin-bottom:0}
+.rill-inner .story-spread figcaption{padding-left:4px;color:var(--body);font-size:15px;margin-top:13px}
+.rill-inner .story-note{position:relative;max-width:none;padding:64px max(var(--space),calc((100% - 800px)/2));text-align:left}
+.rill-inner .story-note h2{max-width:22ch;margin-inline:0;font-size:clamp(34px,3.8vw,52px)}
+.rill-inner .story-note p{margin:20px 0;max-width:58ch}
+.about-book .story-note{background:var(--paper);text-align:center}
+.spaces-book .story-note{background:#f9e9aa;border-radius:0 70px 0 0;margin-top:0}
+
+.spaces-book .story-copy>p:first-child{color:var(--chapter-rust);font-size:16px;font-weight:700;margin-top:0}
+.visit-book .visit-opening{padding-block:36px 50px}
+.visit-book .visit-postcard{transform:rotate(1.5deg);padding:14px 14px 22px;max-width:500px;justify-self:center}
+.visit-book .visit-postcard img{aspect-ratio:1.35}
+.visit-book .visit-preparation{grid-template-columns:1.15fr 1fr 1fr 1fr;gap:30px;padding-block:40px;border-radius:42px 42px 0 0}
+.visit-book .visit-preparation h2{font-size:32px;max-width:10ch}
+.visit-book .visit-preparation h3{font-size:20px}
+.visit-book .visit-planner{padding-block:48px;background:#f9e9aa}
+.visit-book .planner-heading{display:block;max-width:650px;margin-bottom:30px}
+.visit-book .planner-heading h2{max-width:none;margin-bottom:16px}
+.visit-book .planner-heading>p:last-child{max-width:56ch;font-size:18px}
+.visit-book .visit-planner .visit-form{background:var(--paper);border:0;border-radius:22px 8px 22px 8px;padding:32px;box-shadow:6px 7px 0 #c5b77455}
+.visit-book .visit-preview{border:0;border-radius:8px 28px 8px 8px;padding:28px}
+.visit-book .visit-after{padding-block:38px 44px;max-width:920px}
+.visit-book .admissions-chapter{background:var(--chapter-sage);padding-block:0;border-radius:0;border-top:1px solid var(--line)}
+.visit-book .admissions-chapter summary{display:flex;align-items:center;justify-content:space-between;gap:20px;list-style:none;padding-block:22px;font:500 clamp(24px,2.5vw,32px)/1.3 var(--display);cursor:pointer}
+.visit-book .admissions-chapter summary::-webkit-details-marker{display:none}
+.visit-book .admissions-chapter summary span{font:400 32px/1 var(--reading)}
+.visit-book .admissions-chapter[open] summary span{transform:rotate(45deg)}
+.visit-book .admissions-chapter>div{padding-block:20px 42px}
+.visit-book .admissions-chapter>div{max-width:1060px}
+.visit-book .admissions-chapter h2{font-size:clamp(32px,3.4vw,46px)}
+.visit-book .admissions-chapter ol{list-style:none;counter-reset:start;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:30px;margin:30px 0}
+.visit-book .admissions-chapter li{counter-increment:start;padding:0;font-size:18px}
+.visit-book .admissions-chapter li::before{content:'0' counter(start);display:block;font:500 32px/1.2 var(--display);color:var(--chapter-rust);margin-bottom:15px}
+.privacy-book .story-title{padding-bottom:48px}
+
+.rill-inner a:focus-visible,.rill-inner h2:focus-visible{outline:3px solid var(--focus);outline-offset:5px}
+@media(min-width:1600px){
+.rill-inner .story-title,.rill-inner .visit-opening{padding-top:60px;padding-bottom:60px}}
+@media(max-width:1000px){.visit-book .visit-preparation{grid-template-columns:1fr 1fr}.visit-book .admissions-chapter ol{gap:22px}}
+@media(min-width:768px) and (max-width:900px){
+ .rill-inner .story-spread{grid-template-columns:1fr;gap:30px}
+ .rill-inner .story-spread:nth-child(even)>figure{order:0}
+ .rill-inner .story-spread img{aspect-ratio:1.5}
+ .rill-inner .story-spread .story-copy{max-width:58ch}
+}
+@media(max-width:767px){
+ .rill-inner .story-title{padding-block:30px 34px}
+.rill-inner .story-title h1{max-width:15ch}
+
+ .rill-inner .story-copy h2{font-size:36px}.rill-inner .editable-story>.story-spread{padding-block:34px;gap:25px}.rill-inner .story-spread img{aspect-ratio:1.25}
+ .rill-inner .story-note{padding:36px var(--space)}.rill-inner .story-note h2{font-size:34px}
+
+ .visit-book .visit-opening{padding-block:28px 38px}.visit-book .visit-preparation{gap:25px}.visit-book .visit-planner{padding-block:34px}.visit-book .visit-planner .visit-form{padding:24px}
+ .visit-book .admissions-chapter ol{grid-template-columns:1fr;gap:24px}.visit-book .admissions-chapter li{display:grid;grid-template-columns:40px minmax(0,1fr);gap:14px}.visit-book .admissions-chapter li::before{margin:0;font-size:28px}
+
+}
+@media(max-width:620px){
+
+ .visit-book .visit-preparation{grid-template-columns:1fr;padding-block:30px;border-radius:25px 25px 0 0}.visit-book .visit-preparation h2{max-width:none}.visit-book .visit-preparation div{padding-left:18px}
+ .visit-book .visit-postcard{max-width:100%;margin-inline:3px}.visit-book .visit-postcard figcaption{font-size:21px}.visit-book .visit-preview{padding:22px}.visit-book .visit-planner .visit-form{padding:24px 18px}
+
+}
+
+/* The school title sits between cutouts, above a shared reading scene. */
+.rill-inner .story-title{text-align:center;position:relative;isolation:isolate}
+.rill-inner .story-title h1{margin:0 auto;max-width:19ch}
+.about-book .story-title{padding:clamp(46px,6vw,96px) 20%;background:#e6edda}
+.about-book .story-title p{margin:20px auto 0;max-width:39ch}
+.chapter-sprig img{position:absolute;height:auto;z-index:-1}
+.chapter-sprig img:first-child{width:22%;bottom:-6%;left:0;transform:rotate(-15deg)}
+.chapter-sprig .chapter-bird{width:13%;right:8%;top:17%;transform:rotate(7deg)}
+.about-book .editable-story>.story-spread:first-child{padding-top:8px}
+.about-book .story-spread:last-child figure{order:2}
+.about-book .story-note :is(h2,p){margin-inline:auto}
+.about-book .story-note::before{content:"";display:block;margin:0 auto 18px;width:100px;height:70px;background:url(images/puppet-poppies.webp) center/contain no-repeat}
+.rill-inner .story-spread figure{position:relative;margin:0}
+.rill-inner .story-spread figcaption{position:relative;width:fit-content;max-width:92%;padding:7px 16px;margin:-22px auto 0;background:#fff6d3;transform:rotate(-2deg);box-shadow:1px 3px 4px #49302122;font-size:16px}
+.rill-inner .story-spread:nth-child(even) figcaption{transform:rotate(2deg)}
+.rill-inner .story-spread:nth-child(even) img{border-radius:16px 68px 20px 72px}
+.spaces-book .story-spread:nth-child(3) img{border-radius:50% 50% 12% 12% / 42% 42% 12% 12%}
+.spaces-book .story-title{padding-bottom:24px}
+.room-tabs{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;padding:0 var(--space) 40px}
+.room-tabs a{display:inline-flex;align-items:center;min-height:48px;padding:8px 20px;border-radius:20px 8px 18px 8px;text-decoration:none;background:#e0ebc8;box-shadow:2px 3px #43593436;font-weight:600;font-size:17px}
+.room-tabs a:nth-child(2){background:#f9d9c9}
+.room-tabs a:nth-child(3){background:#d4e7e7}
+.room-tabs a:hover{transform:translateY(-3px)}
+.spaces-book .story-note{text-align:center;border-radius:0}
+.spaces-book .story-note :is(h2,p){margin-inline:auto}
+.story-book p:has(.text-link){display:inline-block;margin:8px 10px 8px 0;vertical-align:middle}
+.story-book .story-note p:has(.text-link){margin:8px}
+.visit-book .visit-postcard,.programme-book .chapter-copy{position:relative}
+.visit-book .visit-postcard::before,.programme-book .chapter-copy::before{position:absolute;content:"";background:#f1d28dbd;top:-13px;left:40%;width:23%;height:32px;transform:rotate(-5deg);clip-path:polygon(0 0,100% 0,98% 20%,100% 45%,97% 70%,100% 100%,0 100%,2% 70%,0 40%,2% 20%)}
+.visit-book .visit-postcard{background:#f9ebbf;border-radius:5px;box-shadow:3px 7px 10px #43361f22}
+.visit-book .visit-after{margin:auto;text-align:center}
+.visit-book .visit-preparation div{border:none;padding-left:0}
+.visit-book .visit-preparation h3{margin-top:0}
+.privacy-book{background:#e7eedc;padding:0 var(--space) 60px}
+.privacy-book .story-title{padding-inline:0}
+.privacy-book .privacy-copy{position:relative;background:var(--paper);border-radius:4px 52px 6px 18px;box-shadow:4px 7px #66755126;max-width:850px;margin:auto;padding:clamp(24px,5vw,76px)}
+.privacy-copy::before{content:"";display:block;width:94px;height:100px;position:absolute;right:1%;top:-38px;background:url(images/paper-sprig.webp) center/contain no-repeat;transform:rotate(14deg)}
+.privacy-book .privacy-copy h2{font-size:clamp(26px,2.5vw,34px);margin:38px 0 14px;text-wrap:balance}
+.privacy-book .privacy-copy h2:first-child{margin-top:0;max-width:85%}
+.programme-book .programme-chapter{gap:0;border:none}
+.programme-book .chapter-copy{margin-left:-6%;padding:clamp(26px,3.4vw,54px);z-index:1}
+.programme-book .chapter-blue .chapter-copy{margin:0 -6% 0 0}
+.programme-book .chapter-illustration img{aspect-ratio:1.03}
+.programme-book .chapter-blue img{border-radius:18px 45% 8px 18px / 18px 38% 8px 18px}
+.programme-book .programme-opening h1{max-width:16ch}
+@media(max-width:900px){
+ .about-book .story-spread:last-child figure{order:0}
+ .rill-inner .story-spread .story-copy{margin:auto}
+ .programme-book .programme-chapter{grid-template-columns:1fr;padding:28px 0}
+ .programme-book .programme-chapter :is(.chapter-illustration,.chapter-copy){grid-column:auto;grid-row:auto}
+ .programme-book .chapter-illustration img{aspect-ratio:1.55}
+ .programme-book .programme-chapter .chapter-copy{margin:-25px 2% 0}
+ .rill-inner .story-spread img{aspect-ratio:1.5}
+}
+@media(max-width:650px){
+ .about-book .story-title{padding:36px var(--space) 72px}
+ .chapter-sprig img:first-child{width:25%;bottom:-3%}
+ .chapter-sprig .chapter-bird{width:17%;top:auto;bottom:4%;right:4%}
+ .room-tabs{gap:10px;padding-bottom:28px}
+ .room-tabs a{padding:8px 12px;font-size:16px}
+ .privacy-copy::before{width:65px;height:78px}
+ .privacy-book .privacy-copy{padding:34px 20px}
+ .rill-inner .story-spread figcaption{font-size:15px}
+ .programme-book .programme-chapter .chapter-copy{padding:30px 19px;margin-inline:0}
+ .programme-book .chapter-illustration img{aspect-ratio:1.28}
+ .visit-book .visit-preparation div{padding:0}
+}
+
+.garden-prompt{margin-top:24px;background:#fffaf0;border-radius:6px 18px 8px 16px;box-shadow:0 2px #69442124;padding:0 18px}
+.garden-prompt summary{display:flex;gap:14px;align-items:center;justify-content:space-between;list-style:none;font-size:18px;font-weight:600;line-height:1.35;cursor:pointer;padding:15px 0}
+.garden-prompt summary::-webkit-details-marker{display:none}
+.garden-prompt summary::after{content:"+";flex:none;text-align:center;line-height:30px;width:24px;color:var(--ink);font-size:24px}
+.garden-prompt[open] summary::after{content:"−"}
+.garden-prompt summary:hover::after{color:#96391e}
+.garden-prompt summary:focus-visible{outline:3px solid #a83723;outline-offset:3px}
+.rill-inner .garden-prompt p{margin:0;padding-bottom:18px;font-size:17px}
+.programme-book .chapter-age{transform:rotate(-3deg);font-weight:600;box-shadow:1px 3px #926e292b}
+.programme-book .chapter-blue .chapter-age{transform:rotate(3deg)}
+.programme-book .learning-moments li span{color:#994728}
+.programme-book .programme-closing img{display:none}
+.programme-book .programme-closing{display:block;text-align:center}
+.programme-book .programme-closing :is(h2,p){margin-inline:auto}
+
+/* Transparent builders are cutouts, unlike the full-bleed room scenes. */
+.visit-book .visit-postcard img,.about-book .story-spread img[src*="builders"]{
+ width:100%;height:auto;aspect-ratio:auto;object-fit:contain;border-radius:0;clip-path:none
+}
+.about-book .story-spread:has(img[src*="builders"]) figcaption{margin-top:14px}
+.visit-book .visit-postcard{padding:clamp(15px,2vw,28px)}
+.visit-book .visit-postcard figcaption{text-align:center}
+.rill-inner .story-spread img:not([src*="builders"]),.programme-book .chapter-illustration img{aspect-ratio:1.5;object-fit:cover}
+.rill-inner .story-spread img:not([src*="builders"]){border-radius:24% 26% 15px 18px / 13% 14% 15px 18px}
+.programme-book .chapter-blue img{border-radius:10px 22% 16px 10px / 10px 17% 16px 10px}
+.programme-book .chapter-illustration{margin:0}
+.programme-book .chapter-copy{margin-left:-2%}
+.programme-book .chapter-blue .chapter-copy{margin-right:-2%}
+@media(max-width:900px){.programme-book .programme-chapter .chapter-copy{margin:-12px 0 0}}
+
+/* Keep the room panoramas intact while varying the paper edges. */
+.spaces-book .story-spread:nth-child(even) figure img:not([src*="builders"]){border-radius:14px 14% 16px 9% / 14px 20% 16px 18%}
+.spaces-book .story-spread:nth-child(3) figure img:not([src*="builders"]){border-radius:46% 45% 16px 14px / 22% 20% 16px 14px}

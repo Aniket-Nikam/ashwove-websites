@@ -5,8 +5,7 @@
 .actor-boat{left:18%;bottom:6%;width:10%}
 .actor-sprig{left:21%;width:15%}
 .actor-poppies{left:86%;bottom:-18%;width:26%}
-.actor-bird-two>img,.actor-bird-two>canvas{transform:scaleX(-1)}
-.actor-bird-one canvas,.actor-bird-two canvas{will-change:contents}
+.actor-bird-one canvas{will-change:contents}
 .sparkle-layer{z-index:120}
 .parent-heading{display:block;margin-bottom:30px}
 .parent-heading .section-kicker{margin-bottom:14px}
@@ -52,3 +51,22 @@
  .visit-copy{display:block;margin-bottom:26px}.visit-copy h2{margin-bottom:18px}.visit-copy>p:not(.section-kicker){font-size:19px}.visit-form{display:block;padding:26px 22px}.visit-form .form-note{margin-bottom:24px}.visit-form .form-fields{margin-bottom:24px}.visit-preview{padding:22px;margin-bottom:24px}.visit-form .form-result{margin-top:20px}.visit-form .visit-reset{margin-top:16px}
 }
 @media(prefers-reduced-motion:reduce){.day-scene figure img,.spaces-art img{animation:none!important;transform:none}}
+
+/* A pair of illustrated pages with the age tucked into each picture edge. */
+main .section-kicker{display:none}
+.philosophy .button,.programme-heading .button{margin-top:16px}
+.programme-list>.programme:nth-child(n){padding:0 clamp(20px,2.5vw,38px) 32px;gap:12px;border:0;border-radius:48% 48% 24px 8px / 15% 16% 24px 8px;box-shadow:3px 6px #617a4930}
+.programme-list>.programme:nth-child(even){border-radius:48% 48% 8px 24px / 16% 15% 8px 24px}
+.programme-list>.programme::after{display:none}
+.programme-picture{align-self:center;max-width:none;width:calc(100% + 2 * clamp(20px,2.5vw,38px));height:auto;aspect-ratio:1.5;object-fit:cover;object-position:50% 42%}
+.programme-list .programme .programme-age{position:relative;margin-top:-33px;padding:6px 17px;transform:rotate(-3deg);box-shadow:1px 3px #60441424}
+.programme-list .programme:nth-child(even) .programme-age{transform:rotate(3deg)}
+.programme-list .programme-choose .button,.spaces-copy p .button{text-decoration:none}
+@media(min-width:900px){
+ .programmes .programme-heading{display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px}
+ .programme-heading p{max-width:none;margin:0}
+ .programme-heading .button{grid-area:1/2/3;justify-self:end}
+}
+@media(max-width:650px){.programmes .programme-list{grid-auto-rows:auto;gap:36px}.programme-picture{aspect-ratio:1.55}}
+@media(max-width:850px){.hero .hero-art:has(.paper-theatre){height:600px;flex:none}}
+@media(max-width:650px){.hero .hero-art:has(.paper-theatre){height:auto;aspect-ratio:2/3.25}}

@@ -38,3 +38,59 @@ html[data-motion] .paper-boat { animation: none; }
     .questions { grid-template-columns: 1fr; gap: 18px; }
     .questions .wp-block-details { padding: 18px; }
 }
+
+/* The ink strokes sit directly on the same folded sheet as the question. */
+.questions .wp-block-details{--fold:#c0d38d}
+.questions .wp-block-details:nth-child(4n+2){--fold:#ea9f84}
+.questions .wp-block-details:nth-child(4n+3){--fold:#91c5cd}
+.questions .wp-block-details:nth-child(4n){--fold:#efc258}
+.questions details.wp-block-details:nth-child(n){
+ position:relative;box-shadow:0 2px #51331716;border-radius:18px 7px 19px 9px;
+ padding:0;overflow:hidden;border:none
+}
+.questions details.wp-block-details summary{
+ display:flex;align-items:center;position:relative;
+ padding:21px 64px 21px 24px;min-height:80px;
+ font:600 clamp(18px,1.45vw,21px)/1.36 var(--reading)
+}
+.questions details.wp-block-details summary::before,
+.questions details.wp-block-details summary::after{
+ content:"";position:absolute;right:24px;top:50%;margin-top:-1.5px;
+ width:19px;height:3px;border-radius:4px;background:currentColor;
+ transform:rotate(0);transition:transform .28s ease
+}
+.questions details.wp-block-details summary::after{transform:rotate(90deg)}
+.questions details.wp-block-details summary[aria-expanded=true]::after,
+.questions details.wp-block-details[open] summary:not([aria-expanded=false])::after{transform:rotate(0)}
+.questions details.wp-block-details>p{
+ margin:0 24px;padding:16px 0 22px;border-top:1px solid var(--fold);line-height:1.55
+}
+.questions details.wp-block-details summary:hover{background:#fffdf631}
+.questions details.wp-block-details summary:active{background:#173e320b}
+.questions details.wp-block-details summary:focus-visible{outline:3px solid #9b321c;outline-offset:-5px;border-radius:15px}
+@media(max-width:650px){
+ .questions details.wp-block-details summary{padding:17px 50px 17px 18px;min-height:69px}
+ .questions details.wp-block-details summary:is(summary)::before,.questions details.wp-block-details summary:is(summary)::after{right:17px;width:16px}
+ .questions details.wp-block-details>p{margin-inline:18px;font-size:17px}
+}
+@media(prefers-reduced-motion:reduce){
+ .questions details.wp-block-details summary::after{transition:none}
+}
+.visit-form .radio-choice:has(:checked){box-shadow:inset 0 0 0 2px var(--ink);font-weight:600}
+.visit-form .radio-choice:has(:focus-visible),.visit-form select:focus-visible{outline:3px solid #a83723;outline-offset:3px}
+.visit-form .radio-choice:has([aria-invalid=true]){box-shadow:inset 0 0 0 2px #963c25}
+.visit-form .field-error{font-weight:600}
+.visit-form .visit-preview{position:relative;align-self:start;box-shadow:3px 5px #82543526}
+.visit-form .visit-preview-label{border-bottom:1px dashed #77582975;padding-bottom:12px}
+.visit-form .visit-preview.is-ready{background:#e0ebc8}
+.visit-form .visit-preview.is-ready .visit-preview-note{padding-right:45px;background:url(images/paper-boat.webp) right center/42px auto no-repeat;min-height:44px}
+.visit-form .form-result:not([hidden]){grid-column:1/-1;padding:18px 22px;border-radius:14px 30px 14px 6px;font-weight:600}
+.visit-form .form-result.success{background:#d9ead0 url(images/paper-bird.webp) right 14px center/60px auto no-repeat;padding-right:80px}
+.visit-form .form-result.error{background:#f9d7c6;color:#6e2719}
+.visit-form .visit-reset{width:fit-content;border-radius:30px;padding:9px 18px;border:2px solid var(--ink);background:var(--paper);text-decoration:none}
+.visit-form .visit-reset:hover{background:var(--blossom)}
+@media(prefers-reduced-motion:no-preference){
+
+
+ .visit-form .radio-choice{transition:box-shadow .2s}
+}

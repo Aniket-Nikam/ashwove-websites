@@ -1,49 +1,44 @@
-/* Native document navigation stays intact: no AJAX router or trapped history. */
+/* Cross-document snapshots stay native, including history and modifier clicks. */
 (() => {
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-    const routes = ['/', '/about/', '/learning-spaces/', '/programmes/', '/plan-a-visit/'];
-    const normalize = path => path.endsWith('/') ? path : path + '/';
-    const current = normalize(location.pathname);
-    try {
-        const trip = JSON.parse(sessionStorage.getItem('rill-journey') || 'null');
-        if (trip?.to === current && Date.now() - trip.time < 30000) {
-            document.documentElement.dataset.pageDirection = trip.direction;
-        }
-        sessionStorage.removeItem('rill-journey');
-    } catch { /* Storage is optional. */ }
+    let current;
+    addEventListener('pageswap', event => {
+        current?.skipTransition();
 
-    document.addEventListener('click', event => {
-        const link = event.target.closest('a[href]');
-        if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || link.target || link.hasAttribute('download')) return;
-        const next = new URL(link.href);
-        if (next.origin !== location.origin || normalize(next.pathname) === current) return;
-        const direction = routes.indexOf(normalize(next.pathname)) < routes.indexOf(current) ? 'back' : 'forward';
-        try { sessionStorage.setItem('rill-journey', JSON.stringify({to: normalize(next.pathname), direction, time: Date.now()})); } catch {}
-        document.documentElement.dataset.pageDirection = direction;
     });
-
-    function reveal() {
-        for (const link of document.querySelectorAll('.primary-navigation a')) {
-            const url = new URL(link.href);
-            if (normalize(url.pathname) === current && !url.hash) link.setAttribute('aria-current', 'page');
-            else link.removeAttribute('aria-current');
+    addEventListener('pagereveal', event => {
+        const transition = event.viewTransition;
+        if (!transition) return;
+        const stage = document.querySelector('.paper-theatre');
+        transition.ready.catch(() => {});
+        if (reduced.matches && (!stage || stage.dataset.ready)) return transition.skipTransition();
+        if (stage && !stage.dataset.ready) {
+            // Release native navigation even if the enhancement script failed to load.
+            const fallback = setTimeout(() => transition.skipTransition(), 4500);
+            document.addEventListener('gardenready', () => {
+                clearTimeout(fallback);
+                if (reduced.matches) transition.skipTransition();
+            }, {once:true});
         }
-        // Firefox/older browsers get a light arrival rather than a missing transition.
-        if (!reduced.matches && !('onpagereveal' in window)) {
-            document.querySelector('main')?.animate([
-                {opacity: .75, transform: 'translateY(14px)'},
-                {opacity: 1, transform: 'translateY(0)'}
-            ], {duration: 360, easing: 'cubic-bezier(.2,.7,.2,1)'});
+        current = transition;
+        const release = () => {
+            if (current === transition) current = null;
+        };
+        transition.finished.then(release, release);
+        transition.ready.catch(release);
+        // Prioritise the destination's first visible artwork while the old page lifts.
+        // Keep the browser in charge of navigation, even on a failed asset.
+        for (const image of document.querySelectorAll('main img')) {
+            const rect = image.getBoundingClientRect();
+            if (!rect.width || rect.bottom <= 0 || rect.top >= innerHeight) continue;
+            image.loading = 'eager';
+            image.fetchPriority = 'high';
+            image.decode().catch(() => {});
         }
-    }
-    document.addEventListener('DOMContentLoaded', reveal, {once: true});
-    addEventListener('pageshow', event => { if (event.persisted) reveal(); });
-    addEventListener('pagereveal', () => {
-        const activation = window.navigation?.activation;
-        const from = activation?.from?.index;
-        const to = window.navigation?.currentEntry?.index;
-        if (activation?.navigationType === 'traverse' && Number.isFinite(from) && Number.isFinite(to)) {
-            document.documentElement.dataset.pageDirection = from > to ? 'back' : 'forward';
-        }
+    });
+    addEventListener('pointerdown', () => current?.skipTransition(), {passive:true});
+    addEventListener('keydown', () => current?.skipTransition());
+    reduced.addEventListener('change', () => {
+        if (reduced.matches) current?.skipTransition();
     });
 })();

@@ -32,7 +32,7 @@ add_filter('render_block_core/group', static function ($html, $block) {
     $programmes = little_rill_programmes();
     if (!$programmes) return '<div class="wp-block-group programme-list"><p>We’re updating our imagined programmes. Please explore the sample visit planner while we make room for what comes next.</p></div>';
     ob_start(); ?><div class="wp-block-group programme-list"><?php foreach ($programmes as $item) : ?>
-    <article class="programme" data-programme-id="<?php echo (int) $item->ID; ?>"><p class="programme-age"><?php echo esc_html(get_post_meta($item->ID, '_lr_age', true)); ?></p><h3><?php echo esc_html($item->post_title); ?></h3><p><?php echo esc_html(get_post_meta($item->ID, '_lr_home_intro', true) ?: wp_trim_words(wp_strip_all_tags($item->post_content), 25)); ?></p><p class="programme-detail"><?php echo esc_html(get_post_meta($item->ID, '_lr_home_detail', true)); ?></p><p class="programme-choose"><a href="<?php echo esc_url(add_query_arg('programme', get_post_meta($item->ID, '_lr_form_label', true), home_url('/plan-a-visit/'))); ?>">Plan a visit for <?php echo esc_html(strtolower(get_post_meta($item->ID, '_lr_age', true))); ?></a></p></article>
+    <article class="programme" data-programme-id="<?php echo (int) $item->ID; ?>"><img class="programme-picture" src="<?php echo esc_url(get_post_meta($item->ID, '_lr_image', true)); ?>" alt="" width="1536" height="1024"><p class="programme-age"><?php echo esc_html(get_post_meta($item->ID, '_lr_age', true)); ?></p><h3><?php echo esc_html($item->post_title); ?></h3><p><?php echo esc_html(get_post_meta($item->ID, '_lr_home_intro', true) ?: wp_trim_words(wp_strip_all_tags($item->post_content), 25)); ?></p><p class="programme-detail"><?php echo esc_html(get_post_meta($item->ID, '_lr_home_detail', true)); ?></p><p class="programme-choose"><a class="button button--paper" href="<?php echo esc_url(add_query_arg('programme', get_post_meta($item->ID, '_lr_form_label', true), home_url('/plan-a-visit/'))); ?>">Visit for <?php echo esc_html(strtolower(get_post_meta($item->ID, '_lr_age', true))); ?></a></p></article>
     <?php endforeach; ?></div><?php return ob_get_clean();
 }, 20, 2);
 
@@ -92,32 +92,4 @@ add_action('wp_enqueue_scripts', static function () {
     wp_enqueue_script('little-rill-journey', get_template_directory_uri().'/assets/journey.js', [], filemtime(get_template_directory().'/assets/journey.js'), ['strategy'=>'defer','in_footer'=>true]);
 }, 50);
 
-function little_rill_chapter_trail() {
-    $chapters = [
-        ['about', 'Our approach', 'Begin with our approach'],
-        ['learning-spaces', 'Learning spaces', 'Explore the learning spaces'],
-        ['programmes', 'Programmes', 'Find a programme'],
-        ['plan-a-visit', 'A sample visit', 'Plan a sample visit'],
-    ];
-    $index = -1;
-    foreach ($chapters as $i=>$chapter) if (is_page($chapter[0])) $index=$i;
-    if (!is_front_page() && $index<0) return;
-    $next = $index<3 ? $chapters[$index+1] : $chapters[0];
-    ?><nav class="chapter-trail" aria-label="Continue exploring Little Rill">
-        <div class="trail-copy"><p class="trail-position"><?php echo $index<0 ? 'YOUR LITTLE LOOK AROUND' : esc_html('0'.($index+1).' / 04 · '.$chapters[$index][1]); ?></p><strong><?php echo $index===3 ? 'A little beginning, at your pace.' : 'One little step at a time.'; ?></strong></div>
-        <?php if($index>0): ?><a class="trail-back" href="<?php echo esc_url(home_url('/'.$chapters[$index-1][0].'/')); ?>">← <?php echo esc_html($chapters[$index-1][1]); ?></a><?php endif; ?>
-        <a class="button" href="<?php echo esc_url(home_url('/'.$next[0].'/')); ?>"><?php echo esc_html($index===3 ? 'Revisit our approach' : $next[2]); ?> <span aria-hidden="true">→</span></a>
-    </nav><?php
-}
-
-// Retain CMS labels/IDs and other choices; put spaces before choosing a programme.
-add_filter('wp_nav_menu_objects', static function ($items, $args) {
-    if (($args->theme_location ?? '') !== 'primary') return $items;
-    $space = null;
-    foreach ($items as $key=>$item) if (str_contains($item->url, '/learning-spaces/')) { $space=$item; unset($items[$key]); break; }
-    if (!$space) return $items;
-    $items=array_values($items);
-    foreach ($items as $key=>$item) if (str_contains($item->url, '/programmes/')) { array_splice($items,$key,0,[$space]); return $items; }
-    $items[]=$space;
-    return $items;
-},10,2);
+// Canonical navigation is rendered by inc/navigation.php; original CMS menu records are retained.
