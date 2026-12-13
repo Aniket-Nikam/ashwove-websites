@@ -2,7 +2,17 @@
 
 Run `node server.cjs` here and open http://127.0.0.1:8176/. No install or build step. Home opens the package. The F–01 guide leads to player.html#listen. Design connects each sleeve to its tape with player.html?tape=0#listen through tape=3.
 
-All artwork and synthesized loops were made for FREQUENCY. System fonts are referenced locally. The curves visualize the mix and its musical clock. There are no external requests, sales or product performance claims.
+The artwork is original to FREQUENCY. The recordings are credited in [Music licences](MUSIC-LICENSES.md) and in the listening room. The first Play requests a single local MP3. A media element supplies playback time to the reels and Web Audio samples to the scope.
+
+## Brand and playback verification
+
+The Record Shelf comparison informed the sleeve title preview before insertion. Folio Room informed the change in scale from masthead to compact liner notes. Reva’s calculator study informed the recessed transport and visible latched Play key. The audio-f01 motion study informed the separate lid and player poses, timed in 280 ms beats. Reduced motion shows the open product immediately. Checked the package reveal, loaded desk and live waveform in Chromium at desktop and touch widths, including failed requests and replay.
+
+## Tape transport and inspection
+
+SLSH’s ordered navigation study and the Halden layered mask reference inform the two non-overlapping root clips in style.css. Native pagereveal runs the tape in reverse on history back. A single moving edge keeps unrelated print separate even on the oversized Design cover. The Reva control study informed matching recessed selectors and a single linked selection on the drawing, leader and manual. Checked the forward and reverse midpoint in Chromium at 1440 and 390, plus guide alignment from 320 to 1440. Same-document anchors keep their native behavior.
+
+## Earlier revisions
 
 ## Production evidence
 

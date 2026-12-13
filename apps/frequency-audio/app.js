@@ -80,9 +80,8 @@ still.addEventListener('change',paint)
 paint()
 function selectFeature(i){
  const lens=find('.lens')
- const [size,pos]=[['136%','50% 46%'],['153%','64% 1%'],['215%','100% 29%'],['160%','10% 98%']][i]
- lens.style.backgroundSize=size+' auto'
- lens.style.backgroundPosition=pos
+ const [zoom,x,y]=[[1.36,49,47],[2.45,58,5],[5.2,91,32],[2.7,80,92]][i]
+ lens.firstElementChild.style.transform='scale('+zoom+') translate(-'+x+'%,-'+y+'%)'
  all('[data-feature]').forEach(el=>el.setAttribute('aria-pressed',Number(el.dataset.feature)===i))
  find('.book').dataset.active=i
  lens.setAttribute('aria-label',all('.point')[i].getAttribute('aria-label')+' detail')
@@ -90,36 +89,23 @@ function selectFeature(i){
 all('[data-feature]').forEach(el=>el.onclick=()=>{selectFeature(+el.dataset.feature);const lens=find('.lens');const rect=lens.getBoundingClientRect();if(rect.top<find('header').offsetHeight||rect.bottom>innerHeight)lens.scrollIntoView({block:'nearest'})})
 if(find('.lens'))selectFeature(0)
 
-// Only pair artwork visible at both ends of a navigation.
-function carry(event){
- if(!event.viewTransition)return
- if(still.matches){event.viewTransition.skipTransition();return}
- const swap=event.type==='pageswap'
- if(!swap)paint()
- const route=swap?event.activation:window.navigation?.activation
- if(!route?.from?.url||!route.entry?.url)return
- const from=new URL(route.from.url),to=new URL(route.entry.url)
- const tape=to.searchParams.get('tape')
- const design=from.pathname.endsWith('design.html')
- const carryingTape=design&&/^[0-3]$/.test(tape)&&to.hash==='#listen'
- // The oversize cover is cropped by its section. A snapshot escapes that crop.
- if(!carryingTape&&(design||to.pathname.endsWith('design.html'))){
-  return
+// Native document navigation only. Keep each page inside its own clip,
+// including the oversized cover, header and the restored listening desk.
+addEventListener('pagereveal',event=>{
+ const transition=event.viewTransition
+ if(!transition)return
+ // A second navigation or a motion preference can cancel capture.
+ transition.ready.catch(()=>{})
+ if(still.matches){transition.skipTransition();return}
+ const route=window.navigation?.activation
+ document.documentElement.classList.toggle('rewind',route?.navigationType==='traverse'&&route.entry.index<route.from?.index)
+ const tape=new URLSearchParams(location.search).get('tape')
+ if(location.hash==='#listen'&&route?.navigationType!=='traverse'){
+  deskSection?.scrollIntoView({behavior:'instant'})
+  if(/^[0-3]$/.test(tape))window.arrivingTape=transition.finished
  }
- if(carryingTape&&!swap){find('#listen')?.scrollIntoView({behavior:'instant'});window.arrivingTape=event.viewTransition.finished}
- let art=carryingTape
-   ?find(swap?'.edition:nth-child('+(+tape+1)+') .case':'[data-id="'+tape+'"] .case')
-   :find('.cover img,.drawing img,.lift img')
- if(!art)return
- if(!carryingTape&&!swap&&to.hash==='#listen')art=find('.device')||art
- if(art.getBoundingClientRect().bottom<65 && find('.device'))art=find('.device')
- const rect=art.getBoundingClientRect()
- if(rect.bottom<65||rect.top>innerHeight||(!carryingTape&&rect.top<0))return
- art.style.viewTransitionName='object'
- event.viewTransition.finished.finally(()=>art.style.removeProperty('view-transition-name'))
-}
-addEventListener('pageswap',carry)
-addEventListener('pagereveal',carry)
+ paint()
+})
 
 // Route the leaders to the actual hardware at the current type size.
 const spread=find('.book,.leaf')
@@ -138,8 +124,13 @@ if(spread){
    const part=guide?all('.point')[i].getBoundingClientRect():null
    const tx=guide?part.left+part.width/2:art.left+art.width*[.51,.955,.67][i]
    const ty=guide?part.top+part.height/2:art.top+art.height*[.042,.29,.64][i]
-   const end=tx-bounds.left,ey=ty-bounds.top,corner=(left?art.left:art.right)-bounds.left
-   return '<path data-line="'+i+'" d="M'+x+' '+y+' H'+corner+' L'+end+' '+ey+'"/>'+(guide?'':'<circle cx="'+end+'" cy="'+ey+'" r="5"/>')
+   const end=tx-bounds.left,ey=ty-bounds.top
+   const corner=(left?art.left:art.right)-bounds.left+(guide?(left?-22:22):0)
+   // Keep paths clear of the printed badge, reels and volume scale.
+   const bend=guide&&i===0
+    ?' L'+(corner+36)+' '+(ey+art.height*.104)+' H'+(end-art.width*.075)+' L'+end+' '+ey
+    :guide&&i!==2?' L'+(corner+(left?1:-1)*Math.min(64,Math.abs(y-ey)))+' '+ey+' H'+end:' L'+end+' '+ey
+   return '<path pathLength="1" data-line="'+i+'" d="M'+x+' '+y+' H'+corner+bend+'"/>'+(guide?'':'<circle cx="'+end+'" cy="'+ey+'" r="5"/>')
   }).join('')
  }
  new ResizeObserver(annotate).observe(spread)
@@ -165,7 +156,11 @@ if(book){
   control.addEventListener('click',mark)
   const related=all('[data-feature="'+id+'"]')
   for(const type of ['pointerenter','focus','pointerleave','blur']){
-   control.addEventListener(type,()=>related.forEach(el=>el.classList.toggle('linked',type==='pointerenter'||type==='focus')))
+   control.addEventListener(type,event=>{
+    if(event.pointerType==='touch')return
+    const linked=related.some(el=>el.matches(':focus-visible')||matchMedia('(hover:hover)').matches&&el.matches(':hover'))
+    for(const el of [...related,find('[data-line="'+id+'"]')])el?.classList.toggle('linked',linked)
+   })
   }
  })
  new MutationObserver(mark).observe(find('.leaders'),{childList:true})
