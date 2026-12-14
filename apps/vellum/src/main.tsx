@@ -1,8 +1,10 @@
 import { Arrow } from "./controls";
 import { Bottle, Mark } from "./Pigment";
-import { Atelier, Tip, shades, useSample, numberParam } from "./Atelier";
+import { Atelier, Tip, shades, useSample } from "./Atelier";
 import { hours } from "./hours";
-import { Treatments, Visit, groups, services, emptyDraft } from "./Visit";
+import { groups, services } from "./catalog";
+import { readPlan, writePlan, withLook } from "./plan";
+import { Treatments, Visit, emptyDraft } from "./Visit";
 import { useState, useLayoutEffect, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import gsap from "gsap";
@@ -130,10 +132,9 @@ function Home() {
     return () => mm.revert();
   }, []);
   function pick(n: number) {
-    const query = new URLSearchParams(location.search);
-    query.set("shade", String(looks[n].id));
-    history.replaceState(null, "", "?" + query);
-    dispatchEvent(new Event("sample"));
+    writePlan(
+      withLook(readPlan(), "studio", { id: looks[n].id, finish, shape }),
+    );
   }
   return (
     <>
@@ -373,9 +374,7 @@ function App() {
   const [draft, setDraft] = useState(emptyDraft);
   const returning =
     fromVisit ||
-    (visited &&
-      (draft !== emptyDraft ||
-        numberParam("service", services.length, -1) >= 0));
+    (visited && (draft !== emptyDraft || readPlan().ids.length > 0));
   useLayoutEffect(() => {
     document.title = page
       ? pages[page] + " | VELLUM"

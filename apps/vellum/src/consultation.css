@@ -562,3 +562,123 @@
     padding-inline: 12px;
   }
 }
+
+.service .swap {
+  display: block;
+  font-size: 14px;
+  color: var(--red);
+  margin-top: 5px;
+}
+.line-head {
+  display: flex;
+  align-items: center;
+}
+.drop {
+  flex: none;
+  width: 44px;
+  height: 46px;
+  font-size: 26px;
+  color: var(--ink);
+}
+.drop:hover,
+.drop:focus-visible {
+  color: var(--red);
+}
+.visit select[name="add-service"] {
+  color: var(--red);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+}
+.treatment-line + .treatment-line {
+  margin-top: 7px;
+}
+.treatment-line .hint {
+  margin-top: 8px;
+}
+.preference {
+  flex-wrap: wrap;
+  gap: 0 16px;
+}
+.preference :is(a, button) {
+  min-height: 44px;
+}
+.other-tip {
+  width: 23px;
+}
+.slip .chip {
+  width: 17%;
+}
+.slip dl {
+  margin-top: 14px;
+}
+.slip dl .summary-line {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  border-bottom: 1px solid #ffffff38;
+  padding-block: 12px;
+}
+.summary-line dt:first-child {
+  font-weight: 800;
+  color: white;
+}
+.summary-line dt span,
+.summary-line dt:not(:first-child),
+.summary-line dd:last-child:not(:nth-child(2)) {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ice);
+}
+.summary-line dt span {
+  display: block;
+}
+.summary-line dt span:first-child {
+  display: inline-block;
+  margin-left: 8px;
+}
+.look-target {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 800;
+  margin-top: 6px;
+  gap: 12px;
+}
+.choices .look-target button {
+  display: block;
+  width: auto;
+  padding: 0 10px;
+  min-height: 44px;
+  font-size: 16px;
+  border-bottom: 2px solid transparent;
+}
+.choices .look-target button[aria-pressed="true"] {
+  color: white;
+  border-color: currentColor;
+}
+.choices .look-target button:after {
+  display: none;
+}
+.shape-note {
+  font-size: 15px;
+  max-width: 15ch;
+  margin-top: 12px;
+}
+@media (max-width: 520px) {
+  .visit .line-head select[name="service"] {
+    font-size: 16px;
+    padding-inline: 9px 26px;
+    background-position: right 8px center;
+  }
+  .preference {
+    column-gap: 10px;
+  }
+  .look-target {
+    margin-top: 0;
+  }
+}
+@media (max-width: 380px) {
+  .visit .line-head select[name="service"] {
+    font-size: 15px;
+  }
+}

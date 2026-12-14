@@ -2,40 +2,28 @@ import gsap from "gsap";
 import { useLayoutEffect, useRef, useId, useSyncExternalStore } from "react";
 import { Arrow } from "./controls";
 
-export const shades = [
-  ["Rouge Sienne", "#a01019", "A fired-clay red, warm at the edges."],
-  ["Poppy Silk", "#dc3523", "A clear orange red inspired by silk ribbon."],
-  ["Carmine", "#750524", "A cool red with a trace of black cherry."],
-  ["Oxblood", "#450f19", "A deep brown red, the colour of worn leather."],
-  ["Mulberry", "#632540", "A violet stain like crushed berries."],
-  ["Porcelain", "#f2dccf", "A milky ivory with a peach undertone."],
-  [
-    "Rice Paper",
-    "#e1c5b4",
-    "A translucent-looking beige inspired by handmade paper.",
-  ],
-  ["Ballet", "#d99d98", "A muted rose drawn from satin slippers."],
-  ["Clay", "#aa6554", "A dry, pink terracotta."],
-  ["Truffle", "#72483d", "A soft cocoa brown with a copper undertone."],
-  ["Lichen", "#8a905e", "A yellow green softened with grey."],
-  ["Cypress", "#234338", "Dark evergreen, like needles after rain."],
-  ["Ink", "#1e2a49", "A blue black inspired by fountain pen ink."],
-  ["Pewter", "#807675", "A smoke grey with a warm cast."],
-  ["Aubergine", "#321a33", "An almost black plum with a violet undertone."],
-];
-export const finishes = ["Gloss", "Satin", "Pearl"];
-export const shapes = ["Almond", "Oval", "Square"];
+import {
+  shades,
+  shapes,
+  finishes,
+  areas,
+  services,
+  defaultService,
+} from "./catalog";
+import {
+  readPlan,
+  writePlan,
+  planLink,
+  withLook,
+  addService,
+  type Target,
+} from "./plan";
+export { shades } from "./catalog";
 const tips = [
   "M50 4 C70 4 95 62 95 108 C95 140 80 156 50 156 C20 156 5 140 5 108 C5 62 30 4 50 4Z",
   "M50 12 C93 12 95 45 95 108 C95 140 80 156 50 156 C20 156 5 140 5 108 C5 45 7 12 50 12Z",
   "M50 27 C100 27 95 18 95 111 C95 144 83 156 50 156 C17 156 5 144 5 111 C5 18 0 27 50 27Z",
 ];
-export function numberParam(key: string, max: number, fallback = 0) {
-  const raw = new URLSearchParams(location.search).get(key);
-  if (raw === null || !/^\d+$/.test(raw)) return fallback;
-  const n = Number(raw);
-  return Number.isInteger(n) && n >= 0 && n < max ? n : fallback;
-}
 export function Tip({
   id,
   finish,
@@ -252,39 +240,44 @@ const subscribe = (fn: () => void) => {
 };
 export function useSample() {
   useSyncExternalStore(subscribe, () => location.search);
-  const id = numberParam(
-      "shade",
-      shades.length,
-      location.pathname === "/colour-atelier" ? 0 : -1,
-    ),
-    finish = numberParam("finish", 3),
-    shape = numberParam("shape", 3);
-  const link = (url: string, next = id) => {
-    const target = new URL(url, location.origin);
-    const params = target.searchParams;
-    const service = new URLSearchParams(location.search).get("service");
-    if (service !== null && /^\d+$/.test(service) && !params.has("service"))
-      params.set("service", service);
-    if (next >= 0) {
-      params.set("shade", String(next));
-      params.set("finish", String(finish));
-      params.set("shape", String(shape));
-    }
-    return target.pathname + target.search + target.hash;
-  };
-  return { id, finish, shape, link };
+  const plan = readPlan();
+  const look = plan.looks[plan.focus];
+  const { id = -1, finish = 0, shape = 0 } = look ?? {};
+  const link = (url: string, next?: number) =>
+    planLink(
+      url,
+      next === undefined
+        ? plan
+        : withLook(plan, "studio", { id: next, finish, shape }),
+    );
+  return { id, finish, shape, link, plan };
 }
 export function Atelier({ returning }: { returning: boolean }) {
-  const { id: stored, finish, shape, link } = useSample();
-  const id = Math.max(0, stored);
-  function select(next: number, f = finish, s = shape) {
-    const q = new URLSearchParams(location.search);
-    q.set("shade", String(next));
-    q.set("finish", String(f));
-    q.set("shape", String(s));
-    history.replaceState(history.state, "", "?" + q);
-    dispatchEvent(new Event("sample"));
+  const { plan } = useSample();
+  const options = plan.ids.map((i) => services[i]).filter((s) => s.polish);
+  const target: Target =
+    options.find((s) => s.area === plan.focus)?.area ??
+    options.at(0)?.area ??
+    plan.focus;
+  const candidate = plan.focus === "studio" ? plan.looks.studio : undefined;
+  const look = candidate ??
+    plan.looks[target] ?? { id: 0, finish: 0, shape: 0 };
+  const { id, finish, shape } = look;
+  const shapeAllowed = target === "studio" || areas[target].shape;
+  const visibleShape = shapeAllowed ? shape : 1;
+  function assign(next = look) {
+    const updated = withLook(plan, target, next);
+    if (target !== "studio" && candidate) delete updated.looks.studio;
+    return updated;
   }
+  function select(next: number, f = finish, s = shape) {
+    writePlan(assign({ id: next, finish: f, shape: s }));
+  }
+  const applied =
+    plan.ids.length && !options.length && !plan.looks[target] ? plan : assign();
+  const appointment = plan.ids.length
+    ? applied
+    : addService(applied, defaultService);
   return (
     <section className="atelier">
       <div className="samples">
@@ -303,7 +296,7 @@ export function Atelier({ returning }: { returning: boolean }) {
         </fieldset>
         <Fan
           value={id}
-          shape={shape}
+          shape={visibleShape}
           finish={finish}
           choose={(n) => select(n)}
         />
@@ -313,27 +306,48 @@ export function Atelier({ returning }: { returning: boolean }) {
         <div aria-live="polite" className="caption">
           <h2 key={id}>{shades[id][0]}</h2>
           <p>{shades[id][2]}</p>
+          {options.length > 0 && (
+            <div className="look-target">
+              {options.length === 1 ? (
+                <span>For {options[0].name.toLowerCase()}</span>
+              ) : (
+                options.map((s) => (
+                  <button
+                    key={s.area}
+                    aria-pressed={target === s.area}
+                    onClick={() => writePlan({ ...plan, focus: s.area })}
+                  >
+                    {areas[s.area].label}
+                  </button>
+                ))
+              )}
+            </div>
+          )}
         </div>
         {[finishes, shapes].map((arr, j) => (
-          <fieldset key={j}>
+          <fieldset key={j} disabled={j === 1 && !shapeAllowed}>
             <legend>{j ? "Shape" : "Finish"}</legend>
-            {arr.map((v, n) => (
-              <button
-                key={v}
-                aria-pressed={(j ? shape : finish) === n}
-                onClick={() => (j ? select(id, finish, n) : select(id, n))}
-              >
-                <Tip id={id} shape={j ? n : 1} finish={j ? finish : n} />
-                {v}
-              </button>
-            ))}
+            {j === 1 && !shapeAllowed ? (
+              <p className="shape-note">Shape applies to hands only.</p>
+            ) : (
+              arr.map((v, n) => (
+                <button
+                  key={v}
+                  aria-pressed={(j ? shape : finish) === n}
+                  onClick={() => (j ? select(id, finish, n) : select(id, n))}
+                >
+                  <Tip id={id} shape={j ? n : 1} finish={j ? finish : n} />
+                  {v}
+                </button>
+              ))
+            )}
           </fieldset>
         ))}
-        <a className="action" href={link("/appointments")}>
+        <a className="action" href={planLink("/appointments", appointment)}>
           {returning ? "Return to appointment" : "Plan my appointment"}{" "}
           <Arrow />
         </a>
-        <a className="compare textlink" href={link("/treatments")}>
+        <a className="compare textlink" href={planLink("/treatments", applied)}>
           Compare treatments <Arrow />
         </a>
         <small>

@@ -1,3 +1,4 @@
+import { planKeys } from "./plan";
 import { useEffect, useState } from "react";
 import { flushSync } from "react-dom";
 
@@ -67,7 +68,7 @@ export function useNavigation() {
       // Return to a page without restoring an outdated copy of the look or treatment.
       if (back) {
         const last = new URL(path, location.origin);
-        for (const field of ["shade", "shape", "finish", "service"]) {
+        for (const field of planKeys) {
           const value = last.searchParams.get(field);
           if (value === null) url.searchParams.delete(field);
           else url.searchParams.set(field, value);
