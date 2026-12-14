@@ -1,5 +1,6 @@
 /* The loom and the cassette share a one-viewport track. */
 #work {
+  overflow-x: clip;
   border-radius: 0;
   background: var(--sky);
   box-shadow: none;
@@ -86,7 +87,7 @@ html.reeling .opening {
   background: transparent;
 }
 .reeling .stage h1 {
-  visibility: hidden;
+  opacity: 0;
 }
 .reeling #frequency:before,
 .reeling #frequency .art {
@@ -200,5 +201,570 @@ html.reeling .opening {
 @media (min-width: 741px) and (max-width: 900px) {
   .stage .base a img {
     display: none;
+  }
+}
+
+/* The black housing becomes a polished oval. The last spread opens from its fold. */
+#work .cover {
+  min-height: 570px;
+}
+#work .cover:not(#frequency) {
+  height: max(100svh, 600px);
+}
+#work .credit {
+  position: static;
+  margin-bottom: max(4svh, 26px);
+}
+#work .credit > span {
+  font-size: clamp(16px, 1.35vw, 24px);
+  letter-spacing: -0.045em;
+}
+#work .credit a {
+  border-radius: 9px;
+  min-height: 50px;
+}
+#work .credit a:hover {
+  translate: 0 -2px;
+}
+#work .credit a.live:hover {
+  background: #b31119;
+  color: white;
+}
+#work .cover:not(#frequency):before {
+  content: "Self-initiated concept";
+  position: absolute;
+  inset: 5svh auto auto var(--edge);
+  font-size: 14px;
+}
+#work #vellum {
+  background: #c8d9f3;
+}
+#work #vellum .art {
+  height: min(71svh, 65vw);
+  width: auto;
+  top: -6%;
+  rotate: 15deg;
+  box-shadow:
+    0 0 0 2px #516884,
+    0 0 0 5px #fff,
+    0 0 0 9px #99aec8,
+    0 2vw 3vw #1c2c5645;
+}
+#work #vellum h3,
+#work #vellum .reflection {
+  font-size: 20vw;
+  letter-spacing: -0.078em;
+}
+#work #vellum h3 {
+  translate: 0 -3svh;
+}
+#work #vellum .reflection {
+  transform: translate(-50%, -50%) rotate(-15deg);
+}
+.lacquer {
+  position: absolute;
+  left: calc(50% + min(18svh, 17vw));
+  top: 49%;
+  display: flex;
+  align-items: center;
+  gap: 1.7vw;
+  pointer-events: none;
+}
+.lacquer .bottle {
+  width: min(12vw, 19svh);
+  rotate: 14deg;
+  filter: drop-shadow(6px 13px 8px #25365850);
+  transition:
+    color 0.42s,
+    rotate 0.6s;
+}
+.lacquer > div {
+  display: flex;
+  align-items: center;
+  position: relative;
+  pointer-events: auto;
+  z-index: 3;
+  margin-top: 7svh;
+}
+.lacquer button {
+  width: 44px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+}
+.lacquer button i {
+  width: 23px;
+  height: 36px;
+  border-radius: 45% 45% 33% 33%;
+  box-shadow:
+    inset 4px 0 5px #16091369,
+    inset -4px 0 4px #16091369,
+    1px 4px 5px #041c4044;
+  background: radial-gradient(
+    ellipse at 30% 34%,
+    #ffffffaa 3%,
+    transparent 18%
+  );
+  transition: transform 0.28s;
+}
+.lacquer button[aria-pressed="true"] i,
+.lacquer button:hover i {
+  transform: translateY(-5px) rotate(9deg);
+}
+.lacquer span {
+  position: absolute;
+  top: 100%;
+  width: 100%;
+  text-align: center;
+  font-size: 15px;
+}
+.lacquer:has(button:hover) .bottle {
+  rotate: 6deg;
+}
+#work #little-rill .art {
+  inset: 8% 8% 16% 35%;
+  transform-origin: center bottom;
+}
+#work #little-rill .art img {
+  object-position: 64% 50%;
+}
+.cutouts {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+#work .cutouts img {
+  position: absolute;
+  object-fit: contain;
+  height: auto;
+  scale: 1;
+  rotate: none;
+  transition: none;
+}
+.cutouts img:first-child {
+  width: min(31vw, 50svh);
+  right: -4%;
+  top: -5%;
+}
+.cutouts img:nth-child(2) {
+  width: min(9vw, 15svh);
+  left: 22%;
+  top: 16%;
+}
+.cutouts img:last-child {
+  width: min(24vw, 33svh);
+  left: 26%;
+  bottom: 12%;
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    #work #vellum,
+    #work #little-rill {
+      view-timeline-name: --spread;
+    }
+    #work #vellum {
+      background: transparent;
+    }
+    #work #vellum:after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: #c8d9f3;
+      z-index: -3;
+      animation: aperture linear both;
+      animation-timeline: --spread;
+      animation-range: entry 0% entry 88%;
+    }
+    #work #vellum .art {
+      animation: polish linear both;
+      animation-timeline: --spread;
+      animation-range: entry 5% entry 95%;
+    }
+    #work .lacquer .bottle {
+      animation: stand linear both;
+      animation-timeline: --spread;
+      animation-range: entry 45% entry 98%;
+    }
+    #work #little-rill .art {
+      animation: unfold linear both;
+      animation-timeline: --spread;
+      animation-range: entry 0% entry 94%;
+    }
+    #work .cutouts img {
+      animation: leaf linear both;
+      animation-timeline: --spread;
+      animation-range: entry 10% entry 96%;
+      transform-origin: bottom;
+    }
+    #work .cutouts img:nth-child(2) {
+      animation-name: bird;
+    }
+    #work .cutouts img:first-child {
+      transform-origin: top right;
+    }
+    @keyframes aperture {
+      from {
+        clip-path: ellipse(11% 17% at 50% 0);
+      }
+      to {
+        clip-path: ellipse(98% 129% at 50% 0);
+      }
+    }
+    @keyframes polish {
+      from {
+        transform: perspective(1400px) rotateY(-64deg) rotateZ(-32deg)
+          translateY(-15%);
+      }
+    }
+    @keyframes stand {
+      from {
+        transform: translate(60%, 50%) rotate(36deg);
+      }
+    }
+    @keyframes unfold {
+      from {
+        transform: perspective(1400px) rotateX(49deg) rotateY(24deg);
+        border-radius: 48% 48% 45% 45%;
+        clip-path: inset(0 45% round 50%);
+      }
+      to {
+        clip-path: inset(-4% round 0%);
+      }
+    }
+    @keyframes leaf {
+      from {
+        transform: rotate(-22deg) translateY(38%);
+      }
+    }
+    @keyframes bird {
+      from {
+        transform: translate(240%, 60%) rotate(31deg);
+      }
+    }
+  }
+}
+#work:has(#vellum) {
+  background: linear-gradient(
+    to bottom,
+    var(--sky) 0 100svh,
+    #191919 100svh 100%
+  );
+}
+#services {
+  border: 0;
+  padding-top: 9svh;
+  background: var(--paper);
+}
+#services h2 {
+  font-size: clamp(62px, 11vw, 180px);
+}
+#services .lead {
+  margin: 3vw 0 2vw;
+  align-items: end;
+}
+#services .lead p:first-child {
+  max-width: 29ch;
+  font-size: clamp(27px, 3.3vw, 64px);
+  letter-spacing: -0.064em;
+}
+.scope-intro {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 3vw 0 5vw;
+  gap: 3vw;
+}
+.scope-intro p {
+  max-width: 56ch;
+  line-height: 1.55;
+}
+.scope-intro a {
+  color: #ac1019;
+  padding: 12px 0;
+}
+#services summary strong {
+  font-weight: 650;
+  flex-basis: 40%;
+}
+#services summary small {
+  font-size: clamp(15px, 1.17vw, 21px);
+  letter-spacing: -0.03em;
+  line-height: 1.3;
+  max-width: 25%;
+}
+#services details[open] > div {
+  margin-left: 43%;
+  max-width: 48ch;
+  line-height: 1.55;
+}
+#services details[open] {
+  background: #e6ecf1;
+  margin-inline: calc(-1 * var(--edge));
+  padding-inline: var(--edge);
+  padding-bottom: 1px;
+}
+#studio {
+  background: var(--sky);
+}
+#studio .route {
+  grid-template-columns: 1.2fr 1fr;
+}
+#studio .route p {
+  padding: 0;
+}
+#studio .route p:before {
+  display: none;
+}
+.proofs {
+  display: grid;
+  isolation: isolate;
+  perspective: 1200px;
+  padding: 12% 9%;
+}
+.proofs a {
+  display: block;
+  grid-area: 1/1;
+  background: white;
+  padding: 2%;
+  box-shadow: 0 14px 30px #08122930;
+  transform: rotate(-12deg) translate(-9%, -19%);
+  transform-origin: left bottom;
+  transition: scale 0.35s;
+}
+.proofs img {
+  width: 100%;
+  display: block;
+  height: auto;
+}
+.proofs a:nth-child(2) {
+  transform: rotate(4deg) translate(4%, -5%);
+}
+.proofs a:last-child {
+  transform: rotate(-4deg) translate(1%, 24%);
+}
+.proofs a:is(:hover, :focus-visible) {
+  z-index: 2;
+  scale: 1.035;
+}
+.brief-reference {
+  display: inline-flex;
+  align-items: center;
+  gap: 1rem;
+  margin: 24px 0 0;
+}
+.brief-reference img {
+  width: 66px;
+  height: 66px;
+  object-fit: cover;
+  border-radius: 9px;
+}
+.brief fieldset span {
+  border-radius: 8px;
+}
+.brief input:disabled + span {
+  cursor: not-allowed;
+  color: #757575;
+  border-color: #b6b6b6;
+  background: transparent;
+}
+.brief fieldset input[type="radio"] + span:before {
+  content: "";
+  width: 12px;
+  height: 12px;
+  border: 1px solid;
+  border-radius: 100%;
+  margin-right: 0.65em;
+}
+.brief fieldset input[type="radio"]:checked + span:before {
+  background: #ff817b;
+}
+.brief form > label:focus-within,
+.brief .pair label:focus-within {
+  color: #a91219;
+}
+.brief h1 {
+  font-size: clamp(41px, 8.5vw, 134px);
+}
+.receipt {
+  transform-origin: top;
+  animation: print 0.42s both;
+}
+@keyframes print {
+  from {
+    transform: perspective(900px) rotateX(-9deg) translateY(14px);
+  }
+}
+@media (max-width: 980px) {
+  .lacquer {
+    left: calc(50% + 12svh);
+    flex-direction: column;
+  }
+  .lacquer > div {
+    margin-top: 0;
+  }
+}
+@media (max-width: 740px) {
+  #work .credit {
+    margin-bottom: 26px;
+    gap: 12px 5px;
+  }
+  #work .credit a {
+    min-height: 46px;
+  }
+  #work .cover:not(#frequency):before,
+  #frequency .credit:before {
+    top: 34px;
+  }
+  #work #vellum .art {
+    width: min(73vw, 44svh);
+    height: auto;
+    top: -19%;
+  }
+  #work #vellum h3 {
+    translate: 0 -9.5svh;
+  }
+  #work #vellum h3,
+  #work #vellum .reflection {
+    font-size: 21vw;
+  }
+  .lacquer {
+    top: 48%;
+    left: 0;
+    width: 100%;
+    height: 32%;
+    display: block;
+  }
+  .lacquer .bottle {
+    position: absolute;
+    width: min(24vw, 14svh);
+    right: 8%;
+  }
+  .lacquer > div {
+    position: absolute;
+    left: 6%;
+    bottom: 11%;
+  }
+  #work #little-rill .art {
+    inset: 25% 6% 20%;
+  }
+  #work #little-rill h3 {
+    margin-top: max(88px, 12svh);
+    font-size: min(17vw, 10.5svh);
+  }
+  .cutouts img:first-child {
+    right: -5%;
+    width: 36vw;
+    top: 21%;
+  }
+  .cutouts img:nth-child(2) {
+    left: 4%;
+    top: 23%;
+    width: 14vw;
+  }
+  .cutouts img:last-child {
+    left: -5%;
+    width: 45vw;
+    bottom: 17%;
+  }
+  .scope-intro {
+    display: block;
+    margin: 22px 0 42px;
+  }
+  .scope-intro a {
+    display: inline-block;
+    margin-top: 8px;
+  }
+  #services .lead {
+    margin-top: 30px;
+    align-items: start;
+  }
+  #services summary {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto 30px;
+    gap: 6px 10px;
+    padding-block: 21px;
+  }
+  #services summary strong {
+    grid-column: 1/3;
+    font-size: clamp(22px, 6.6vw, 30px);
+  }
+  #services summary small {
+    max-width: none;
+    grid-area: 2/1/3/2;
+    font-size: 15px;
+  }
+  #services summary span {
+    grid-area: 2/2/3/4;
+    justify-self: end;
+    font-size: 15px;
+  }
+  #services summary i {
+    grid-column: 3;
+    grid-row: 1;
+  }
+  #services details[open] > div {
+    margin-left: 0;
+  }
+  #studio .route {
+    grid-template-columns: 1fr;
+    gap: 52px;
+  }
+  #studio .statement {
+    margin-bottom: 23vw;
+  }
+  #studio .route div {
+    background: none;
+  }
+  .brief fieldset span {
+    font-size: 16px;
+    padding: 10px 12px;
+  }
+}
+
+.finish:focus-visible span {
+  transform: rotate(45deg);
+}
+@media (min-width: 741px) {
+  .finish {
+    font-size: 10vw;
+  }
+}
+
+.invitation {
+  overflow: clip;
+  padding-top: clamp(72px, 10svh, 150px);
+}
+.invitation p {
+  max-width: 32ch;
+  font-size: clamp(21px, 2.4vw, 46px);
+  letter-spacing: -0.045em;
+  line-height: 1.14;
+  margin: 0 0 7svh;
+  color: var(--sky);
+}
+.invitation .finish {
+  font-size: 11.6vw;
+  margin-bottom: 10svh;
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    html:not(.paused) .invitation .finish {
+      animation: invite linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 100%;
+    }
+    html:not(.paused) .invitation .finish:focus-visible {
+      animation: none;
+    }
+  }
+}
+@keyframes invite {
+  from {
+    transform: perspective(1300px) rotateX(32deg);
+    clip-path: inset(0 0 45% 0 round 2vw);
+  }
+  to {
+    transform: perspective(1300px) rotateX(0);
+    clip-path: inset(0 0 -10% 0);
   }
 }

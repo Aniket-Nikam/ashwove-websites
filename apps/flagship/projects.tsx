@@ -1,3 +1,5 @@
+import { Bottle } from "./Bottle";
+import { useState } from "react";
 export const projects = [
   {
     slug: "frequency",
@@ -88,6 +90,55 @@ const responsive: Record<string, string> = {
   "little-rill":
     "On small screens, the school day unfolds one scene at a time. Families can compare programmes and try a sample visit request without entering personal details.",
 };
+const varnish = [
+  ["Carmine", "#750524"],
+  ["Porcelain", "#f2dccf"],
+  ["Oxblood", "#450f19"],
+];
+function Lacquer() {
+  const [chosen, choose] = useState(0);
+  return (
+    <div className="lacquer">
+      <Bottle colour={varnish[chosen][1]} />
+      <div role="group" aria-label="Try a VELLUM polish colour">
+        {varnish.map(([name, colour], i) => (
+          <button
+            type="button"
+            key={name}
+            aria-pressed={i === chosen}
+            aria-label={name}
+            onClick={() => choose(i)}
+          >
+            <i style={{ backgroundColor: colour }} />
+          </button>
+        ))}
+        <span aria-live="polite">{varnish[chosen][0]}</span>
+      </div>
+    </div>
+  );
+}
+function Garden() {
+  const root = sites["little-rill"]?.replace(/\/$/, "");
+  return root ? (
+    <div aria-hidden="true" className="cutouts">
+      {["puppet-canopy", "paper-bird", "puppet-poppies"].map((part) => (
+        <img
+          key={part}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          onError={(e) => (e.currentTarget.hidden = true)}
+          src={
+            root +
+            "/wp-content/themes/little-rill/assets/images/" +
+            part +
+            ".webp"
+          }
+        />
+      ))}
+    </div>
+  ) : null;
+}
 export function Cover({
   project: p,
   detail = false,
@@ -135,8 +186,18 @@ export function Cover({
           p.name
         )}
       </Tag>
+      {!detail && p.slug === "vellum" && <Lacquer />}
+      {!detail && p.slug === "little-rill" && <Garden />}
       <div className="credit">
-        <span>{detail ? "Self-initiated concept" : p.kind}</span>
+        <span>
+          {detail
+            ? "Self-initiated concept"
+            : p.slug === "frequency"
+              ? "Play a tape. Explore the player."
+              : p.slug === "vellum"
+                ? "Choose a shade. Plan a visit."
+                : "A day at kindergarten, in paper."}
+        </span>
         {detail ? (
           <a href={"/#" + p.slug}>← Return to work</a>
         ) : (

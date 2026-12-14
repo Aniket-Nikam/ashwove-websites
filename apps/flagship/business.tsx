@@ -41,18 +41,37 @@ export function Services() {
       <h2>Services</h2>
       <div className="lead">
         <p>
-          New websites, redesigns and focused repairs. Start with the thing your
-          visitors need to do, from finding a service to arranging a visit.
+          A customer wants to hear a track, book a visit or find the right
+          school. What should they be able to do on your site?
         </p>
         <p>
           Indicative launch prices in US dollars. Your written quote confirms
           what’s included and the final cost.
         </p>
       </div>
+      <div className="scope-intro">
+        <p>
+          We design and build bespoke websites and redesign existing ones.
+          Responsive layouts, motion and booking or enquiry tools are chosen
+          around the task your customers came to complete.
+        </p>
+        <a href="/enquiry?scope=choose">Help me choose ↗</a>
+      </div>
       {packages.map(([name, price, description], i) => (
         <details name="scope" key={name}>
           <summary onClick={anchorSummary}>
-            {name}
+            <strong>{name}</strong>
+            <small>
+              {
+                [
+                  "One existing homepage",
+                  "Up to four pages",
+                  "Up to eight pages, with editing tools",
+                  "Up to twelve pages, custom scope",
+                  "One site, up to 30 minutes",
+                ][i]
+              }
+            </small>
             <span>{price}</span>
             <i />
           </summary>
@@ -74,9 +93,24 @@ export function Services() {
           </div>
         </details>
       ))}
+      <details name="scope">
+        <summary onClick={anchorSummary}>
+          <strong>Repairs</strong>
+          <small>Fix an existing site</small>
+          <span>By quote</span>
+          <i />
+        </summary>
+        <div>
+          <p>
+            Tell us where visitors get stuck. We’ll review the issue and agree
+            on a specific fix, cost and testing plan before changing your site.
+          </p>
+          <a href="/enquiry?scope=repair">Describe a problem ↗</a>
+        </div>
+      </details>
       <details>
         <summary>
-          What counts as a page?
+          <strong>What counts as a page?</strong>
           <i />
         </summary>
         <div>
@@ -106,12 +140,26 @@ export function Studio() {
         with the founder, from the first conversation to handover.
       </div>
       <div className="route">
-        <svg viewBox="0 0 400 400" aria-hidden="true">
-          <path
-            d="M-40 350C460 -220 490 405 186 219S176 -60 288 194S-50 464 70 225S440 98 455 40"
-            pathLength="1"
-          />
-        </svg>
+        <aside
+          className="proofs"
+          aria-label="Design studies from our self-initiated projects"
+        >
+          {projects.map((p, i) => (
+            <a
+              key={p.slug}
+              href={"/work/" + p.slug}
+              aria-label={"Read " + p.name + " case study"}
+            >
+              <img
+                width="1440"
+                height="900"
+                loading="lazy"
+                alt=""
+                src={"/" + ["playing", "looks", "book"][i] + ".webp"}
+              />
+            </a>
+          ))}
+        </aside>
         <div>
           <h3>How a project works</h3>
           <p>
@@ -120,9 +168,9 @@ export function Studio() {
             Timing depends on the work, content and access.
           </p>
           <p>
-            We test the visual direction on a real page, then build out the
-            journey. The usual scope includes two rounds of consolidated
-            feedback.
+            We test the art direction on a working page. Then we design and
+            build the layouts, controls and motion around the customer’s task.
+            The usual scope includes two rounds of consolidated feedback.
           </p>
           <p>
             Before launch we check mobile layouts, keyboard use, forms and
@@ -181,9 +229,19 @@ export function Brief() {
   const search = new URLSearchParams(location.search);
   const scope = search.get("scope");
   const selected = projects.find((p) => p.slug === search.get("ref"));
-  const [site, setSite] = useState(scope === "0" ? "Existing website" : "");
+  const [site, setSite] = useState(
+    scope === "0" || scope === "repair" || scope === "4"
+      ? "Existing website"
+      : "",
+  );
   const [main, setMain] = useState(
-    scope !== null && /^[0-3]$/.test(scope) ? primary[+scope] : "",
+    scope === "repair"
+      ? "Repairs"
+      : scope === "choose"
+        ? "Help me choose"
+        : scope !== null && /^[0-3]$/.test(scope)
+          ? primary[+scope]
+          : "",
   );
   const [draft, save] = useState<Record<string, string> | null>(null);
   const result = useRef<HTMLDivElement>(null);
@@ -194,10 +252,25 @@ export function Brief() {
       ? "What needs fixing? *"
       : "What should visitors be able to do? *";
   const entries = Object.entries(draft || {});
-  const download = entries.map(([k, v]) => k + "\n" + v).join("\n\n");
+  const download =
+    "Ashwove Studio — Project brief\n\n" +
+    entries.map(([k, v]) => k + "\n" + v).join("\n\n");
   return (
     <section className="brief">
       <h1>Start a project</h1>
+      {!draft && selected && (
+        <a className="brief-reference" href={"/work/" + selected.slug}>
+          <img
+            alt=""
+            src={
+              selected.slug === "frequency"
+                ? "/deck.svg"
+                : "/" + selected.cover + ".webp"
+            }
+          />
+          Inspired by {selected.name} ↗
+        </a>
+      )}
       {!draft && (
         <p>
           Prepare a brief to download. Nothing is sent to Ashwove. Please use
@@ -236,7 +309,14 @@ export function Brief() {
                 name="Website"
                 value={s}
                 checked={site === s}
-                onChange={() => setSite(s)}
+                onChange={() => {
+                  setSite(s);
+                  if (
+                    s === "New website" &&
+                    ["Homepage refresh", "Repairs"].includes(main)
+                  )
+                    setMain("");
+                }}
               />
               <span>{s}</span>
             </label>
@@ -289,6 +369,10 @@ export function Brief() {
                 type="radio"
                 name="Package"
                 value={s}
+                disabled={
+                  site === "New website" &&
+                  ["Homepage refresh", "Repairs"].includes(s)
+                }
                 checked={main === s}
                 onChange={() => setMain(s)}
                 aria-invalid={conflict && main === s}

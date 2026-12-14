@@ -93,3 +93,50 @@ The two documents independently place the existing artwork at matching coordinat
 For an isolated review run the Vite build API with build.outDir set to dist/candidate and build.copyPublicDir set to false, then run node local.mjs --candidate. Ports 5230 through 5233 map to the same sites as 5210 through 5213. The process snapshots its toolbar on startup. Keep the existing review adapter running while comparing versions. The protected staging video remains the earlier export.
 
 Local evidence in evidence/flagship includes the six-direction recording, desktop and mobile frame sheets, recovery1440 and recovery390 for section states, and checked390 for the full keyboard, playback, appointment, school, return and enquiry journey. The browser checks include 320 reduced motion and 768 without the animation APIs. Cold document loads can hold on the shared artwork. Frame intervals vary with rendering and capture load.
+
+## World in Motion experiment
+
+Run separately from the approved review. The original design at 8aeabf9 and its review follow-up 58b0e88 remain in history. This branch extends de4a674. The existing review remains at 7ecfbbe. From apps/flagship with dependencies and the three local sites above available, run these commands once. The motion adapter uses public files directly. Avoid the default dist build while other previews are active.
+
+```sh
+node node_modules/typescript/bin/tsc --noEmit
+node --input-type=module -e "import {build} from 'vite'; await build({build:{outDir:'dist/motion',copyPublicDir:false}})"
+node local.mjs --motion
+```
+
+Open http://127.0.0.1:5250/ with the demos on ports 5251 through 5253. A prospective owner can try the work, see the scope and cost, then prepare a brief immediately. The preview accepts fictional details locally. It has no verified recipient or configured production queue.
+
+### Decisions and evidence
+
+- The design engineering index, Level-3-Production/flagship/material-scene.js and the Study D scroll implementation informed reversible weights and keeping motion tied to the viewport. The approved opening is already strong at rest. The change is in what happens next. In loom.ts the depth-tested type lifts and a 384 by 32 strip mesh winds toward the two hubs of the actual deck. One viewport of native travel also controls the window, angle, scale and title. This replaces a separate heading stop. A full scene engine and postprocessing would add startup cost. The shader prewarms both passes, caps resolution at 2.3 million pixels and stops continuously drawing offscreen. The static cover and ordinary links remain usable without WebGL.
+- The original VELLUM Pigment glass drawing, portrait and Little Rill theme cutouts retain their own colours. A rotating mirror and selectable bottle precede the unfolding illustrated arch. The CSS view timelines enhance complete static layouts. The existing two-document transfer in arrival.mjs remains responsible for every departure and arrival. No continuous cross-origin canvas is implied.
+- The archive SLSH expanded service and unfolded footer captures informed showing scope in place and opening the last invitation on scroll. Garcy's mobile overlap evidence informed keeping navigation and artwork separate. No draggable canvas or ornamental repeat was added. The angled Studio proofs open the real studies. The service catalogue supplies scope and USD prices.
+- Local evidence under evidence/flagship outside Git includes motion-open1440 and motion-open390 for nine scroll positions, motion-tour390 and motion-tour1440 for settled layouts, wm-journey390 for playback, appointment, school and contextual return, and Ashwove-World-in-Motion.mp4. Checked desktop, 768, 390 and 320 widths including reduced motion, fallback, keyboard, history, interrupted section travel, invalid input and local download. The deck master is a 2700 × 2160 SVG, the large portrait is 1920 × 2400 and the garden is 1536 × 1024.
+
+### Local timing
+
+Chromium requestAnimationFrame intervals in ms at DPR 1 on Intel UHD via ANGLE D3D11. Each cell shows median / p95 / maximum. Emulation uses the same desktop hardware. The figures measure callback cadence, not GPU presentation or real handset speed.
+
+| Phase | 1440 × 900 | 390 × 844 |
+| --- | --- | --- |
+| Cold start | 6.9 / 13.9 / 277.8 | 7 / 7.3 / 83.4 |
+| First winding | 7 / 20.9 / 90.4 | 6.9 / 7.4 / 27.6 |
+| Reverse winding | 7 / 14 / 34.9 | 6.9 / 7.3 / 20.5 |
+| Sustained scroll | 6.9 / 7.4 / 41.7 | 6.9 / 7.2 / 55.5 |
+| Full reverse | 6.9 / 7.5 / 41.6 | 6.9 / 7.3 / 13.9 |
+| Rapid section travel | 6.9 / 7.2 / 27.8 | 7 / 7.3 / 20.5 |
+
+Desktop first contentful paint was 496 ms and the canvas was visible by 739 ms. The narrow viewport measured 156 and 220 ms. Five of 246 intervals in the desktop winding pass exceeded 33.4 ms, compared with four of 690 in sustained travel. Initial rendering and the first handoff remain the most sensitive points. The standalone load test forced failed artwork, warm loads and 100 ms latency at 900 KB/s. All three reported fallback on failure and readiness on the other runs.
+
+Separate journeys sampled the incoming animation in each document. Navigation and decode wait are outside these intervals. Each return landed within three pixels of the requested section. The desktop test used the direct control. The phone layout used the expanded menu. A reduced-motion pass also covered all six directions.
+
+| Destination | 1280 × 800 | 390 × 844 |
+| --- | --- | --- |
+| FREQUENCY | 7 / 7 / 35 | 7 / 21 / 56 |
+| Ashwove from FREQUENCY | 6.9 / 7 / 42 | 6.9 / 7 / 28 |
+| VELLUM | 7 / 21 / 222 | 7 / 21 / 139 |
+| Ashwove from VELLUM | 6.9 / 7 / 14 | 7 / 8 / 14 |
+| Little Rill | 7 / 14 / 35 | 7 / 7 / 28 |
+| Ashwove from Little Rill | 6.9 / 7 / 14 | 6.9 / 7 / 14 |
+
+VELLUM's standalone photo initially ran a full-size brightness and scale animation alongside the mirror. The adapter briefly promotes the lens and shortens that duplicate effect during arrival. Later shade changes retain the original 550 ms animation. Desktop entry p95 improved from 77 to 21 ms and the narrow viewport from 56 to 21 ms in these samples. Long entry frames still recur on fresh navigation. The optical animation limits the advance of its clock to preserve the sequence during a stall. A visible pause remains possible.

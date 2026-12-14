@@ -145,7 +145,7 @@ export function loom(canvas: HTMLCanvasElement, paused: boolean) {
     document.documentElement.classList.add("fallback");
     return;
   }
-  if (!paused) html.classList.add("reeling");
+
   const g = gl,
     program = g.createProgram()!;
   for (const [kind, source] of [
@@ -323,7 +323,10 @@ export function loom(canvas: HTMLCanvasElement, paused: boolean) {
     y += (ty - y) * 0.085;
     const time = paused ? 2 : Math.max(0, (now - start) * 0.001);
     const p = paused ? 0 : Math.min(1, scrollY / canvas.clientHeight);
-    if (!paused) position(p);
+    if (!paused) {
+      html.classList.add("reeling");
+      position(p);
+    }
     if (p === 1 && !dirty) {
       canvas.style.visibility = "hidden";
       return;
@@ -352,9 +355,7 @@ export function loom(canvas: HTMLCanvasElement, paused: boolean) {
   function lost() {
     html.classList.remove("reeling");
     canvas.style.opacity = "0";
-    html.classList.remove("reeling");
-    document.documentElement.classList.add("fallback");
-    html.classList.remove("reeling");
+    html.classList.add("fallback");
     alive = false;
   }
   const ro = new ResizeObserver(resize);
@@ -373,6 +374,8 @@ export function loom(canvas: HTMLCanvasElement, paused: boolean) {
   return () => {
     alive = false;
     ro.disconnect();
+    html.classList.remove("reeling");
+    canvas.style.opacity = "0";
     cancelAnimationFrame(id);
     window.removeEventListener("pointermove", move);
     window.removeEventListener("scroll", wake);

@@ -134,7 +134,13 @@ function App() {
           </section>
         )}
       </main>
-      <footer>
+      <footer className={home ? "invitation" : undefined}>
+        {home && (
+          <p>
+            What would you like your customers to do? Build a brief around that
+            first interaction.
+          </p>
+        )}
         {path !== "/enquiry" && (
           <a
             className="finish"

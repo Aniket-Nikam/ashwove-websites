@@ -101,6 +101,16 @@ export function arrive(site, previews) {
     sheet.append(paper, frame);
     document.documentElement.append(sheet);
     let original, aperture, tick;
+    // The standalone shade change also animates a full-size brightness filter.
+    // Let the shared optical reveal own the initial exposure. A short duration
+    // keeps the CSS animation registered so removing the hint won't restart it.
+    if (incoming && lens && !studio && animated()) {
+      const optics = document.createElement("style");
+      optics.textContent =
+        ".cover .mirror,.cover .lens,.cover .lens img.shown{will-change:transform}" +
+        ".cover .lens img.shown{animation-duration:1ms}";
+      sheet.append(optics);
+    }
     const sequence = [];
     function remove() {
       cancelAnimationFrame(tick);
