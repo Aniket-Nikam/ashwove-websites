@@ -105,7 +105,15 @@ export function Cover({
     >
       <div className="art">
         <img
-          src={"/" + p.cover + ".webp"}
+          src={p.slug === "frequency" ? "/deck.svg" : "/" + p.cover + ".webp"}
+          srcSet={
+            p.slug === "vellum"
+              ? "/portrait.webp 920w, /portrait-large.webp 1920w"
+              : undefined
+          }
+          sizes={
+            p.slug === "vellum" ? "(max-width: 740px) 100vw, 89vh" : undefined
+          }
           decoding="async"
           loading={detail || p.slug === "frequency" ? "eager" : "lazy"}
           fetchPriority={detail ? "high" : "low"}
@@ -130,23 +138,23 @@ export function Cover({
       <div className="credit">
         <span>{detail ? "Self-initiated concept" : p.kind}</span>
         {detail ? (
-          <a href={"/#" + p.slug}>← Return to work</a>
+          <a href={"/#" + p.slug}>← Work</a>
         ) : (
           <a
             className="study-link"
             href={"/work/" + p.slug}
-            aria-label={"View case study for " + p.name}
+            aria-label={"Case study for " + p.name}
           >
-            View case study <b aria-hidden="true">↗</b>
+            Case study
           </a>
         )}
         {sites[p.slug] ? (
           <a
             className="live"
             href={sites[p.slug]}
-            aria-label={"Explore live website for " + p.name}
+            aria-label={"Explore website for " + p.name}
           >
-            Explore live website <b aria-hidden="true">↗</b>
+            Explore website <Arrow />
           </a>
         ) : (
           <span>Live demo unavailable</span>
@@ -172,7 +180,7 @@ export function Study({ project: p }: { project: Project }) {
             <p>{text}</p>
           </figcaption>
           <a
-            href={"/" + image + ".webp"}
+            href={"/" + image + "-large.webp"}
             target="_blank"
             rel="noopener"
             aria-label={"Open full-size capture in a new tab. " + title}
@@ -181,6 +189,10 @@ export function Study({ project: p }: { project: Project }) {
               decoding="async"
               loading={i ? "lazy" : "eager"}
               src={"/" + image + ".webp"}
+              srcSet={
+                "/" + image + ".webp 1440w, /" + image + "-large.webp 2880w"
+              }
+              sizes="(max-width: 1600px) 92vw, 1480px"
               alt={p.name + " website. " + title}
             />
             <span>↗</span>
@@ -190,8 +202,12 @@ export function Study({ project: p }: { project: Project }) {
       <div className="case-exit">
         <p>{responsive[p.slug]}</p>
         <div>
-          <a href={"/#" + p.slug}>← Return to work</a>
-          {sites[p.slug] && <a href={sites[p.slug]}>Explore live website ↗</a>}
+          <a href={"/#" + p.slug}>← Work</a>
+          {sites[p.slug] && (
+            <a className="live" href={sites[p.slug]}>
+              Explore website <Arrow />
+            </a>
+          )}
           <a href={"/enquiry?ref=" + p.slug}>Start a similar project ↗</a>
         </div>
       </div>
@@ -200,5 +216,19 @@ export function Study({ project: p }: { project: Project }) {
         <strong>{next ? next.name : "Services"} ↗</strong>
       </a>
     </article>
+  );
+}
+
+function Arrow() {
+  return (
+    <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+      <path
+        d="M4 16 16 4M5 4h11v11"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
   );
 }

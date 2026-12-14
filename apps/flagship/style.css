@@ -12,7 +12,7 @@
   --sky: #dce7ef;
   --edge: 4.4vw;
   font:
-    650 17px Manrope,
+    650 16px Manrope,
     Arial,
     sans-serif;
   color: var(--ink);
@@ -299,17 +299,17 @@ h3,
 .statement,
 .finish,
 .next strong {
-  font-size: clamp(45px, 8.7vw, 194px);
+  font-size: clamp(41px, 7.3vw, 125px);
   letter-spacing: -0.075em;
   font-weight: 700;
   line-height: 1;
 }
 h3 {
-  font-size: clamp(30px, 3.65vw, 78px);
+  font-size: clamp(28px, 3.3vw, 56px);
   letter-spacing: -0.06em;
 }
 p {
-  font-size: clamp(18px, 1.55vw, 30px);
+  font-size: clamp(17px, 1.38vw, 22px);
   line-height: 1.44;
   letter-spacing: -0.032em;
   font-weight: 550;
@@ -510,7 +510,7 @@ article {
 }
 .lead p:first-child {
   max-width: 32ch;
-  font-size: clamp(24px, 2.65vw, 58px);
+  font-size: clamp(22px, 2.3vw, 40px);
   line-height: 1.16;
   letter-spacing: -0.05em;
 }
@@ -527,7 +527,7 @@ summary {
   cursor: pointer;
   padding: 0.72em 0;
   list-style: none;
-  font-size: clamp(28px, 4.2vw, 90px);
+  font-size: clamp(25px, 3.45vw, 57px);
   letter-spacing: -0.065em;
   line-height: 1.1;
 }
@@ -591,7 +591,7 @@ details a {
 }
 .statement {
   max-width: 23ch;
-  font-size: clamp(34px, 5.65vw, 114px);
+  font-size: clamp(31px, 4.85vw, 83px);
   margin: 4vw 0 8vw;
 }
 .route {
@@ -648,11 +648,11 @@ article {
   background: var(--sky);
 }
 .intro h2 {
-  font-size: clamp(44px, 6.4vw, 135px);
+  font-size: clamp(37px, 5.35vw, 94px);
   max-width: 21ch;
 }
 .intro p {
-  font-size: clamp(22px, 2.3vw, 47px);
+  font-size: clamp(20px, 1.95vw, 32px);
   max-width: 40ch;
   margin: 1.5em 0;
 }
@@ -708,7 +708,7 @@ figure span {
 }
 .plain h1,
 .brief h1 {
-  font-size: clamp(45px, 7.8vw, 118px);
+  font-size: clamp(42px, 6.8vw, 94px);
 }
 .plain .cta,
 .brief > p {
@@ -724,7 +724,7 @@ fieldset,
   display: block;
   min-width: 0;
   margin: 0 0 38px;
-  font-size: clamp(19px, 2vw, 28px);
+  font-size: clamp(18px, 1.55vw, 23px);
   letter-spacing: -0.05em;
 }
 fieldset,
@@ -780,7 +780,7 @@ textarea {
   width: 100%;
   display: block;
   font:
-    550 19px Manrope,
+    550 17px Manrope,
     sans-serif;
   letter-spacing: -0.025em;
   background: none;
@@ -1271,7 +1271,7 @@ section[tabindex="-1"]:focus,
 }
 .case-exit p {
   max-width: 45ch;
-  font-size: clamp(22px, 2vw, 40px);
+  font-size: clamp(20px, 1.85vw, 31px);
 }
 .case-exit div {
   display: flex;
@@ -1384,7 +1384,7 @@ section[tabindex="-1"]:focus,
   display: block;
   width: 100%;
   font:
-    550 19px Manrope,
+    550 17px Manrope,
     sans-serif;
   letter-spacing: -0.025em;
   padding: 16px 0;
@@ -1473,4 +1473,187 @@ html[data-cover-transition]::view-transition-new(root) {
 }
 html[data-cover-transition]::view-transition-old(root) {
   display: none;
+}
+
+/* Compact controls leave the exhibit itself as the secondary hit area. */
+.credit {
+  gap: 12px;
+  font-size: 16px;
+}
+.credit a,
+.case-exit a {
+  font-size: 15px;
+  letter-spacing: -0.025em;
+  line-height: 1.1;
+  font-weight: 700;
+  gap: 10px;
+  min-height: 48px;
+  border: 1px solid currentColor;
+  border-radius: 32px;
+  text-decoration: none;
+  padding: 0 20px;
+  white-space: nowrap;
+  transition:
+    color 0.24s,
+    background 0.24s,
+    box-shadow 0.24s;
+}
+.credit a.live,
+.case-exit a.live {
+  background: var(--ink);
+  color: white;
+  border-color: transparent;
+}
+.frequency .credit a.live {
+  background: var(--paper);
+  color: var(--ink);
+}
+.credit a:hover,
+.case-exit a:hover {
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+.credit a.live:hover,
+.case-exit a.live:hover {
+  background: #bd131a;
+  color: white;
+  box-shadow: none;
+}
+.credit a:active,
+.case-exit a:active {
+  box-shadow: inset 0 0 0 3px #8886;
+}
+.credit svg,
+.case-exit svg {
+  flex: none;
+  width: 17px;
+  height: 17px;
+  transition: transform 0.3s;
+}
+.live:hover svg,
+.live:focus-visible svg {
+  transform: translate(2px, -2px);
+}
+.cover:has(.study-link:focus-visible) .art {
+  outline-offset: -8px;
+}
+@media (max-width: 740px) {
+  .credit {
+    gap: 5px 7px;
+    justify-content: flex-start;
+    margin-inline: 4vw;
+  }
+  .credit a,
+  .case-exit a {
+    font-size: clamp(13px, 3.6vw, 15px);
+    padding-inline: clamp(12px, 3.7vw, 18px);
+    min-height: 44px;
+    gap: 6px;
+  }
+  .credit a.live {
+    margin-left: auto;
+  }
+  .credit svg {
+    width: 15px;
+    height: 15px;
+  }
+  .case-exit div {
+    gap: 10px;
+  }
+}
+@media (max-width: 354px) {
+  .credit a {
+    padding-inline: 11px;
+  }
+  .credit {
+    gap: 4px;
+  }
+}
+@media (min-width: 741px) {
+  .frequency :is(h1, h3) {
+    font-size: min(10.5vw, 17svh);
+  }
+  .vellum :is(h1, h3),
+  .vellum .reflection {
+    font-size: 17.5vw;
+  }
+}
+figure {
+  max-width: 1640px;
+  margin-inline: auto;
+}
+article:has(figure) {
+  background: var(--paper);
+}
+article .intro {
+  background: var(--sky);
+}
+article .next {
+  background: var(--sky);
+}
+figure img {
+  aspect-ratio: 8/5;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .vellum .art:after {
+    content: "";
+    position: absolute;
+    inset: -20% -80%;
+    background: linear-gradient(
+      105deg,
+      transparent 40%,
+      #fff7 48%,
+      transparent 56%
+    );
+    transform: translateX(-68%);
+    pointer-events: none;
+    z-index: 1;
+  }
+  .vellum:hover .art:after,
+  .vellum:focus-within .art:after {
+    animation: reflect 1.25s both;
+  }
+  @keyframes reflect {
+    to {
+      transform: translateX(68%);
+    }
+  }
+  .little-rill .art {
+    transform-origin: 50% 100%;
+    transition: transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  #work .little-rill:is(:hover, :focus-within) .art {
+    transform: perspective(1500px) rotateX(3deg) rotateZ(-1.3deg);
+  }
+  #work .frequency img {
+    transition:
+      rotate 0.8s cubic-bezier(0.35, 1.5, 0.43, 1),
+      scale 0.6s;
+  }
+  .receipt img {
+    transform-origin: center;
+    animation: stamp 0.7s cubic-bezier(0.3, 1.4, 0.4, 1);
+  }
+  @keyframes stamp {
+    from {
+      transform: rotateY(160deg) rotate(-12deg);
+    }
+  }
+  details[open] summary i:after {
+    transition: transform 0.38s;
+    transform: rotate(270deg);
+  }
+  .finish:hover span {
+    animation: wind 0.6s both;
+  }
+  @keyframes wind {
+    0% {
+      transform: rotate(0);
+    }
+    50% {
+      transform: rotate(58deg);
+    }
+    100% {
+      transform: rotate(45deg);
+    }
+  }
 }

@@ -19,9 +19,9 @@
  :host{all:initial;font:600 16px/1.35 Arial,sans-serif;color:#101114}
  *{box-sizing:border-box}
  button,a{font:inherit;color:inherit;cursor:pointer;background:none;border:none;text-decoration:none;min-height:44px}
- #tab{position:fixed;bottom:var(--place,24px);left:0;z-index:2147483600;background:#dce7ef;border-radius:0 26px 26px 0;box-shadow:0 1px 10px #10111430;display:grid;place-items:center;width:52px;padding-right:10px}
+
  svg{width:30px;display:block}
- #tab span{font-size:11px;letter-spacing:.02em}
+
  #tab:hover,button:hover,a:hover{background:#fff}
  :focus-visible{outline:3px solid #204bce;outline-offset:-3px}
  dialog{color:inherit;background:#dce7ef;border:none;border-radius:24px;padding:20px;max-width:calc(100vw - 24px);width:355px;max-height:90dvh;overflow:auto;margin:auto auto max(12px,env(safe-area-inset-bottom)) 12px;box-shadow:0 10px 50px #10111420}
@@ -30,8 +30,8 @@
  h2{font-size:23px;letter-spacing:-.055em;margin:0}
  p{font-size:15px;font-weight:400;margin:8px 0 16px}
  a{border-top:1px solid #10111438;padding:10px 0}
- a:last-child{background:#101114;color:white;padding:12px 16px;margin-top:8px;border-radius:40px}
- a:last-child:hover{background:#b31118}
+ nav a:last-child{background:#101114;color:white;padding:12px 16px;margin-top:8px;border-radius:40px}
+ nav a:last-child:hover{background:#b31118}
  @media(prefers-reduced-motion:no-preference){dialog[open]{animation:open .26s ease-out;transform-origin:bottom left}@keyframes open{from{transform:scale(.91);opacity:.6}}}
  </style>
  <button id="tab" aria-label="Ashwove portfolio and project navigation" aria-haspopup="dialog" title="Ashwove Studio portfolio">
@@ -51,126 +51,80 @@
     a.append(arrow);
     root.querySelector("nav").append(a);
   }
-  link("Return to Ashwove", sites.studio + "/#" + current);
+
   link("View case study", sites.studio + "/work/" + current);
   if (next) link("Next · " + names[next], sites[next]);
   else link("Next · Ashwove Studio", sites.studio + "/#services");
   for (const id of order)
     if (id !== current && id !== next) link("Explore " + names[id], sites[id]);
   link("Start a project", sites.studio + "/enquiry?ref=" + current);
-  document.body.append(host);
+  document.body.prepend(host);
   tab.onclick = () => dialog.showModal();
   dialog.onclick = (e) => {
     if (e.target === dialog || e.target.closest("button,a")) dialog.close();
   };
   window.addEventListener("pagehide", () => dialog.close());
-  // Re-evaluate only after the viewport settles. Prefer an empty margin on the
-  // same side. Test actual line boxes, not the full width of paragraph blocks.
-  let timer,
-    side = "left",
-    previous = 24;
-  function position() {
-    if (dialog.open) return;
-    const w = innerWidth,
-      h = innerHeight;
-    const controls = [],
-      ink = [],
-      art = [];
-    function add(list, r) {
-      if (
-        r.width &&
-        r.height &&
-        r.top < h &&
-        r.bottom > 0 &&
-        (r.left < 56 || r.right > w - 56)
-      )
-        list.push(r);
+  // Reserve the rail before the app paints. Its links never compete for the
+  // space occupied by the three sites' original controls.
+  const theme = {
+    frequency: ["#22211e", "#fff9ed"],
+    vellum: ["#161a2b", "#e3efff"],
+    "little-rill": ["#173e32", "#fffdf1"],
+  }[current];
+  const corrections = document.createElement("style");
+  corrections.textContent = `
+  html:root{padding-top:44px!important;scroll-padding-top:calc(44px + var(--nav,var(--head,96px)))}
+  body header:not(.site-header){top:44px!important}
+  .site-header{top:54px!important}
+  .giraffe-scrollbar{top:54px!important}
+  .open nav{top:calc(44px + var(--head))!important}
+  .skip:focus{top:48px!important}
+  ${current === "frequency" ? "@media(prefers-reduced-motion:no-preference){.hero{top:calc(44px + var(--nav))!important}} #listen{height:max(680px,calc(100svh - var(--nav) - 44px))!important}" : ""}
+  ${current === "vellum" ? ".slip{scroll-margin-top:120px}" : ""}
+  `;
+  document.head.append(corrections);
+  const extra = document.createElement("style");
+  extra.textContent = `
+  section{position:fixed;inset:0 0 auto;z-index:2147483600;display:flex;align-items:center;justify-content:space-between;background:${theme[0]};color:${theme[1]};height:44px;padding:0 clamp(12px,3.6vw,76px);font:600 14px Arial,sans-serif;letter-spacing:-.02em}
+  section[aria-busy] svg{animation:wait .7s ease-in-out infinite alternate}@keyframes wait{to{opacity:.4}}@media(prefers-reduced-motion:reduce){section[aria-busy] svg{animation:none}} section a,#tab{border:0;display:flex;position:static;align-items:center;gap:9px;font:inherit;letter-spacing:inherit;width:auto;box-shadow:none;background:none;color:inherit;padding:0}
+  #tab{padding-left:14px;gap:8px}
+  section a:hover,#tab:hover{background:none;color:#fff}
+  section a svg{width:19px;transition:transform .28s}
+  section a:hover svg{transform:translateX(-4px)}
+  section :focus-visible{outline:2px solid white;outline-offset:-2px}
+  section small{font-size:13px;font-weight:400}
+  #tab svg{width:23px}
+  @media(max-width:640px){section small{display:none}}
+  @media(prefers-reduced-motion:reduce){section a svg{transition:none}}
+  `;
+  const rail = document.createElement("section");
+  rail.setAttribute("aria-label", "Ashwove portfolio");
+  rail.innerHTML =
+    '<a id="return"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12H3m7-7-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2"/></svg>Back to Ashwove</a><small>Self-initiated concept</small>';
+  rail.firstChild.href = sites.studio + "/#" + current;
+  tab.querySelector("path").setAttribute("stroke", "currentColor");
+  tab.querySelector("span").remove();
+  tab.append("Demo +");
+  rail.append(tab);
+  root.append(extra, rail);
+  // Keep native transitions within each demo. The studio has its own router.
+  window.addEventListener("pagereveal", (event) => {
+    event.viewTransition?.ready.catch(() => {});
+    const from = window.navigation?.activation?.from?.url;
+    if (
+      from &&
+      sites[current].startsWith("/") &&
+      !new URL(from).pathname.startsWith(sites[current])
+    )
+      event.viewTransition?.skipTransition();
+  });
+  root.addEventListener("click", (e) => {
+    const a = e.target.closest("a");
+    if (a && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
+      rail.setAttribute("aria-busy", "true");
     }
-    for (const el of document.querySelectorAll(
-      'a,button,input,select,textarea,summary,[role=button],[role=slider],[tabindex="0"],audio,video,canvas,header,nav',
-    )) {
-      const style = getComputedStyle(el);
-      if (style.visibility !== "hidden" && style.pointerEvents !== "none")
-        add(controls, el.getBoundingClientRect());
-    }
-    for (const el of document.querySelectorAll("img,svg,picture"))
-      add(art, el.getBoundingClientRect());
-    const walker = document.createTreeWalker(
-      document.body,
-      NodeFilter.SHOW_TEXT,
-    );
-    const range = document.createRange();
-    for (let node; (node = walker.nextNode()); ) {
-      if (
-        !node.textContent.trim() ||
-        node.parentElement.closest("script,style,svg,button,a,option,select")
-      )
-        continue;
-      range.selectNodeContents(node);
-      for (const r of range.getClientRects()) add(ink, r);
-    }
-    let best = Infinity,
-      choice;
-    for (const edge of [side, side === "left" ? "right" : "left"]) {
-      for (let y = 16; y < h - 100; y += 8) {
-        const overlaps = (r) =>
-          r.bottom > h - y - 50 &&
-          r.top < h - y + 4 &&
-          (edge === "left" ? r.left < 54 : r.right > w - 54);
-        const score =
-          (controls.some(overlaps) ? 10000 : 0) +
-          (ink.some(overlaps) ? 1000 : 0) +
-          (art.some(overlaps) ? 100 : 0) +
-          (edge !== side ? 12 : 0) +
-          Math.abs(previous - y) / h;
-        if (score < best) {
-          choice = { edge, y };
-          best = score;
-        }
-      }
-    }
-    if (choice) {
-      side = choice.edge;
-      previous = choice.y;
-      tab.style.cssText =
-        "bottom:" +
-        previous +
-        "px;" +
-        side +
-        ":0;" +
-        (side === "left"
-          ? "right:auto"
-          : "left:auto;border-radius:26px 0 0 26px;padding:0 4px 0 8px");
-    }
-    tab.style.opacity = "1";
-    tab.style.pointerEvents = "auto";
-  }
-  function schedule() {
-    clearTimeout(timer);
-    timer = setTimeout(position, 100);
-  }
-  window.addEventListener(
-    "scroll",
-    () => {
-      if (root.activeElement !== tab) {
-        tab.style.opacity = "0";
-        tab.style.pointerEvents = "none";
-      }
-      schedule();
-    },
-    { passive: true },
-  );
-  tab.onfocus = position;
-  for (const type of [
-    "resize",
-    "pageshow",
-    "load",
-    "click",
-    "transitionend",
-    "change",
-  ])
-    window.addEventListener(type, schedule, { passive: true });
-  new ResizeObserver(schedule).observe(document.body);
-  dialog.onclose = position;
-  position();
+  });
+  window.addEventListener("pageshow", () => {
+    rail.removeAttribute("aria-busy");
+  });
 })();

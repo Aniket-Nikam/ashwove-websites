@@ -106,6 +106,7 @@ export function usePage(paused: boolean) {
       const link = (event.target as Element).closest("a");
       if (
         !link ||
+        link.classList.contains("live") ||
         link.target ||
         link.hasAttribute("download") ||
         link.origin !== location.origin ||

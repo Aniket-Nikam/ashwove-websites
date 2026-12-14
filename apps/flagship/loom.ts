@@ -182,11 +182,7 @@ export function loom(canvas: HTMLCanvasElement, paused: boolean) {
     const w = canvas.clientWidth,
       h = canvas.clientHeight;
     if (!w || !h) return;
-    const ratio = Math.min(
-      devicePixelRatio,
-      1.75,
-      Math.sqrt(2300000 / (w * h)),
-    );
+    const ratio = Math.min(devicePixelRatio, 2, Math.sqrt(2300000 / (w * h)));
     if (
       canvas.width === Math.round(w * ratio) &&
       canvas.height === Math.round(h * ratio) &&

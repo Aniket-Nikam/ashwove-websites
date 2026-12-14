@@ -18,7 +18,7 @@ At the hosting layer, import destinations and decorate from portfolio.mjs. Call 
 - Serve FREQUENCY static HTML, scripts, styles and media with byte-range MP3 support. Keep its four music licences, sleeve credits and source links. Preserve player.html and design.html.
 - Serve VELLUM dist with history fallback on /colour-atelier, /appointments, /studio and /treatments. Preserve search parameters. Keep its form-action restriction.
 - Use a separate WordPress/PHP and database host with migrated approved blocks, theme, menus, uploads, permalink rules, private receipt storage and backups. Configure home/site URLs to the real HTTPS origin. Preserve preset-only visit requests and mail isolation. Keep CMS access private. Recheck admin-ajax, redirects and permissions after migration.
-- Before release verify DNS, TLS, caching, licences, browser history, mobile controls and privacy disclosures on the approved origins. No domains, delivery providers or public hosts have been connected.
+- Before release verify DNS, TLS, caching, licences, browser history, mobile controls and privacy disclosures on the approved origins. The temporary reviewer link does not configure a production domain or delivery provider.
 
 
 ## Production boundary
@@ -28,12 +28,28 @@ The form creates a local text download. No sender or public address is configure
 ## Source and rights
 
 - Original procedural weave, monogram and lettering composition. Manrope from the research bundle, with the OFL notice in public. Runtime React and React DOM use MIT licences. Keep their bundled notices.
-- Little Rill garden from Level-3-Production/flagship/assets/little-rill-hero.webp. Home capture from the repository evidence and school day from the 11 December restoration evidence.
+- Little Rill garden from the 1536 × 1024 garden-master.png. Both school scenes are direct WordPress captures.
 - F–01 deck from codex/frequency-audio at 8fde639, plus final room, playing and keys captures. The original project credits its recordings in MUSIC-LICENSES.md. No recordings are copied into the flagship bundle. The live demo serves the original licensed recordings.
-- VELLUM mirror from the research bundle and looks and estimate from the multi-treatment evidence. Illustrative portrait from VELLUM, [Pexels 13020889](https://www.pexels.com/photo/13020889/) under the [Pexels licence](https://www.pexels.com/license/). No endorsement implied. All three projects are self-initiated.
+- VELLUM mirror, looks and estimate captured from the multi-treatment build. Illustrative portrait from VELLUM, [Pexels 13020889](https://www.pexels.com/photo/13020889/) under the [Pexels licence](https://www.pexels.com/license/). No endorsement implied. All three projects are self-initiated.
 
 ## Design evidence
 
 The research index and Garcy opening informed the single central focal point and motion control. The SLSH expanded work and accordion captures informed the change from full artwork to detailed reading and the expandable service scopes. The accepted Halden comparison informed the repeated material motif through studio and brief. Check the crossing, artwork crops, open scopes and tied thread in desktop and phone renders. These are original motion decisions. No reference-site media ships.
 
 Hydrogen studies B and D and material-scene.js informed depth-tested type, scroll projection, shader warm-up and rendering only in view. One WebGL2 mesh and text plane replace the moving host, transmissive lens and product tablets. The ribbed cloth uses procedural lighting, without a refraction pass. Verify reverse scroll and case return against the same canvas and check the static render with WebGL disabled.
+
+## Temporary teammate review
+
+With the builds above running, use node review.mjs from this directory. The existing workspace has an evidence/flagship directory alongside the repository. The first run writes Review-access.txt there. Keep that file private, outside the checkout and every served directory. Rotate it between reviews by stopping the gateway and moving the old file to private storage. Never put access details in URLs, issues or Git. Use only the HTTPS endpoint of ngrok http http://127.0.0.1:5220 --inspect=false after checking unauthenticated access returns 401. Share the password separately. The free visitor page can appear first. Do not expose ports 5210–5213 or 8091.
+
+The gateway serves /, /frequency/, /vellum/ and /little-rill/. It rewrites the pinned VELLUM client routes and WordPress links in memory. Verify the route table and CMS assets again on any upstream change. Only the synthetic visit handler accepts a POST. It rebuilds a restricted payload, preserving the nonce and duplicate-request guard. Anonymous users cannot read assets. The authenticated review closes after seven days or the local request or transfer cap, whichever comes first. Stop the tunnel and gateway to withdraw it sooner. The URL depends on the running tunnel, laptop, Docker and local services. It can change on restart.
+
+Use a clean verified checkout and rebuild before starting the gateway. Its X-Review-Revision header records HEAD at startup. It reads local builds, without automatic deployment. Stop review before updating any build, verify the new hashes and restart. The CMS database is live local demo state outside Git.
+
+## Finishing review, 14 December 2026
+
+The original Hydrogen material-scene.js uses eased motion and preparation before presentation. Keep the warmed procedural ribbon and continuous canvas on case return. Omit the reference tablets and lens. SLSH's expanded artwork informed the named view transition. Check the cover at entry, midway and on return. The F–01 springs into place, VELLUM catches light and the garden tilts from its lower edge. Disable the extra choreography for reduced motion. Use separate full-page navigation between demonstrations.
+
+All eight case images were captured from the running projects at 1440 × 900 CSS pixels and DPR 2. WebP quality 92 at 2880 × 1800 and 90 at 1440 × 900 retain the 8:5 ratio. The smaller version served at 390 × 844 DPR 3 in a 351 × 219 slot. The larger served at 1440 DPR 2 in a 1313 × 821 slot and at 1920 DPR 1 in a 1471 × 919 slot. The deck uses original SVG. VELLUM selects 920 × 1150 or 1920 × 2400. The arch crops the 1536 × 1024 garden, quality 94, to 1114 × 733 at wide desktop and 335 × 359 at 390. It cannot supply full 2× detail on wide screens. No synthetic enlargement. The wordmark uses linear sampling at canvas resolution, without mipmaps, capped at DPR 2 and 2.3 million pixels. The fallback stills remain fixed resolution.
+
+Chromium checks covered 320, 390, 768, 1024, 1440 and 1920 CSS pixels. Inspect the local evidence/flagship motion1440 and motion390 sheets, trip sheets, pixels.jpg and density.csv. On Intel UHD at 1440 × 900 the scroll and reversal runs had 7.1 ms p95 animation frame intervals. The first case round trip peaked near 90 ms, repeated trips near 14 ms. These are animation callback timings on a laptop and include cold rendering costs. They do not establish physical phone performance.

@@ -126,10 +126,10 @@ export function Privacy() {
   return (
     <section className="plain">
       <h1>Privacy & contact</h1>
-      <h3>Local preview</h3>
+      <h3>Review version</h3>
       <p>
         This preview uses no analytics or advertising cookies. Fonts and artwork
-        load from this site. Your browser requests pages and assets from the
+        load from this site. Remote review traffic passes through ngrok to the
         local server.
       </p>
       <h3>Your brief</h3>
@@ -193,7 +193,7 @@ export function Brief() {
       </svg>
       {!draft && (
         <p>
-          Prepare a brief to download. This local preview sends nothing. Please
+          Prepare a brief to download. Nothing is sent to Ashwove. Please
           use fictional details. Only your goal, name and email are required.
         </p>
       )}
