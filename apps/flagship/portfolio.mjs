@@ -1,4 +1,5 @@
 // Shared HTML adapter for the four origins. Production must supply all four.
+import { previews } from "./previews.mjs";
 import { arrive } from "./arrival.mjs";
 const ids = ["studio", "frequency", "vellum", "little-rill"];
 export function destinations(env, local = false) {
@@ -19,38 +20,38 @@ export function decorate(html, id, sites, path = "/") {
   if (id === "frequency")
     html = html.replaceAll("http://127.0.0.1:8176", sites.frequency);
   const data = encodeURIComponent(JSON.stringify(sites));
-  if (path === "/" || path === "/index.html" || id === "studio") {
+  html = html.replace(
+    /<head\b[^>]*>/i,
+    (head) =>
+      head +
+      "<script>(" +
+      arrive.toString() +
+      ")(" +
+      JSON.stringify(id) +
+      "," +
+      JSON.stringify(id === "studio" ? previews : { [id]: previews[id] }) +
+      ")</script>",
+  );
+  if (id === "vellum" && path === "/")
     html = html.replace(
-      /<head\b[^>]*>/i,
-      (head) =>
-        head +
-        "<script>(" +
-        arrive.toString() +
-        ")(" +
-        JSON.stringify(id) +
-        ")</script>",
+      "</head>",
+      '<link rel="preload" as="image" fetchpriority="high" href="/13020889.webp"></head>',
     );
-    if (id === "vellum")
+  if (id === "little-rill" && path === "/") {
+    html = html.replace(
+      /<link[^>]+rel=["']preload["'][^>]*(?:outdoor-discovery|stream\.svg)[^>]*>/gi,
+      "",
+    );
+    const base = html.match(
+      /(https?:\/\/[^"'\s]+\/assets\/images\/)garden-stage\.webp/,
+    )?.[1];
+    if (base)
       html = html.replace(
         "</head>",
-        '<link rel="preload" as="image" fetchpriority="high" href="/13020889.webp"></head>',
+        '<link rel="preload" as="image" media="(min-width:651px)" href="' +
+          base +
+          'giraffe-head.svg"></head>',
       );
-    if (id === "little-rill") {
-      html = html.replace(
-        /<link[^>]+rel=["']preload["'][^>]*(?:outdoor-discovery|stream\.svg)[^>]*>/gi,
-        "",
-      );
-      const base = html.match(
-        /(https?:\/\/[^"'\s]+\/assets\/images\/)garden-stage\.webp/,
-      )?.[1];
-      if (base)
-        html = html.replace(
-          "</head>",
-          '<link rel="preload" as="image" media="(min-width:651px)" href="' +
-            base +
-            'giraffe-head.svg"></head>',
-        );
-    }
   }
   return html.replace(
     /<head\b[^>]*>/i,

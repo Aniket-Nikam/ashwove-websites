@@ -7,8 +7,15 @@ import { homedir } from "node:os";
 import { destinations, decorate } from "./portfolio.mjs";
 const sites = destinations({}, true);
 const root = import.meta.dirname;
+// Keep each running review on its own toolbar and build.
+const toolbar = await readFile(resolve(root, "ashwove-nav.js"));
+const candidate = process.argv.includes("--candidate");
+if (candidate)
+  Object.keys(sites).forEach((id, i) => {
+    sites[id] = "http://127.0.0.1:" + (5230 + i);
+  });
 const dirs = {
-  studio: resolve(root, "dist"),
+  studio: resolve(root, candidate ? "dist/candidate" : "dist"),
   frequency:
     process.env.FREQUENCY_DIR ||
     resolve(
@@ -107,7 +114,7 @@ async function handle(id, req, res) {
   const url = new URL(req.url, sites[id]);
   if (url.pathname === "/ashwove-nav.js") {
     res.setHeader("Content-Type", types[".js"]);
-    res.end(await readFile(resolve(root, "ashwove-nav.js")));
+    res.end(toolbar);
     return;
   }
   if (id === "little-rill") return school(req, res, url, id);
@@ -117,7 +124,14 @@ async function handle(id, req, res) {
   const type = types[extname(name)];
   if (!type || !/^(assets\/)?[a-zA-Z0-9_-]+\.[a-z0-9]+$/.test(name))
     return res.writeHead(404).end();
-  const file = resolve(dirs[id], name);
+  const source =
+    candidate &&
+    id === "studio" &&
+    name !== "index.html" &&
+    !name.startsWith("assets/")
+      ? resolve(root, "public")
+      : dirs[id];
+  const file = resolve(source, name);
   const { size } = await stat(file);
   if (name.endsWith(".html"))
     return page(res, await readFile(file, "utf8"), id, url.pathname);

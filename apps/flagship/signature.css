@@ -202,3 +202,63 @@ figure[data-project="frequency"] a {
   animation: none;
   display: none;
 }
+
+header dialog nav {
+  position: relative;
+  left: auto;
+}
+header nav::before {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 8px;
+  height: 12px;
+  background: linear-gradient(135deg, #ff3b32 45%, #9e0c17 48%, #dc1922 78%);
+  clip-path: polygon(30% 0, 100% 0, 70% 100%, 0 100%);
+  transform: translate(var(--tip-x, 0), var(--tip-y, 0));
+  opacity: 0;
+}
+header nav[data-tip]::before {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.paused) header nav::before {
+    transition:
+      transform 0.34s cubic-bezier(0.24, 0.7, 0.23, 1),
+      opacity 0.14s;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html[data-section-transition]::view-transition-group(root) {
+    animation-duration: 0.34s;
+  }
+  html[data-section-transition]::view-transition-old(root) {
+    display: block;
+    mix-blend-mode: normal;
+    animation: none;
+  }
+  html[data-section-transition]::view-transition-new(root) {
+    animation: settle 0.34s cubic-bezier(0.22, 0.62, 0.22, 1) both;
+  }
+  @keyframes settle {
+    from {
+      clip-path: inset(100% 0 0);
+      transform: translateY(2.4vh);
+    }
+    to {
+      clip-path: inset(0);
+    }
+  }
+}
+
+@media (min-width: 741px) and (prefers-reduced-motion: no-preference) {
+  html[data-section-transition] header > nav {
+    view-transition-name: section-menu;
+  }
+  html[data-section-transition]::view-transition-group(section-menu) {
+    animation-duration: 0.32s;
+  }
+}

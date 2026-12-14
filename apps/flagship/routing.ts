@@ -71,6 +71,7 @@ export function usePage(paused: boolean) {
           el.style.removeProperty("view-transition-name");
       });
       delete document.documentElement.dataset.coverTransition;
+      delete document.documentElement.dataset.sectionTransition;
       const next = url.pathname.replace(/\/$/, "") || "/";
       const slug = projects.find((p) => "/work/" + p.slug === next)?.slug;
       // Capture the complete composition so its letters and artwork travel together.
@@ -116,15 +117,17 @@ export function usePage(paused: boolean) {
         arrive(target, near);
         window.dispatchEvent(new Event("ashwove-route"));
       };
+      const section =
+        next === "/" && ["#work", "#studio", "#services"].includes(url.hash);
       if (
         paused ||
         !document.startViewTransition ||
-        next === path ||
-        (next === "/" && ["#work", "#studio", "#services"].includes(url.hash))
+        (next === path && !section)
       ) {
         change();
         return;
       }
+      if (section) document.documentElement.dataset.sectionTransition = "";
       if (shared) {
         art.style.viewTransitionName = "selected-art";
         document.documentElement.dataset.coverTransition = "";
@@ -132,6 +135,7 @@ export function usePage(paused: boolean) {
       try {
         active = document.startViewTransition(change);
       } catch {
+        delete document.documentElement.dataset.sectionTransition;
         change();
         return;
       }
@@ -140,6 +144,7 @@ export function usePage(paused: boolean) {
         active = undefined;
         destination?.style.removeProperty("view-transition-name");
         delete document.documentElement.dataset.coverTransition;
+        delete document.documentElement.dataset.sectionTransition;
       };
       active.finished.then(cleanup, cleanup);
       active.ready.catch(() => {
@@ -157,19 +162,7 @@ export function usePage(paused: boolean) {
       )
         return;
       const link = (event.target as Element).closest("a");
-      if (link?.classList.contains("live")) {
-        const art = link.closest(".cover")?.querySelector(".art img");
-        if (!paused && art?.animate)
-          art.animate(
-            [
-              { filter: "brightness(1)" },
-              { filter: "brightness(1.15)" },
-              { filter: "brightness(1)" },
-            ],
-            { duration: 420 },
-          );
-        return;
-      }
+      if (link?.classList.contains("live")) return;
       if (
         !link ||
         link.target ||

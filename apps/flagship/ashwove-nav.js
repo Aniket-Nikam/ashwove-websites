@@ -32,7 +32,8 @@
  section{position:fixed;inset:0 0 auto;z-index:2147483600;height:44px;display:flex;justify-content:space-between;align-items:center;padding:0 clamp(12px,3.6vw,76px);color:var(--paper);background:var(--ink)}
  #return{position:relative}
  #return svg{color:var(--accent)}
- #return:after{content:"";width:1px;height:15px;background:currentColor;opacity:.28;order:-1}
+ #return{font-weight:700;letter-spacing:-.035em}
+ #return:focus-visible b{transform:translateX(-4px)}
  #return b{order:-2;font:20px Arial;transition:transform .3s}
  #return:hover b{transform:translateX(-4px)}
  #tab{gap:12px}
@@ -40,7 +41,7 @@
  .stack i{display:block;height:2px;background:var(--accent);transition:transform .3s}
  #tab:hover i:first-child{transform:translateX(4px)}
  #tab:hover i:last-child{transform:translateX(-4px)}
- .edition{display:flex;align-items:center;gap:10px;font-weight:500;font-size:13px}
+ .edition{position:absolute;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;font-weight:500;font-size:13px}
  .edition b{font-variant-numeric:tabular-nums;letter-spacing:.04em;font-size:11px}
  dialog{position:fixed;inset:0 0 auto auto;margin:0;max-width:100%;width:410px;max-height:100dvh;padding:0 24px 24px;background:var(--paper);color:var(--ink);border:0;border-radius:0 0 0 26px;box-shadow:0 14px 60px #0002;overscroll-behavior:contain}
  dialog::backdrop{background:#10111450}
@@ -67,8 +68,7 @@
  <h2>${names[current]}</h2>
  <p id="disclosure">A self-initiated Ashwove concept. ${current === "frequency" ? "Listen freely. Nothing is for sale." : current === "vellum" ? "Use fictional details. No appointment is booked." : "Sample choices only. No admission enquiry is sent."}</p>
  <nav></nav></dialog>`;
-  const rail = root.querySelector("section"),
-    tab = root.querySelector("#tab"),
+  const tab = root.querySelector("#tab"),
     dialog = root.querySelector("dialog");
   root.querySelector("#return").href = sites.studio + "/#" + current;
   function link(text, href) {
@@ -81,6 +81,7 @@
     a.append(arrow);
     root.querySelector("nav").append(a);
   }
+  link("Back to Ashwove", sites.studio + "/#" + current);
   link("View case study", sites.studio + "/work/" + current);
   for (const [label, id] of [
     ["Previous", order[(index + 2) % 3]],
@@ -123,30 +124,4 @@
     )
       e.viewTransition?.skipTransition();
   });
-  root.addEventListener("click", (e) => {
-    const a = e.target.closest("a");
-    if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button)
-      return;
-    rail.setAttribute("aria-busy", "true");
-    if (reduced.matches) {
-      rail.removeAttribute("aria-busy");
-      return;
-    }
-    const mark = rail.querySelector("#return path");
-    if (!mark?.animate) {
-      rail.removeAttribute("aria-busy");
-      return;
-    }
-    const motion = mark.animate(
-      [
-        { strokeDasharray: "72", strokeDashoffset: "0" },
-        { strokeDasharray: "72", strokeDashoffset: "-144" },
-      ],
-      { duration: 460, easing: "ease-in-out" },
-    );
-    motion.finished
-      .catch(() => {})
-      .finally(() => rail.removeAttribute("aria-busy"));
-  });
-  window.addEventListener("pageshow", () => rail.removeAttribute("aria-busy"));
 })();

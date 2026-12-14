@@ -15,20 +15,64 @@ export function arrive(el: HTMLElement | null, near: boolean) {
     !el.animate
   )
     return;
-  const heading = el.querySelector("h2");
-  if (heading)
+  const targets = el.querySelectorAll("h2, .heading p, .lead, .statement");
+  targets.forEach((node, i) => {
+    const distance = (revisit ? 10 : 22) * (i ? 1.45 : 1);
     running.push(
-      heading.animate(
+      node.animate(
         [
-          { translate: revisit ? "0 4px" : "0 12px", opacity: 0.78 },
+          { translate: "0 " + distance + "px", opacity: i ? 0.58 : 0.76 },
           { translate: "0 0", opacity: 1 },
         ],
-        { duration: revisit ? 250 : 460, easing: "cubic-bezier(.22,.62,.22,1)" },
+        {
+          duration: (revisit ? 360 : 510) + i * 90,
+          easing: "cubic-bezier(.22,.62,.22,1)",
+        },
       ),
     );
+  });
+}
+
+// One folded tip travels beside the current choice. Focus has priority over hover.
+function follow(nav: HTMLElement) {
+  const controller = new AbortController();
+  const links = Array.from(
+    nav.querySelectorAll<HTMLAnchorElement>('a[href^="/#"]'),
+  );
+  const align = () => {
+    const link =
+      links.find((a) => a.matches(":focus-visible")) ??
+      links.find((a) => a.matches(":hover")) ??
+      links.find((a) => a.hasAttribute("aria-current"));
+    nav.toggleAttribute("data-tip", !!link);
+    if (!link) return;
+    nav.style.setProperty("--tip-x", link.offsetLeft - 13 + "px");
+    nav.style.setProperty(
+      "--tip-y",
+      link.offsetTop + link.offsetHeight / 2 - 6 + "px",
+    );
+  };
+  for (const type of ["pointerover", "pointerout", "focusin", "focusout"])
+    nav.addEventListener(type, () => requestAnimationFrame(align), {
+      signal: controller.signal,
+    });
+  const resize = new ResizeObserver(align);
+  resize.observe(nav);
+  links.forEach((link) => resize.observe(link));
+  return {
+    align,
+    stop() {
+      resize.disconnect();
+      controller.abort();
+    },
+  };
 }
 export function watchSections() {
   const root = document.documentElement;
+  const menus = Array.from(
+    document.querySelectorAll<HTMLElement>("header nav"),
+    follow,
+  );
   let frame = 0,
     prev = "";
   let lastY = scrollY,
@@ -73,6 +117,7 @@ export function watchSections() {
         arrive(document.getElementById(id), false);
       prev = id;
     }
+    menus.forEach((menu) => menu.align());
     requested = "";
   }
   const update = () => {
@@ -85,6 +130,7 @@ export function watchSections() {
   window.addEventListener("ashwove-route", update);
   window.addEventListener("pageshow", update);
   return () => {
+    menus.forEach((menu) => menu.stop());
     observer.disconnect();
     cancelAnimationFrame(frame);
     window.removeEventListener("scroll", update);
