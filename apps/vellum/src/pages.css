@@ -955,3 +955,74 @@ nav a:focus-visible:before {
     view-transition-name: sample;
   }
 }
+
+footer div a[aria-current] {
+  color: var(--ice);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+}
+footer button:focus-visible,
+footer a:focus-visible {
+  outline-color: white;
+  box-shadow: none;
+}
+footer button:hover svg {
+  translate: 0 -3px;
+}
+.service em svg {
+  width: 21px;
+  height: 21px;
+}
+.service:focus-visible em svg {
+  translate: 3px -3px;
+}
+.chapter:focus,
+.index:focus {
+  outline: none;
+}
+@media (max-width: 700px) {
+  .fan .stick span {
+    font-size: clamp(8px, 2.5cqw, 11px);
+  }
+  .fan .stick svg {
+    box-sizing: content-box;
+    --pad: max(0px, calc(22px - 5.25cqw));
+    padding-inline: var(--pad);
+    left: calc(-1 * var(--pad));
+  }
+  .choices fieldset button {
+    min-height: 48px;
+  }
+  .choices button[aria-pressed="true"] {
+    border-color: white;
+    color: white;
+  }
+  .samples fieldset button {
+    min-height: 46px;
+  }
+}
+@media (max-width: 355px) {
+  footer .logo {
+    font-size: 23px;
+  }
+  footer button {
+    font-size: 13px;
+    gap: 4px;
+  }
+}
+
+@media (min-width: 701px) and (max-width: 950px) {
+  footer {
+    grid-template-columns: 1fr auto;
+    padding-block: 32px;
+    row-gap: 16px;
+  }
+  footer div {
+    grid-area: 2/1/3/-1;
+    justify-content: space-between;
+  }
+  footer div a {
+    min-height: 44px;
+  }
+}

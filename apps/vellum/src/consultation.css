@@ -434,3 +434,131 @@
     font-size: 13px;
   }
 }
+
+.quick-estimate {
+  display: none;
+}
+.slip dd {
+  text-align: right;
+}
+.time-range {
+  display: block;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ice);
+}
+.review-actions,
+.review-links {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+}
+.review-links {
+  margin-top: 14px;
+}
+.visit article .review-actions button {
+  margin: 0;
+}
+.visit article .action:hover svg {
+  translate: -3px 0;
+}
+.visit dialog {
+  border: none;
+  background: var(--white);
+  color: var(--ink);
+  border-radius: 6px 44px 6px 6px;
+  width: min(430px, 92vw);
+  padding: clamp(20px, 4vw, 36px);
+}
+.visit dialog::backdrop {
+  background: #101427b0;
+}
+.visit dialog p {
+  white-space: normal;
+  margin: 16px 0 22px;
+}
+.visit dialog button {
+  margin-bottom: 0;
+}
+@media (max-width: 850px) {
+  .quick-estimate {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    font-variant-numeric: tabular-nums;
+    font-size: 14px;
+    padding-block: 3px;
+  }
+  .quick-estimate b {
+    color: var(--red);
+  }
+  .visit .review-actions {
+    gap: 10px 20px;
+  }
+  .visit .review-actions .action {
+    padding: 13px 16px;
+    gap: 10px;
+    font-size: 16px;
+  }
+  .reviewing {
+    gap: 18px;
+  }
+  .reviewing .slip {
+    padding-block: 16px;
+  }
+  .reviewing .chip {
+    width: min(17vw, 68px);
+  }
+  .reviewing .slip dl div {
+    padding: 4px 0;
+  }
+  .reviewing .slip .estimate {
+    margin-top: 6px;
+  }
+  .reviewing .slip h2 {
+    font-size: 23px;
+  }
+  .reviewing article {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .review-actions {
+    order: -1;
+  }
+  .reviewing .details h2 {
+    font-size: 20px;
+    margin-bottom: 6px;
+  }
+  .reviewing .details p {
+    margin-bottom: 16px;
+  }
+  .review-links {
+    margin-top: 0;
+    gap: 0 18px;
+  }
+  .visit .preference {
+    min-height: 52px;
+  }
+}
+@media (max-width: 380px) {
+  .slip dl div {
+    gap: 4px 6px;
+    font-size: 14px;
+  }
+  .slip dd {
+    margin-left: auto;
+  }
+  .visit .check {
+    min-height: 48px;
+  }
+  .visit .review-actions {
+    gap: 12px;
+  }
+  .visit .review-actions .action {
+    padding-inline: 12px;
+  }
+}

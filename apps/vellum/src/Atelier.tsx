@@ -31,7 +31,9 @@ const tips = [
   "M50 27 C100 27 95 18 95 111 C95 144 83 156 50 156 C17 156 5 144 5 111 C5 18 0 27 50 27Z",
 ];
 export function numberParam(key: string, max: number, fallback = 0) {
-  const n = Number(new URLSearchParams(location.search).get(key) ?? fallback);
+  const raw = new URLSearchParams(location.search).get(key);
+  if (raw === null || !/^\d+$/.test(raw)) return fallback;
+  const n = Number(raw);
   return Number.isInteger(n) && n >= 0 && n < max ? n : fallback;
 }
 export function Tip({
@@ -272,7 +274,7 @@ export function useSample() {
   };
   return { id, finish, shape, link };
 }
-export function Atelier() {
+export function Atelier({ returning }: { returning: boolean }) {
   const { id: stored, finish, shape, link } = useSample();
   const id = Math.max(0, stored);
   function select(next: number, f = finish, s = shape) {
@@ -328,9 +330,7 @@ export function Atelier() {
           </fieldset>
         ))}
         <a className="action" href={link("/appointments")}>
-          {new URLSearchParams(location.search).has("service")
-            ? "Return to appointment"
-            : "Plan my appointment"}{" "}
+          {returning ? "Return to appointment" : "Plan my appointment"}{" "}
           <Arrow />
         </a>
         <a className="compare textlink" href={link("/treatments")}>

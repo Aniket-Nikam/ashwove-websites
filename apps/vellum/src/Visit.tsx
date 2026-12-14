@@ -90,7 +90,7 @@ const studies = [
   [35013068, "A metallic accent beside wine lacquer"],
   [13020889, "A softly defined brow"],
 ] as const;
-export function Treatments() {
+export function Treatments({ returning }: { returning: boolean }) {
   const selected = numberParam("service", services.length, -1);
   const { id, shape, finish, link } = useSample();
   return (
@@ -98,8 +98,9 @@ export function Treatments() {
       <div className="catalog">
         <h1>Treatments</h1>
         <p>
-          Choose a treatment to plan your appointment. Prices are illustrative,
-          in USD. Gel removal adds 20 minutes and $15 to nail services.
+          Select a service to open the appointment form. Prices are
+          illustrative, in USD. Gel removal adds 20 minutes and $15 to nail
+          services.
         </p>
         {id >= 0 && (
           <a className="saved" href={link("/colour-atelier")}>
@@ -130,7 +131,9 @@ export function Treatments() {
                       key={x.name}
                       className="service"
                       aria-label={
-                        (i === selected ? "Continue with " : "Choose ") +
+                        (i === selected && returning
+                          ? "Return to appointment for "
+                          : "Plan an appointment for ") +
                         x.name +
                         ", " +
                         x.time +
@@ -145,7 +148,8 @@ export function Treatments() {
                       <span>{x.time} min</span>
                       <b>${x.price}</b>
                       <em>
-                        {i === selected ? "Continue" : "Choose"} <Arrow />
+                        {i === selected && returning ? "Selected" : null}{" "}
+                        <Arrow />
                       </em>
                       <p>{x.detail}</p>
                     </a>
@@ -160,7 +164,8 @@ export function Treatments() {
           {id >= 0 ? "Edit your look" : "Explore nail colours"} <Arrow />
         </a>
         <a className="action" href={link("/appointments")}>
-          Plan an appointment <Arrow />
+          {returning ? "Return to appointment" : "Plan an appointment"}{" "}
+          <Arrow />
         </a>
       </div>
     </section>
@@ -192,6 +197,11 @@ export function Visit({
   const extra = nail && draft.remove;
   const total = x ? x.price + (extra ? 15 : 0) : 0;
   const minutes = x ? x.time + (extra ? 20 : 0) : 0;
+  const reset = useRef<HTMLDialogElement>(null);
+  const period = studio.windows.find((w) => w.name === draft.time);
+  const range = period
+    ? period.start + "–" + period.end
+    : studio.windows[0].start + "–" + studio.windows.at(-1)!.end;
   const [review, show] = useState(false);
   const [checked, validate] = useState(false);
   const fields = useRef<HTMLFormElement>(null);
@@ -322,6 +332,12 @@ export function Visit({
               </select>
               {feedback("service")}
             </label>
+            {x && (
+              <output className="quick-estimate">
+                <span>{minutes} min</span>
+                <b>Estimated total · ${total} USD</b>
+              </output>
+            )}
             {nail && (
               <label className="check">
                 <input
@@ -465,6 +481,7 @@ export function Visit({
             <dt>Day &amp; time</dt>
             <dd>
               {draft.day} · {draft.time}
+              <span className="time-range">{range}</span>
             </dd>
           </div>
           {x && (
@@ -494,31 +511,74 @@ export function Visit({
       </aside>
       {review ? (
         <article>
-          <h2>Contact details</h2>
-          <p>
-            {draft.visitor.trim()}
-            <br />
-            {draft.email.trim()}
-          </p>
-          {draft.notes.trim() && (
-            <>
-              <h2>Preferences</h2>
-              <p>{draft.notes.trim()}</p>
-            </>
-          )}
-          <button className="action" onClick={() => toggle(false)}>
-            <Arrow angle={180} /> Edit enquiry
-          </button>
-          <a
-            className="textlink"
-            href="/appointments"
-            onClick={(e) => {
-              if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey)
-                update(emptyDraft);
-            }}
+          <div className="details">
+            <h2>Contact details</h2>
+            <p>
+              {draft.visitor.trim()}
+              <br />
+              {draft.email.trim()}
+            </p>
+            {draft.notes.trim() && (
+              <>
+                <h2>Preferences</h2>
+                <p>{draft.notes.trim()}</p>
+              </>
+            )}
+          </div>
+          <div className="review-actions">
+            <button className="action" onClick={() => toggle(false)}>
+              <Arrow angle={180} /> Edit enquiry
+            </button>
+            <button
+              className="textlink"
+              onClick={() => reset.current?.showModal()}
+            >
+              Start over
+            </button>
+          </div>
+          <div className="review-links">
+            <a
+              className="textlink"
+              href={link("/treatments") + "#" + x.group.replace(" ", "-")}
+            >
+              Change treatment <Arrow />
+            </a>
+            {colour && (
+              <a
+                className="textlink"
+                href={link("/colour-atelier" + currentService)}
+              >
+                {sample ? "Edit look" : "Explore colours"} <Arrow />
+              </a>
+            )}
+          </div>
+          <dialog
+            ref={reset}
+            aria-labelledby="clear-title"
+            aria-describedby="clear-detail"
           >
-            Start over <Arrow />
-          </a>
+            <h2 id="clear-title">Clear this enquiry?</h2>
+            <p id="clear-detail">
+              Starting over clears your treatment, saved look, preferences and
+              demo contact details.
+            </p>
+            <button className="action" onClick={() => reset.current?.close()}>
+              Keep enquiry
+            </button>
+            <button
+              className="textlink"
+              onClick={() => {
+                reset.current?.close();
+                history.replaceState({}, "", "/appointments");
+                dispatchEvent(new Event("sample"));
+                update(emptyDraft);
+                validate(false);
+                toggle(false);
+              }}
+            >
+              Clear enquiry
+            </button>
+          </dialog>
         </article>
       ) : (
         <button type="submit" form="plan" className="action preview">

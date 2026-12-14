@@ -38,11 +38,18 @@ function prepare(page: number) {
 }
 const current = () => Math.max(0, paths.indexOf(location.pathname));
 export function useNavigation() {
-  const [route, render] = useState(() => ({ page: current(), key: 0 }));
+  const [route, render] = useState(() => ({
+    page: current(),
+    key: 0,
+    fromVisit: false,
+    visited: false,
+  }));
   useEffect(() => {
     let sequence = 0,
       active: ViewTransition | undefined;
     let path = location.pathname + location.search;
+    let previous = current();
+    let visited = previous === 4;
     history.scrollRestoration = "manual";
     const warm = () => paths.forEach((_, p) => prepare(p));
     const timer = setTimeout(warm, 650);
@@ -82,11 +89,19 @@ export function useNavigation() {
         }
         if (back) history.replaceState(history.state, "", url);
         path = location.pathname + location.search;
-        flushSync(() => render({ page, key }));
+        flushSync(() =>
+          render({ page, key, fromVisit: previous === 4, visited }),
+        );
+        previous = page;
+        if (page === 4) visited = true;
         const anchor = document.getElementById(url.hash.slice(1));
         if (y == null && anchor) anchor.scrollIntoView({ behavior: "instant" });
         else scrollTo({ top: y ?? 0, behavior: "instant" });
-        document.querySelector("main")?.focus({ preventScroll: true });
+        const target = anchor ?? document.querySelector("main");
+        if (target) {
+          target.tabIndex = -1;
+          target.focus({ preventScroll: true });
+        }
       };
       const reveal = () => {
         if (key !== sequence) return;
@@ -134,6 +149,8 @@ export function useNavigation() {
       if (url.origin !== location.origin || !paths.includes(url.pathname))
         return;
       if (a.getAttribute("href")?.startsWith("#")) {
+        sequence++;
+        active?.skipTransition();
         remember();
         return;
       }
@@ -143,6 +160,7 @@ export function useNavigation() {
         a.closest("header,footer") &&
         !document.querySelector("header.open")
       ) {
+        sequence++;
         active?.skipTransition();
         window.scrollTo({
           top: 0,
@@ -159,11 +177,16 @@ export function useNavigation() {
         const anchor = document.getElementById(location.hash.slice(1));
         if (history.state?.y != null)
           scrollTo({ top: history.state.y, behavior: "instant" });
-        else anchor?.scrollIntoView({ behavior: "instant" });
+        else if (anchor) anchor.scrollIntoView({ behavior: "instant" });
+        else scrollTo({ top: 0, behavior: "instant" });
         return;
       }
       go(new URL(location.href), true);
     }
+    const settled = () => {
+      if (path === location.pathname + location.search && !active) remember();
+    };
+    addEventListener("scrollend", settled);
     document.addEventListener("click", click);
     addEventListener("popstate", pop);
     addEventListener("sample", remember);
@@ -172,6 +195,7 @@ export function useNavigation() {
       clearTimeout(timer);
       active?.skipTransition();
       history.scrollRestoration = "auto";
+      removeEventListener("scrollend", settled);
       document.removeEventListener("click", click);
       removeEventListener("popstate", pop);
       removeEventListener("sample", remember);

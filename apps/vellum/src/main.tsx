@@ -1,6 +1,6 @@
 import { Arrow } from "./controls";
 import { Bottle, Mark } from "./Pigment";
-import { Atelier, Tip, shades, useSample } from "./Atelier";
+import { Atelier, Tip, shades, useSample, numberParam } from "./Atelier";
 import { hours } from "./hours";
 import { Treatments, Visit, groups, services, emptyDraft } from "./Visit";
 import { useState, useLayoutEffect, useEffect } from "react";
@@ -80,7 +80,7 @@ function Header({ page }: { page: number }) {
         <i />
       </button>
       <nav id="primary" aria-label="Main">
-        {pages.slice(open ? 0 : 1, open ? 5 : 4).map((label) => (
+        {pages.slice(open ? 0 : 1, 4).map((label) => (
           <a
             key={label}
             aria-current={pages[page] === label ? "page" : undefined}
@@ -332,7 +332,7 @@ function Studio() {
     </section>
   );
 }
-function Footer() {
+function Footer({ page }: { page: number }) {
   const { link } = useSample();
   return (
     <footer>
@@ -340,9 +340,13 @@ function Footer() {
         <Mark />
         Vellum
       </a>
-      <div>
+      <div role="navigation" aria-label="Footer">
         {pages.slice(1).map((v, i) => (
-          <a key={v} href={link(paths[i + 1])}>
+          <a
+            key={v}
+            aria-current={page === i + 1 ? "page" : undefined}
+            href={link(paths[i + 1])}
+          >
             {v}
           </a>
         ))}
@@ -357,7 +361,7 @@ function Footer() {
           })
         }
       >
-        Top <Arrow angle={-90} />
+        Back to top <Arrow angle={-90} />
       </button>
       <small>A portfolio concept by Ashwove Studio. No live bookings.</small>
     </footer>
@@ -365,8 +369,13 @@ function Footer() {
 }
 
 function App() {
-  const { page, key } = useNavigation();
+  const { page, key, fromVisit, visited } = useNavigation();
   const [draft, setDraft] = useState(emptyDraft);
+  const returning =
+    fromVisit ||
+    (visited &&
+      (draft !== emptyDraft ||
+        numberParam("service", services.length, -1) >= 0));
   useLayoutEffect(() => {
     document.title = page
       ? pages[page] + " | VELLUM"
@@ -413,10 +422,11 @@ function App() {
             .from(
               ".headline h1 span",
               {
-                clipPath: "inset(-10% 84% -20% 0)",
-                xPercent: -4,
-                stagger: 0.085,
-                clearProps: "clipPath,transform",
+                yPercent: 14,
+                opacity: 0.18,
+                stagger: 0.075,
+                duration: 0.82,
+                clearProps: "opacity,transform",
               },
               0.04,
             )
@@ -514,14 +524,14 @@ function App() {
         {
           [
             <Home />,
-            <Treatments />,
-            <Atelier />,
+            <Treatments returning={returning} />,
+            <Atelier returning={returning} />,
             <Studio />,
             <Visit draft={draft} update={setDraft} />,
           ][page]
         }
       </main>
-      <Footer key={"footer" + key} />
+      <Footer page={page} key={"footer" + key} />
     </>
   );
 }
