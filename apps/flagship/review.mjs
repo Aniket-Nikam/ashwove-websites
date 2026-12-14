@@ -3,6 +3,8 @@
 import http from "node:http";
 import { timingSafeEqual, randomBytes } from "node:crypto";
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
+import { open } from "node:fs/promises";
+import { pipeline } from "node:stream/promises";
 import { execFileSync } from "node:child_process";
 import { gzipSync } from "node:zlib";
 import { destinations } from "./portfolio.mjs";
@@ -142,6 +144,46 @@ async function handle(req, res) {
     return res.writeHead(503).end("Review closed");
   res.setHeader("X-Review-Revision", revision);
   const p = req.url.split("?")[0];
+  // Only the reviewed export is available. Never serve the evidence directory.
+  if (p === "/walkthrough.mp4" && ["GET", "HEAD"].includes(req.method)) {
+    const movie = new URL(
+      "../../../evidence/flagship/Ashwove-Refinements-8aeabf9.mp4",
+      import.meta.url,
+    );
+    if (!existsSync(movie)) return res.writeHead(404).end();
+    const file = await open(movie, "r");
+    try {
+      const { size } = await file.stat();
+      const match = /^bytes=(\d*)-(\d*)$/.exec(h.range || "");
+      const start = !match
+        ? 0
+        : match[1]
+          ? Number(match[1])
+          : Math.max(0, size - Number(match[2]));
+      const end =
+        match?.[1] && match[2]
+          ? Math.min(size - 1, Number(match[2]))
+          : size - 1;
+      if (start > end || (h.range && !match))
+        return res.writeHead(416, { "Content-Range": "bytes */" + size }).end();
+      if (match)
+        res.setHeader("Content-Range", `bytes ${start}-${end}/${size}`);
+      res.writeHead(match ? 206 : 200, {
+        "Content-Type": "video/mp4",
+        "Content-Length": end - start + 1,
+        "Accept-Ranges": "bytes",
+      });
+      if (req.method === "HEAD") return res.end();
+      const stream = file.createReadStream({ start, end });
+      stream.on("data", (chunk) => {
+        bytes += chunk.length;
+      });
+      await pipeline(stream, res);
+    } finally {
+      await file.close();
+    }
+    return;
+  }
   let [id, path] = route(p) || [];
   const headers = {},
     options = {
@@ -221,7 +263,10 @@ async function handle(req, res) {
 }
 http
   .createServer((req, res) =>
-    handle(req, res).catch(() => res.writeHead(502).end()),
+    handle(req, res).catch(() => {
+      if (res.headersSent) res.destroy();
+      else res.writeHead(502).end();
+    }),
   )
   .listen(5220, "127.0.0.1", () =>
     console.log(revision, new Date(expiry).toISOString()),
