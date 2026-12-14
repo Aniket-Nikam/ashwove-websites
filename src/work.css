@@ -1,0 +1,402 @@
+header.solid,
+.study ~ header {
+	background: #1d1019fa;
+}
+header {
+	transition: background 0.12s;
+}
+nav a[aria-current],
+.active {
+	color: var(--wax);
+	border-bottom: 1px solid;
+}
+button {
+	background: none;
+	border: 0;
+	font: inherit;
+	padding: 10px 0;
+}
+.scroll {
+	text-shadow: 0 1px 4px #000;
+	background: #1d1019ba;
+	padding: 12px 15px;
+}
+.project {
+	position: relative;
+	display: flex;
+	align-items: center;
+	min-height: 94svh;
+	overflow: hidden;
+	isolation: isolate;
+	padding: 7vw var(--pad);
+	gap: 5vw;
+}
+.art {
+	position: relative;
+	width: 51%;
+	flex-shrink: 0;
+}
+img {
+	display: block;
+	width: 100%;
+}
+.caption {
+	position: relative;
+	max-width: 540px;
+}
+.caption span {
+	font-size: 15px;
+}
+.caption :is(h1, h2) {
+	font-size: clamp(58px, 7.35vw, 155px);
+	margin: 32px 0 25px;
+}
+p {
+	line-height: 1.55;
+	max-width: 48ch;
+	font-size: clamp(17px, 1.38vw, 24px);
+}
+.actions,
+.neighbors,
+.bar {
+	display: flex;
+	align-items: center;
+	gap: 1.8em;
+	flex-wrap: wrap;
+}
+.actions {
+	margin-top: 35px;
+}
+.actions a,
+.notes a,
+.neighbors a,
+footer a,
+.line {
+	border-bottom: 1px solid;
+	padding-block: 12px;
+	transition: letter-spacing 0.3s;
+}
+.actions a:hover,
+.notes a:hover,
+.neighbors a:hover,
+.line:hover {
+	letter-spacing: 0.04em;
+}
+.frequency {
+	background: #fc5826;
+	color: #211913;
+	flex-direction: row-reverse;
+}
+.frequency .art {
+	margin-bottom: 7%;
+	width: 47%;
+}
+.frequency .source {
+	position: relative;
+	z-index: 1;
+	transform: rotate(calc(-7deg + var(--travel, 0) * 22deg));
+	filter: drop-shadow(0 18px 12px #58160866);
+}
+.sleeve {
+	position: absolute;
+	bottom: -25%;
+	width: 22%;
+	left: 5%;
+	transform: translateY(calc(var(--travel, 0) * 30%)) rotate(-12deg);
+	box-shadow: 2px 6px 5px #240e0c55;
+}
+.sleeve:nth-child(3) {
+	left: 27%;
+	rotate: 8deg;
+}
+.sleeve:nth-child(4) {
+	left: 50%;
+	rotate: 18deg;
+}
+.sleeve:nth-child(5) {
+	left: 73%;
+	rotate: 26deg;
+}
+.frequency :is(h1, h2) {
+	font:
+		800 clamp(44px, 7vw, 156px) / 0.88 "DM Sans Variable",
+		sans-serif;
+	letter-spacing: -0.08em;
+}
+.vellum {
+	background: #e8d5d0;
+	color: #5b1321;
+	gap: 9vw;
+}
+.vellum .art {
+	width: 41%;
+	padding-left: 5%;
+}
+.vellum picture {
+	display: block;
+	overflow: hidden;
+	border-radius: 50%;
+	border: 6px double #fff5ee;
+	box-shadow: 0 14px 28px #5b132125;
+}
+.vellum .source {
+	transform: scale(1.23) translateY(calc(var(--travel, 0) * 13%));
+}
+.swatch {
+	position: absolute;
+	width: 30%;
+	bottom: 2%;
+	right: -8%;
+	border: 6px solid #fbefe7;
+	rotate: calc(12deg + var(--travel, 0) * -25deg);
+}
+.little-rill {
+	background: #e5ebaf;
+	color: #143928;
+	align-items: flex-start;
+	min-height: max(800px, 65vw);
+}
+.little-rill .art {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	z-index: -1;
+}
+.little-rill .source {
+	height: 100%;
+	object-fit: cover;
+	transform: scale(1.07) translateY(calc(var(--travel, 0) * 5%));
+}
+.little-rill .caption {
+	background: #fffae8;
+	margin-left: 7%;
+	padding: 4vw;
+	border-radius: 44% 56% 45% 48% / 14% 16% 21% 19%;
+	box-shadow: 0 7px #9d752744;
+}
+.little-rill :is(h1, h2) {
+	font-family: Georgia, serif;
+	font-style: italic;
+}
+.notes,
+.neighbors {
+	padding: 7vw var(--pad);
+	justify-content: space-between;
+}
+.notes {
+	display: grid;
+	grid-template-columns: 40% 1fr;
+	gap: 10vw;
+}
+.notes img {
+	position: sticky;
+	top: 110px;
+	max-height: 73vh;
+	object-fit: cover;
+}
+.notes h2 {
+	font-size: clamp(40px, 4vw, 86px);
+	color: var(--wax);
+	margin-bottom: 22px;
+}
+.notes p {
+	margin-bottom: 46px;
+}
+.neighbors {
+	background: var(--wax);
+	color: var(--ink);
+}
+.study {
+	padding-top: 78px;
+}
+dialog {
+	position: fixed;
+	inset: 0;
+	background: transparent;
+	color: white;
+	width: 100%;
+	height: 100%;
+	max-height: none;
+	max-width: none;
+	padding: 0;
+	border: none;
+	overflow: hidden;
+}
+dialog::backdrop {
+	background: transparent;
+}
+.aperture,
+.bridge {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	border: none;
+	opacity: 0;
+}
+.bridge {
+	object-fit: cover;
+	transform-origin: 0 0;
+	pointer-events: none;
+}
+.aperture {
+	top: 46px;
+	height: calc(100% - 46px);
+	background: white;
+}
+.bar,
+.failure {
+	background: var(--ink);
+	justify-content: space-between;
+	position: absolute;
+	width: 100%;
+	height: 46px;
+	padding: 0 3vw;
+	font-size: 14px;
+	gap: 6px;
+}
+.bar button:hover,
+.failure button {
+	color: var(--wax);
+}
+.failure {
+	top: 40%;
+	height: auto;
+	padding: 32px;
+	text-align: center;
+}
+dialog:is([data-state="entering"], [data-state="leaving"]) .bar {
+	visibility: hidden;
+}
+dialog:not([data-state="open"]) iframe {
+	pointer-events: none;
+}
+@media (max-width: 900px) {
+	.project {
+		flex-direction: column;
+		justify-content: center;
+		gap: 42px;
+		padding-block: 70px;
+	}
+	.frequency .art,
+	.vellum .art {
+		width: min(74vw, 390px);
+	}
+	.frequency .art {
+		margin-bottom: 14vw;
+	}
+	.frequency :is(h2, h1) {
+		font-size: 10.6vw;
+	}
+	.caption {
+		width: 100%;
+	}
+	.vellum .art {
+		width: min(60vw, 350px);
+		padding: 0;
+	}
+	.little-rill {
+		justify-content: start;
+		align-items: center;
+		min-height: 960px;
+	}
+	.little-rill .caption {
+		padding: 42px 7vw;
+		margin: 0;
+	}
+	.actions {
+		gap: 16px;
+		font-size: 15px;
+	}
+	.notes {
+		display: block;
+		padding-block: 60px;
+	}
+	.notes img {
+		position: static;
+		width: 70%;
+		margin: 0 auto 54px;
+		max-height: 48vh;
+	}
+}
+@media (max-width: 530px) {
+	.bar {
+		font-size: 12px;
+	}
+	.bar span {
+		max-width: 45%;
+	}
+	.neighbors {
+		font-size: 14px;
+	}
+	.little-rill .actions {
+		display: grid;
+		justify-content: start;
+		gap: 2px;
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	* {
+		scroll-behavior: auto !important;
+		transition: none !important;
+		animation: none !important;
+	}
+	.project {
+		--travel: 0 !important;
+	}
+	.lead {
+		height: 100svh;
+	}
+}
+@media (prefers-reduced-motion: no-preference) {
+	@view-transition {
+		navigation: auto;
+	}
+	::view-transition-new(root) {
+		animation: turn 0.64s both;
+	}
+	@keyframes turn {
+		from {
+			clip-path: ellipse(18% 0 at 50% 45%);
+		}
+		to {
+			clip-path: ellipse(110% 110% at 50% 45%);
+		}
+	}
+}
+.frequency .source {
+	aspect-ratio: 5 / 4;
+}
+.vellum .source {
+	aspect-ratio: 4 / 5;
+}
+body:has(dialog[open]) .scroll {
+	visibility: hidden;
+}
+@media (prefers-reduced-motion: no-preference) {
+	.frequency .art {
+		view-transition-name: deck;
+	}
+	.vellum .art {
+		view-transition-name: mirror;
+	}
+	.little-rill .art {
+		view-transition-name: garden;
+	}
+	::view-transition-group(deck),
+	::view-transition-group(mirror),
+	::view-transition-group(garden) {
+		animation-duration: 0.6s;
+	}
+}
+
+iframe {
+	display: block;
+	width: 100%;
+	height: 100%;
+	border: none;
+}
+.aperture {
+	isolation: isolate;
+	overflow: hidden;
+}
