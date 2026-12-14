@@ -1,16 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { loom } from "./loom";
-import { projects, Cover, Study } from "./projects";
+import { Opening } from "./Opening";
+import { Study } from "./projects";
 import { Services, Studio, Privacy, Brief } from "./business";
-import "./style.css";
-import "./signature.css";
-import "./motion.css";
+import "./edition.css";
 import { usePage } from "./routing";
 const links = (
   <>
     <a href="/#work">Work</a>
-    <a href="/#services">Services</a>
+    <a href="/#services">Services & pricing</a>
     <a href="/#studio">Studio</a>
   </>
 );
@@ -20,7 +18,7 @@ function Header({ slug }: { slug?: string }) {
   return (
     <header>
       <a href="/" aria-label="Ashwove Studio home">
-        <img width="54" src="/mark.svg" alt="" />
+        <img width="54" src="/mark.svg" alt="" /> Studio
       </a>
       <nav>{links}</nav>
       <a className="cta" href={enquiry}>
@@ -49,35 +47,6 @@ function Header({ slug }: { slug?: string }) {
     </header>
   );
 }
-function Hero({ paused, toggle }: { paused: boolean; toggle: () => void }) {
-  const ref = useRef<HTMLCanvasElement>(null);
-  useEffect(() => loom(ref.current!, paused), [paused]);
-  return (
-    <section className="opening">
-      <div className="stage">
-        <h1>Ashwove</h1>
-        <canvas ref={ref} aria-hidden="true" />
-        <div className="base">
-          <p>
-            Independent web design
-            <br />& development studio
-          </p>
-          <a href="#work" aria-label="Explore our work">
-            <img src="/deck.svg" alt="" />
-            Explore our work <span className="circle">↓</span>
-          </a>
-        </div>
-        <button
-          className="motion"
-          onClick={toggle}
-          aria-label={paused ? "Play motion" : "Pause motion"}
-        >
-          {paused ? "▶" : "Ⅱ"}
-        </button>
-      </div>
-    </section>
-  );
-}
 function App() {
   const [paused, pause] = useState(
     matchMedia("(prefers-reduced-motion:reduce)").matches,
@@ -103,20 +72,7 @@ function App() {
       <main id="main">
         {visited.current && (
           <div hidden={!home}>
-            <Hero paused={paused} toggle={() => pause(!paused)} />
-            <section id="work">
-              <div className="heading">
-                <h2>Selected work</h2>
-                <p>
-                  Three self-initiated
-                  <br />
-                  portfolio concepts
-                </p>
-              </div>
-              {projects.map((p) => (
-                <Cover key={p.slug} project={p} />
-              ))}
-            </section>
+            <Opening paused={paused} />
             <Services />
             <Studio />
           </div>
@@ -152,7 +108,7 @@ function App() {
         )}
         <div>
           <a href="/">© Ashwove Studio</a>
-          <a href="/privacy">Privacy & contact</a>
+          <a href="/privacy">Privacy</a>
           <a href="#root">Back to top ↑</a>
         </div>
       </footer>

@@ -15,6 +15,10 @@ if (candidate)
   Object.keys(sites).forEach((id, i) => {
     sites[id] = "http://127.0.0.1:" + ((motion ? 5250 : 5230) + i);
   });
+if (process.argv.includes("--edition"))
+  Object.keys(sites).forEach(
+    (id, i) => (sites[id] = "http://127.0.0.1:" + (5270 + i)),
+  );
 const dirs = {
   studio: resolve(
     root,
@@ -45,6 +49,13 @@ const types = {
 };
 function page(res, html, id, path) {
   res.setHeader("Content-Type", types[".html"]);
+  if (
+    id === "studio" &&
+    !/^\/(?:index\.html|(?:work\/(?:frequency|vellum|little-rill)|enquiry|privacy)\/?)?$/.test(
+      path,
+    )
+  )
+    res.statusCode = 404;
   res.setHeader("Cache-Control", "no-store");
   res.end(decorate(html, id, sites, path));
 }

@@ -1,0 +1,95 @@
+.lacquer {
+  position: absolute;
+  left: calc(50% + min(18svh, 17vw));
+  top: 49%;
+  display: flex;
+  align-items: center;
+  gap: 1.7vw;
+  pointer-events: none;
+}
+.lacquer .bottle {
+  width: min(12vw, 19svh);
+  rotate: 14deg;
+  filter: drop-shadow(6px 13px 8px #25365850);
+  transition:
+    color 0.42s,
+    rotate 0.6s;
+}
+.lacquer > div {
+  display: flex;
+  align-items: center;
+  position: relative;
+  pointer-events: auto;
+  z-index: 3;
+  margin-top: 7svh;
+}
+.lacquer button {
+  width: 44px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+}
+.lacquer button i {
+  width: 23px;
+  height: 36px;
+  border-radius: 45% 45% 33% 33%;
+  box-shadow:
+    inset 4px 0 5px #16091369,
+    inset -4px 0 4px #16091369,
+    1px 4px 5px #041c4044;
+  background: radial-gradient(
+    ellipse at 30% 34%,
+    #ffffffaa 3%,
+    transparent 18%
+  );
+  transition: transform 0.28s;
+}
+.lacquer button[aria-pressed="true"] i,
+.lacquer button:hover i {
+  transform: translateY(-5px) rotate(9deg);
+}
+.lacquer span {
+  position: absolute;
+  top: 100%;
+  width: 100%;
+  text-align: center;
+  font-size: 15px;
+}
+.lacquer:has(button:hover) .bottle {
+  rotate: 6deg;
+}
+#work #little-rill .art {
+  inset: 8% 8% 16% 35%;
+  transform-origin: center bottom;
+}
+#work #little-rill .art img {
+  object-position: 64% 50%;
+}
+.cutouts {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+#work .cutouts img {
+  position: absolute;
+  object-fit: contain;
+  height: auto;
+  scale: 1;
+  rotate: none;
+  transition: none;
+}
+.cutouts img:first-child {
+  width: min(31vw, 50svh);
+  right: -4%;
+  top: -5%;
+}
+.cutouts img:nth-child(2) {
+  width: min(9vw, 15svh);
+  left: 22%;
+  top: 16%;
+}
+.cutouts img:last-child {
+  width: min(24vw, 33svh);
+  left: 26%;
+  bottom: 12%;
+}

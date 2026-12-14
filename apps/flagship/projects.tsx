@@ -146,7 +146,7 @@ export function Cover({
   project: Project;
   detail?: boolean;
 }) {
-  const Tag = detail ? "h1" : "h3";
+  const Tag = detail ? "h1" : "h2";
   return (
     <div
       id={detail ? undefined : p.slug}
@@ -190,6 +190,7 @@ export function Cover({
       {!detail && p.slug === "little-rill" && <Garden />}
       <div className="credit">
         <span>
+          {!detail && <small>Self-initiated concept</small>}
           {detail
             ? "Self-initiated concept"
             : p.slug === "frequency"
