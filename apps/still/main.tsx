@@ -24,37 +24,40 @@ function Arrow({ down = false }) {
   );
 }
 function Header() {
+  if (location.pathname === "/") return null;
   return (
-    <header className={location.pathname === "/" ? "galleryHead" : ""}>
-      <a href="/" className="brand" aria-label="STILL home">
-        <svg width="39" viewBox="0 0 40 36" fill="currentColor" aria-hidden>
-          <path d="M0 34V12l6-3v25zm10 0V7l6-3v30zm10 0V2l6 3v29zm10 0V7l6 3v24z" />
-        </svg>
+    <header
+      className={location.pathname === "/residence" ? "photoHead" : "printHead"}
+    >
+      <a href="/" className="sig" aria-label="STILL home">
         STILL
+        <svg
+          width="29"
+          height="29"
+          viewBox="0 0 32 32"
+          stroke="currentColor"
+          fill="none"
+          aria-hidden
+        >
+          <path d="M1 30V9L13 3V30H1L31 14M19 30V7L30 2V30H19" />
+        </svg>
       </a>
       <nav>
-        <a
-          href="/"
-          aria-current={location.pathname === "/" ? "page" : undefined}
-        >
-          Pavilion
-        </a>
-        <a
-          href="/residence"
-          aria-current={location.pathname === "/residence" ? "page" : undefined}
-        >
-          Canopy House
-        </a>
-        <a
-          href="/studio"
-          aria-current={location.pathname === "/studio" ? "page" : undefined}
-        >
-          Studio
-        </a>
+        {[
+          ["/", "Pavilion"],
+          ["/residence", "Canopy House"],
+          ["/studio", "Studio"],
+          ["/enquiry", "Enquiry ↗"],
+        ].map(([path, title]) => (
+          <a
+            href={path}
+            key={path}
+            aria-current={location.pathname === path ? "page" : undefined}
+          >
+            {title}
+          </a>
+        ))}
       </nav>
-      <a className="link" href="/enquiry">
-        Project enquiry <Arrow />
-      </a>
     </header>
   );
 }
@@ -416,9 +419,7 @@ function Journey({ start }: { start: number }) {
             {ready && !failed && <Dial day={day} toggle={() => setDay(!day)} />}
           </div>
           <section className="scene intro">
-            <h2>
-              Canopy <em>House</em>
-            </h2>
+            <h2>Canopy House</h2>
             <p>
               Two wings turn around a mature gum tree. Its canopy shades the
               upper rooms and casts a moving pattern across the boards below.
@@ -428,9 +429,7 @@ function Journey({ start }: { start: number }) {
             </a>
           </section>
           <section className="scene threshold">
-            <h2>
-              The outdoor <em>room</em>
-            </h2>
+            <h2>The outdoor room</h2>
             <p>
               The roof reaches beyond the glass. By day it shields the table
               from direct sun. At dusk, light from the kitchen fills the space
@@ -441,9 +440,7 @@ function Journey({ start }: { start: number }) {
             </a>
           </section>
           <section className="scene details">
-            <h2>
-              At the <em>table</em>
-            </h2>
+            <h2>At the table</h2>
             <div className="choices">
               {materials.map(([name], i) => (
                 <button
@@ -465,7 +462,7 @@ function Journey({ start }: { start: number }) {
               <h2>
                 From a room
                 <br />
-                to a <em>home.</em>
+                to a home.
               </h2>
               <p>What would you want to see from your table?</p>
               <a className="link" href="/enquiry">
@@ -473,7 +470,7 @@ function Journey({ start }: { start: number }) {
               </a>
             </div>
             <a className="back" href="/">
-              Back to top ↑
+              Pavilion ↗
             </a>
             <small>Ashwove Studio · Portfolio concept</small>
           </section>
@@ -500,9 +497,7 @@ function Studio() {
   const [index, select] = useState(0);
   return (
     <>
-      <h1>
-        STILL <em>Studio</em>
-      </h1>
+      <h1>The studio</h1>
       <p>
         We design homes around daily rituals. Where you take your coffee, how
         the afternoon sun falls, who stays for dinner. These are the beginnings
@@ -540,9 +535,7 @@ function Enquiry() {
   }, [summary]);
   return (
     <>
-      <h1>
-        Project <em>enquiry</em>
-      </h1>
+      <h1>Project enquiry</h1>
       <p>
         Try the brief with sample details. This demonstration stays in your
         browser. Nothing is sent or saved.
@@ -635,8 +628,13 @@ function Enquiry() {
 function Page({ studio }: { studio: boolean }) {
   return (
     <main className={"page " + (studio ? "studio" : "enquire")}>
-      <div className="plate">
-        <Drawing />
+      <div className="plate" aria-hidden="true">
+        <div className="solar" />
+        <img
+          className="proofInk"
+          src={studio ? "/studies/line0.webp" : "/studies/line383.webp"}
+        />
+        <div className="fragment" />
       </div>
       <article>
         {studio ? <Studio /> : <Enquiry />}
@@ -719,7 +717,7 @@ function App() {
         "/studio": "Studio",
         "/enquiry": "Project enquiry",
         "/residence": "Canopy House",
-        "/": "The Open Room",
+        "/": "Between the Lines",
       }[route.path] || "Architecture & Spatial Design") + " — STILL";
     document.querySelector("main")?.setAttribute("tabindex", "-1");
     if (navigation.current)

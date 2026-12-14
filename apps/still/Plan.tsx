@@ -34,56 +34,6 @@ function pose(progress: number) {
     ),
   );
 }
-function locator(progress: number) {
-  const [x, z, , bearing] = pose(progress);
-  return (
-    "translate(" +
-    (x + 18) * 5 +
-    " " +
-    (z + 7) * 5 +
-    ") rotate(" +
-    -bearing +
-    ")"
-  );
-}
-export function Plan({ progress }: { progress: number }) {
-  return (
-    <svg
-      className="map"
-      viewBox="0 0 210 101"
-      fill="none"
-      aria-label="Camera position on the pavilion plan"
-      role="img"
-    >
-      <path
-        d="M2 7H202V92H2Z M2 43H67V88H2Z M83 6H201V73H83Z"
-        stroke="currentColor"
-        opacity=".55"
-        strokeWidth=".8"
-      />
-      <path d="M2 43H67V88H2Z" fill="#b8d6de" opacity=".22" />
-      <path
-        d="M2 17H96M89 56H134M151 35H179M154 11H201V69H173"
-        stroke="currentColor"
-        strokeWidth="2.4"
-      />
-      <path
-        d="M119 56V24H165M114 68H172M190 22V59M115 56L119 58M115 68L118 64"
-        stroke="currentColor"
-      />
-      <path
-        d="M21 84C72 68 72 59 118 61S142 65 157 63"
-        stroke="currentColor"
-        strokeDasharray="2 3"
-      />
-      <g transform={locator(progress)}>
-        <path d="M0 0L18 -10V10Z" fill="#ffcc74" opacity=".6" />
-        <circle r="4" fill="#ffcc74" stroke="#312e21" strokeWidth="1" />
-      </g>
-    </svg>
-  );
-}
-
 function rectangle(x: number, z: number, X: number, Z: number): Point[] {
   return [
     [x, z, 1.55],
@@ -105,7 +55,13 @@ const traces: Point[][][] = [
       [-4.52, 10.77, 1.29],
     ],
   ],
-  [rectangle(-0.19, 4.31, 4.88, 4.31)],
+  [
+    rectangle(-0.19, 4.31, 4.88, 4.31),
+    [
+      [-1.29, 7.62, 4.49],
+      [-1.29, -5.9, 4.49],
+    ],
+  ],
   [rectangle(4.88, 6.51, 5.47, 5.74), rectangle(4.9, 4.38, 5.81, 4.67)],
   [
     [

@@ -160,6 +160,16 @@ export function project(
   open();
   return {
     request(n: number) {
+      if (
+        decoder &&
+        !video &&
+        working &&
+        n !== wanted &&
+        Math.floor(n / block) !== Math.floor(wanted / block)
+      ) {
+        // Do not queue a distant destination behind a speculative decode.
+        void read(n).catch(() => {});
+      }
       wanted = n;
       if (video) return seek();
       const f = cache.get(n);
