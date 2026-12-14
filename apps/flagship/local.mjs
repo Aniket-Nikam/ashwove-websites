@@ -9,13 +9,17 @@ const sites = destinations({}, true);
 const root = import.meta.dirname;
 // Keep each running review on its own toolbar and build.
 const toolbar = await readFile(resolve(root, "ashwove-nav.js"));
-const candidate = process.argv.includes("--candidate");
+const motion = process.argv.includes("--motion");
+const candidate = motion || process.argv.includes("--candidate");
 if (candidate)
   Object.keys(sites).forEach((id, i) => {
-    sites[id] = "http://127.0.0.1:" + (5230 + i);
+    sites[id] = "http://127.0.0.1:" + ((motion ? 5250 : 5230) + i);
   });
 const dirs = {
-  studio: resolve(root, candidate ? "dist/candidate" : "dist"),
+  studio: resolve(
+    root,
+    motion ? "dist/motion" : candidate ? "dist/candidate" : "dist",
+  ),
   frequency:
     process.env.FREQUENCY_DIR ||
     resolve(

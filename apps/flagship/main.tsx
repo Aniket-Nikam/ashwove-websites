@@ -5,6 +5,7 @@ import { projects, Cover, Study } from "./projects";
 import { Services, Studio, Privacy, Brief } from "./business";
 import "./style.css";
 import "./signature.css";
+import "./motion.css";
 import { usePage } from "./routing";
 const links = (
   <>
@@ -61,8 +62,9 @@ function Hero({ paused, toggle }: { paused: boolean; toggle: () => void }) {
             Independent web design
             <br />& development studio
           </p>
-          <a href="#work">
-            Selected work <span className="circle">↓</span>
+          <a href="#work" aria-label="Explore our work">
+            <img src="/deck.svg" alt="" />
+            Explore our work <span className="circle">↓</span>
           </a>
         </div>
         <button

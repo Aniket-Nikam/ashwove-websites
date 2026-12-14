@@ -1,0 +1,204 @@
+/* The loom and the cassette share a one-viewport track. */
+#work {
+  border-radius: 0;
+  background: var(--sky);
+  box-shadow: none;
+}
+#work .heading {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  padding: 0;
+}
+#frequency {
+  height: 100svh;
+  background: transparent;
+  overflow: visible;
+  isolation: isolate;
+}
+#frequency:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -4;
+  background: #191919;
+}
+#frequency .art,
+#frequency .art img {
+  animation: none;
+}
+#frequency .art img {
+  width: min(47vw, 64svh);
+  margin: 0;
+  rotate: -10deg;
+}
+#frequency h3 {
+  margin: 0;
+  align-self: start;
+  text-align: center;
+  font-size: min(13.3vw, 20svh);
+  line-height: 1;
+  margin-top: 10svh;
+}
+#frequency h3 br {
+  display: none;
+}
+#frequency .credit {
+  margin-bottom: 5svh;
+}
+#frequency .art {
+  top: 12%;
+  bottom: 0;
+}
+.opening {
+  position: relative;
+  z-index: 2;
+  pointer-events: none;
+  height: 100svh;
+}
+.stage .base a,
+.stage button {
+  pointer-events: auto;
+}
+.stage .base a:hover .circle {
+  color: white;
+  background: var(--ink);
+}
+.circle {
+  transition:
+    background 0.25s,
+    color 0.25s;
+}
+header {
+  z-index: 8;
+}
+header nav {
+  font-size: clamp(16px, 1.2vw, 20px);
+}
+html.reeling .opening {
+  height: 200svh;
+  margin-bottom: -100svh;
+}
+.reeling .stage,
+.reeling canvas {
+  background: transparent;
+}
+.reeling .stage h1 {
+  visibility: hidden;
+}
+.reeling #frequency:before,
+.reeling #frequency .art {
+  translate: 0 var(--lift);
+}
+.reeling #frequency:before {
+  clip-path: inset(var(--cutY) var(--cutX) round var(--radius));
+}
+.reeling #frequency .art img {
+  transform: perspective(1400px) translateY(var(--shift)) rotateX(var(--tilt))
+    rotateZ(var(--turn)) scale(var(--zoom));
+  clip-path: inset(var(--caseY) var(--caseX) round 4%);
+  visibility: var(--showDeck);
+}
+.reeling #work #frequency img {
+  rotate: 0deg;
+  scale: 1;
+}
+.reeling #work #frequency:not([data-ready]) img {
+  transition: none;
+}
+.reeling #work #frequency[data-ready]:hover img {
+  rotate: -5deg;
+  scale: 1.04;
+}
+.reeling #frequency h3 {
+  transform: translateY(var(--title));
+  clip-path: inset(0 0 var(--hideTitle));
+}
+.reeling .stage .base,
+.reeling .stage .motion {
+  animation: none;
+  translate: 0 var(--base);
+  visibility: var(--byline);
+}
+#frequency:has(:focus-visible) .art img {
+  visibility: visible;
+}
+#frequency .credit:before {
+  content: "Self-initiated concept";
+  font-size: 14px;
+  position: absolute;
+  top: 4svh;
+  left: var(--edge);
+  color: #f6f3eb;
+}
+@media (max-width: 740px) {
+  #frequency h3 {
+    font-size: 16vw;
+    margin: 14svh 0 0;
+    line-height: 0.87;
+  }
+  #frequency h3 br {
+    display: block;
+  }
+  #frequency .art img {
+    width: min(92vw, 57svh);
+  }
+  #frequency .art {
+    top: 11%;
+  }
+  #frequency .credit:before {
+    top: 8svh;
+  }
+  #frequency .credit {
+    margin-bottom: 4svh;
+  }
+}
+
+.reeling #frequency .credit:before {
+  visibility: var(--caption, hidden);
+}
+.stage .base a img {
+  width: clamp(56px, 5.6vw, 95px);
+  rotate: -12deg;
+  filter: drop-shadow(0 4px 3px #21242c40);
+  transition: rotate 0.4s;
+}
+.stage .base a:hover img {
+  rotate: 4deg;
+}
+#frequency h3 {
+  letter-spacing: -0.082em;
+}
+#frequency .credit:before {
+  top: 4svh;
+}
+#frequency .credit {
+  color: var(--paper);
+}
+#frequency .credit .live {
+  color: var(--ink);
+}
+.reeling #frequency .art {
+  overflow: visible;
+}
+@media (max-width: 740px) {
+  .stage .base a img {
+    display: none;
+  }
+  #frequency .credit:before {
+    top: 8svh;
+  }
+  #frequency h3 {
+    margin-top: 13svh;
+  }
+  .base p {
+    font-size: clamp(17px, 4.9vw, 22px);
+  }
+}
+@media (min-width: 741px) and (max-width: 900px) {
+  .stage .base a img {
+    display: none;
+  }
+}
