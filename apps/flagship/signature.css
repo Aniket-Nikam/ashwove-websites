@@ -1,0 +1,271 @@
+/* A single loose loop joins the label to its destination. */
+.strand {
+  width: 100%;
+  height: 12px;
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  pointer-events: none;
+  fill: none;
+  stroke: #e41a20;
+  stroke-width: 3;
+  overflow: visible;
+}
+.strand path {
+  stroke-dasharray: 1;
+}
+header nav a:after,
+footer a:has(.strand):after {
+  display: none;
+}
+header nav .strand,
+footer .strand {
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 0.38s cubic-bezier(0.22, 0.62, 0.22, 1);
+}
+header nav a:is(:hover, :focus-visible, [aria-current]) .strand,
+footer a:is(:hover, :focus-visible) .strand {
+  stroke-dashoffset: 0;
+}
+header nav a[aria-current] {
+  color: #b61018;
+}
+header nav a {
+  letter-spacing: -0.04em;
+  font-weight: 730;
+}
+header nav a:hover .strand {
+  stroke-width: 4;
+}
+header dialog .strand {
+  width: 82px;
+  right: 0;
+  left: auto;
+  bottom: 35%;
+}
+header a:hover img {
+  filter: none;
+  transform: rotate(-7deg);
+}
+.cta:hover span,
+.cta:focus-visible span {
+  transform: translate(2px, -2px);
+}
+footer .strand {
+  bottom: -6px;
+}
+[data-dock] header > nav,
+[data-dock] header > .menu {
+  position: fixed;
+  top: 12px;
+  background: var(--sky);
+  box-shadow: 0 2px 12px #10111415;
+  z-index: 8;
+  border-radius: 9px;
+}
+[data-dock] header > nav {
+  padding: 0 23px;
+  gap: 26px;
+}
+[data-dock] header > .menu {
+  right: 4vw;
+  padding: 0 15px;
+}
+header {
+  z-index: 8;
+}
+h2:has(.strand) {
+  position: relative;
+  width: fit-content;
+}
+h2 .strand {
+  width: 100%;
+  max-width: 220px;
+  height: clamp(14px, 2vw, 30px);
+  bottom: -0.26em;
+}
+#studio h2 .strand {
+  bottom: -13px;
+  height: 12px;
+}
+#services,
+#studio {
+  padding-top: max(85px, var(--space));
+}
+#work .heading {
+  padding-top: max(85px, var(--space));
+}
+#studio .statement {
+  margin-top: max(36px, 4vw);
+}
+details[open] > div {
+  animation: none;
+  border-left: 3px solid #ce161e;
+  padding: 0 0 0 clamp(16px, 2vw, 36px);
+  margin-bottom: 36px;
+  max-width: 72ch;
+}
+details[open] > div p + p {
+  font-size: clamp(16px, 1.12vw, 19px);
+  color: #47474a;
+}
+details a {
+  display: inline-flex;
+  align-items: center;
+  border: 0;
+  padding: 0 20px;
+  min-height: 46px;
+  background: var(--ink);
+  color: white;
+  border-radius: 30px;
+  font-size: 15px;
+}
+details a:hover {
+  background: #b9111b;
+}
+summary i {
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  width: clamp(30px, 3vw, 50px);
+  height: clamp(30px, 3vw, 50px);
+}
+summary i:before,
+summary i:after {
+  inset: calc(50% - 1px) 24%;
+  height: 2px;
+}
+details[open] summary i {
+  background: #bc1019;
+  color: white;
+}
+.route p {
+  max-width: 44ch;
+  line-height: 1.55;
+}
+.route h3 {
+  max-width: 17ch;
+}
+.route div {
+  counter-reset: step;
+}
+.route p {
+  position: relative;
+  padding-left: 2.3em;
+  counter-increment: step;
+}
+.route p:before {
+  content: counter(step, decimal-leading-zero);
+  position: absolute;
+  left: 0;
+  top: 0.12em;
+  font-size: 0.82em;
+  font-weight: 800;
+  color: #b5101a;
+}
+.route svg {
+  transform-origin: 45% 45%;
+}
+figure h3 small {
+  display: block;
+  font-size: 14px;
+  line-height: 1.4;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+  margin-bottom: 14px;
+}
+figure a {
+  overflow: hidden;
+  border-radius: clamp(6px, 1vw, 18px);
+  box-shadow: 0 0 0 1px #10111422;
+}
+figure a span {
+  width: auto;
+  height: 44px;
+  border-radius: 22px;
+  padding: 0 16px;
+  font-size: 14px;
+}
+figure a:hover span,
+figure a:focus-visible span {
+  background: #b71017;
+}
+figure[data-project="little-rill"] a {
+  border-radius: 3vw 3vw 8px 8px;
+}
+figure[data-project="frequency"] a {
+  border-radius: 4px;
+}
+.signed {
+  width: 60px;
+  display: block;
+  margin-bottom: 22px;
+  fill: none;
+  stroke: #e61a20;
+  stroke-width: 6;
+  stroke-dasharray: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .signed path {
+    animation: stitch 0.95s both;
+  }
+  details[open] > div {
+    animation: bind 0.36s both;
+  }
+  @keyframes bind {
+    from {
+      clip-path: inset(0 0 100% 0 round 8px);
+    }
+    to {
+      clip-path: inset(-8px);
+    }
+  }
+  @supports (animation-timeline: view()) {
+    .route svg {
+      animation: turn linear both;
+      animation-timeline: view();
+      animation-range: entry 0% exit 100%;
+    }
+    .route path {
+      animation-range: entry 0% cover 55%;
+    }
+    @keyframes turn {
+      from {
+        transform: rotate(-7deg);
+      }
+      to {
+        transform: rotate(9deg);
+      }
+    }
+  }
+}
+@media (max-width: 740px) {
+  .credit a,
+  .case-exit a {
+    font-size: clamp(13px, 3.4vw, 15px);
+    padding-inline: 11px;
+  }
+  figure a span {
+    top: auto;
+    bottom: 6px;
+    right: 6px;
+    font-size: 12px;
+    height: 30px;
+    padding: 0 11px;
+  }
+  .route svg {
+    margin-bottom: 14px;
+  }
+}
+@media (max-width: 354px) {
+  .credit a {
+    padding-inline: 8px;
+    gap: 3px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

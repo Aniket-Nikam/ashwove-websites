@@ -1,3 +1,4 @@
+import { Thread } from "./thread";
 import { projects } from "./projects";
 import { useState, useRef } from "react";
 export const packages = [
@@ -27,10 +28,21 @@ export const packages = [
     "For one site, up to 30 minutes total per month for agreed checks and small edits. Updates, backup and security checks depend on the setup and time available. Unused time expires each month. No emergency response guarantee.",
   ],
 ];
+function anchorSummary(e: React.MouseEvent<HTMLElement>) {
+  const summary = e.currentTarget;
+  requestAnimationFrame(() => {
+    if (!summary.parentElement?.hasAttribute("open")) return;
+    const { top, bottom } = summary.getBoundingClientRect();
+    if (top < 72 || bottom > innerHeight - 100) scrollBy(0, top - 76);
+  });
+}
 export function Services() {
   return (
     <section id="services">
-      <h2>Services</h2>
+      <h2>
+        Services
+        <Thread />
+      </h2>
       <div className="lead">
         <p>
           New websites, redesigns and focused repairs. Start with the thing your
@@ -43,13 +55,18 @@ export function Services() {
       </div>
       {packages.map(([name, price, description], i) => (
         <details name="scope" key={name}>
-          <summary>
+          <summary onClick={anchorSummary}>
             {name}
             <span>{price}</span>
             <i />
           </summary>
           <div>
-            <p>{description}</p>
+            <p>
+              <strong>
+                {description.slice(0, description.indexOf(".") + 1)}
+              </strong>
+              {description.slice(description.indexOf(".") + 1)}
+            </p>
             {i < 4 && (
               <p>
                 Two consolidated revision rounds are standard. Fixes for missed
@@ -87,7 +104,10 @@ export function Services() {
 export function Studio() {
   return (
     <section id="studio">
-      <h2>Studio</h2>
+      <h2>
+        Studio
+        <Thread />
+      </h2>
       <div className="statement">
         Ashwove is an independent web studio based in India. You work directly
         with the founder, from the first conversation to handover.
@@ -193,8 +213,8 @@ export function Brief() {
       </svg>
       {!draft && (
         <p>
-          Prepare a brief to download. Nothing is sent to Ashwove. Please
-          use fictional details. Only your goal, name and email are required.
+          Prepare a brief to download. Nothing is sent to Ashwove. Please use
+          fictional details. Only your goal, name and email are required.
         </p>
       )}
       <form
@@ -423,7 +443,12 @@ export function Brief() {
       </form>
       {draft && (
         <div className="receipt" tabIndex={-1} ref={result}>
-          <img src="/mark.svg" width="62" alt="" />
+          <svg className="signed" viewBox="0 0 58 40" aria-hidden="true">
+            <path
+              pathLength="1"
+              d="M3 34 16 9Q20 1 24 9L37 34 M12 34 25 9Q29 1 33 9L46 34 M21 34 34 9Q38 1 42 9L55 34"
+            />
+          </svg>
           <h2>Brief ready</h2>
           <p>
             Nothing has been sent. Download a copy before leaving this page.

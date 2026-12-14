@@ -1,7 +1,10 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useLayoutEffect } from "react";
 import { flushSync } from "react-dom";
+import { arrive, watchSections } from "./thread";
 import { projects } from "./projects";
 
+let active: ViewTransition | undefined;
+let revision = 0;
 const homeTitle = document.title;
 const description = document.querySelector<HTMLMetaElement>(
   "meta[name=description]",
@@ -30,10 +33,45 @@ export function usePage(paused: boolean) {
           ? "How Ashwove Studio handles your local project brief."
           : homeDescription;
   }, [path]);
-  useEffect(() => {
+  useLayoutEffect(() => {
     history.scrollRestoration = "manual";
-    let active: ViewTransition | undefined;
+    const target = document.getElementById(location.hash.slice(1));
+    if (target) {
+      target.scrollIntoView();
+      // The selected-work heading can rewrap when Manrope arrives on mobile.
+      // Preserve the anchor only until the visitor takes control.
+      const guard = new AbortController();
+      const turn = revision;
+      for (const name of ["wheel", "pointerdown", "keydown", "touchstart"])
+        window.addEventListener(name, () => guard.abort(), {
+          once: true,
+          passive: true,
+          signal: guard.signal,
+        });
+      document.fonts.ready.then(() => {
+        if (
+          !guard.signal.aborted &&
+          turn === revision &&
+          location.hash === "#" + target.id
+        )
+          target.scrollIntoView();
+        guard.abort();
+      });
+    }
+    window.dispatchEvent(new Event("ashwove-ready"));
+    arrive(target, false);
+    return watchSections();
+  }, []);
+  useLayoutEffect(() => {
     function render(url: URL, y?: number) {
+      const turn = ++revision;
+      active?.skipTransition();
+      active = undefined;
+      document.querySelectorAll<HTMLElement>(".cover").forEach((el) => {
+        if (el.style.viewTransitionName === "selected-art")
+          el.style.removeProperty("view-transition-name");
+      });
+      delete document.documentElement.dataset.coverTransition;
       const next = url.pathname.replace(/\/$/, "") || "/";
       const slug = projects.find((p) => "/work/" + p.slug === next)?.slug;
       // Capture the complete composition so its letters and artwork travel together.
@@ -57,6 +95,7 @@ export function usePage(paused: boolean) {
         typeof document.startViewTransition === "function";
       let destination: HTMLElement | null = null;
       const change = () => {
+        if (turn !== revision) return;
         art?.style.removeProperty("view-transition-name");
         flushSync(() => setPath(next));
         if (shared) {
@@ -70,11 +109,14 @@ export function usePage(paused: boolean) {
         const focus = target ?? document.getElementById("main")!;
         focus.tabIndex = -1;
         focus.focus({ preventScroll: true });
+        const near =
+          !!target && Math.abs(target.getBoundingClientRect().top) < 8;
         if (y != null) scrollTo(0, y);
         else if (target) target.scrollIntoView();
         else scrollTo(0, 0);
+        arrive(target, near);
+        window.dispatchEvent(new Event("ashwove-route"));
       };
-      active?.skipTransition();
       if (paused || !document.startViewTransition || next === path) {
         change();
         return;
@@ -83,8 +125,15 @@ export function usePage(paused: boolean) {
         art.style.viewTransitionName = "selected-art";
         document.documentElement.dataset.coverTransition = "";
       }
-      active = document.startViewTransition(change);
+      try {
+        active = document.startViewTransition(change);
+      } catch {
+        change();
+        return;
+      }
       const cleanup = () => {
+        if (turn !== revision) return;
+        active = undefined;
         destination?.style.removeProperty("view-transition-name");
         delete document.documentElement.dataset.coverTransition;
       };
@@ -113,11 +162,11 @@ export function usePage(paused: boolean) {
         (link.search !== location.search && link.pathname === path)
       )
         return;
-      if (link.pathname === path && link.hash && link.hash === location.hash)
-        return;
       event.preventDefault();
-      history.replaceState({ y: scrollY }, "");
-      history.pushState(null, "", link.href);
+      if (link.href !== location.href) {
+        history.replaceState({ y: scrollY }, "");
+        history.pushState(null, "", link.href);
+      }
       render(new URL(link.href));
     };
     const back = (event: PopStateEvent) =>

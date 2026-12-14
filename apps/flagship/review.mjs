@@ -78,7 +78,12 @@ function route(p) {
 }
 function adapt(text, id, path) {
   // Match navigation opt-in for history traversal between the demos and studio.
-  if (id === "studio" || (id === "vellum" && text.includes("</head>")))
+  if (id === "studio")
+    text = text.replace(
+      "</head>",
+      "<style>@view-transition{navigation:auto}</style></head>",
+    );
+  if (id === "vellum" && text.includes("</head>"))
     text = text.replace(
       "</head>",
       "<style>@view-transition{navigation:auto}</style><script>addEventListener('pagereveal', e => { e.viewTransition?.ready.catch(() => {}); e.viewTransition?.skipTransition() })</script></head>",
@@ -147,7 +152,7 @@ async function handle(req, res) {
   // Only the reviewed export is available. Never serve the evidence directory.
   if (p === "/walkthrough.mp4" && ["GET", "HEAD"].includes(req.method)) {
     const movie = new URL(
-      "../../../evidence/flagship/Ashwove-Refinements-8aeabf9.mp4",
+      "../../../evidence/flagship/Ashwove-Reweave.mp4",
       import.meta.url,
     );
     if (!existsSync(movie)) return res.writeHead(404).end();

@@ -4,12 +4,23 @@ import { loom } from "./loom";
 import { projects, Cover, Study } from "./projects";
 import { Services, Studio, Privacy, Brief } from "./business";
 import "./style.css";
+import "./signature.css";
+import { Thread } from "./thread";
 import { usePage } from "./routing";
 const links = (
   <>
-    <a href="/#work">Work</a>
-    <a href="/#services">Services</a>
-    <a href="/#studio">Studio</a>
+    <a href="/#work">
+      Work
+      <Thread />
+    </a>
+    <a href="/#services">
+      Services
+      <Thread />
+    </a>
+    <a href="/#studio">
+      Studio
+      <Thread />
+    </a>
   </>
 );
 function Header({ slug }: { slug?: string }) {
@@ -83,8 +94,6 @@ function App() {
   const visited = useRef(home);
   if (home) visited.current = true;
   useEffect(() => {
-    const target = document.getElementById(location.hash.slice(1));
-    if (target) target.scrollIntoView();
     const query = matchMedia("(prefers-reduced-motion:reduce)");
     const update = () => pause(query.matches);
     query.addEventListener("change", update);
@@ -105,7 +114,10 @@ function App() {
             <Hero paused={paused} toggle={() => pause(!paused)} />
             <section id="work">
               <div className="heading">
-                <h2>Selected work</h2>
+                <h2>
+                  Selected work
+                  <Thread />
+                </h2>
                 <p>
                   Three self-initiated
                   <br />
@@ -145,7 +157,9 @@ function App() {
         <div>
           <a href="/">© Ashwove Studio</a>
           <a href="/privacy">Privacy & contact</a>
-          <a href="#root">Back to top ↑</a>
+          <a href="#root">
+            Back to top ↑<Thread />
+          </a>
         </div>
       </footer>
     </>

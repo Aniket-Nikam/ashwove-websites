@@ -138,7 +138,7 @@ export function Cover({
       <div className="credit">
         <span>{detail ? "Self-initiated concept" : p.kind}</span>
         {detail ? (
-          <a href={"/#" + p.slug}>← Work</a>
+          <a href={"/#" + p.slug}>← Return to work</a>
         ) : (
           <a
             className="study-link"
@@ -174,9 +174,14 @@ export function Study({ project: p }: { project: Project }) {
         <small>Self-initiated portfolio concept by Ashwove Studio</small>
       </div>
       {p.scenes.map(([image, title, text], i) => (
-        <figure key={image}>
+        <figure key={image} data-project={p.slug}>
           <figcaption>
-            <h3>{title}</h3>
+            <h3>
+              <small>
+                0{i + 1} / 0{p.scenes.length}　·　Website capture
+              </small>
+              {title}
+            </h3>
             <p>{text}</p>
           </figcaption>
           <a
@@ -195,14 +200,14 @@ export function Study({ project: p }: { project: Project }) {
               sizes="(max-width: 1600px) 92vw, 1480px"
               alt={p.name + " website. " + title}
             />
-            <span>↗</span>
+            <span>Full image ↗</span>
           </a>
         </figure>
       ))}
       <div className="case-exit">
         <p>{responsive[p.slug]}</p>
         <div>
-          <a href={"/#" + p.slug}>← Work</a>
+          <a href={"/#" + p.slug}>← Return to work</a>
           {sites[p.slug] && (
             <a className="live" href={sites[p.slug]}>
               Explore website <Arrow />
