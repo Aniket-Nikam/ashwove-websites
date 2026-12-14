@@ -12,7 +12,8 @@ const links = (
     <a href="/#studio">Studio</a>
   </>
 );
-function Header() {
+function Header({ slug }: { slug?: string }) {
+  const enquiry = slug ? "/enquiry?ref=" + slug : "/enquiry";
   const menu = useRef<HTMLDialogElement>(null);
   return (
     <header>
@@ -20,7 +21,7 @@ function Header() {
         <img width="54" src="/mark.svg" alt="" />
       </a>
       <nav>{links}</nav>
-      <a className="cta" href="/enquiry">
+      <a className="cta" href={enquiry}>
         Start a project <span>↗</span>
       </a>
       <button
@@ -39,7 +40,7 @@ function Header() {
         <nav>
           <a href="/">Home</a>
           {links}
-          <a href="/enquiry">Enquiry</a>
+          <a href={enquiry}>Enquiry</a>
           <a href="/privacy">Privacy</a>
         </nav>
       </dialog>
@@ -97,7 +98,7 @@ function App() {
       <a href="#main" className="skip">
         Skip navigation
       </a>
-      <Header />
+      <Header slug={project?.slug} />
       <main id="main">
         {visited.current && (
           <div hidden={!home}>
@@ -134,7 +135,10 @@ function App() {
       </main>
       <footer>
         {path !== "/enquiry" && (
-          <a className="finish" href="/enquiry">
+          <a
+            className="finish"
+            href={project ? "/enquiry?ref=" + project.slug : "/enquiry"}
+          >
             Start a project <span>↗</span>
           </a>
         )}

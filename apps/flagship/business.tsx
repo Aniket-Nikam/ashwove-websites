@@ -1,3 +1,4 @@
+import { projects } from "./projects";
 import { useState, useRef } from "react";
 export const packages = [
   [
@@ -49,6 +50,13 @@ export function Services() {
           </summary>
           <div>
             <p>{description}</p>
+            {i < 4 && (
+              <p>
+                Two consolidated revision rounds are standard. Fixes for missed
+                acceptance criteria are separate, with a 14-day correction
+                window unless the signed agreement says otherwise.
+              </p>
+            )}
             <a href={"/enquiry?scope=" + i}>Prepare a brief ↗</a>
           </div>
         </details>
@@ -143,20 +151,37 @@ export function Privacy() {
     </section>
   );
 }
-const fields = [
-  "Business type",
-  "Website",
-  "Goal",
-  "Services",
-  "Budget",
-  "Timeframe",
-  "Name",
-  "Email",
+const extras = [
+  "Booking integration",
+  "Editable content",
+  "Custom interactions",
+  "Performance improvements",
+  "Optional care",
 ];
+const primary = [
+  ...packages.slice(0, 4).map((p) => p[0]),
+  "Repairs",
+  "Help me choose",
+];
+const choices = ["New website", "Existing website", "Still deciding"];
 export function Brief() {
-  const [draft, save] = useState(""),
-    result = useRef<HTMLDivElement>(null);
-  const scope = new URLSearchParams(location.search).get("scope");
+  const search = new URLSearchParams(location.search);
+  const scope = search.get("scope");
+  const selected = projects.find((p) => p.slug === search.get("ref"));
+  const [site, setSite] = useState(scope === "0" ? "Existing website" : "");
+  const [main, setMain] = useState(
+    scope !== null && /^[0-3]$/.test(scope) ? primary[+scope] : "",
+  );
+  const [draft, save] = useState<Record<string, string> | null>(null);
+  const result = useRef<HTMLDivElement>(null);
+  const conflict =
+    site === "New website" && ["Homepage refresh", "Repairs"].includes(main);
+  const goal =
+    main === "Repairs"
+      ? "What needs fixing? *"
+      : "What should visitors be able to do? *";
+  const entries = Object.entries(draft || {});
+  const download = entries.map(([k, v]) => k + "\n" + v).join("\n\n");
   return (
     <section className="brief">
       <h1>Start a project</h1>
@@ -166,45 +191,91 @@ export function Brief() {
           d="M-20 64 C160 104 295 0 388 38 S490 88 501 48 C511 7 468 -6 417 43 S328 85 328 40 S366 8 400 40 S580 99 840 28"
         />
       </svg>
-      <p>
-        Prepare a brief to keep or share later. This local preview doesn’t send
-        anything. Please use fictional details. Only your goal, name and email
-        are required.
-      </p>
+      {!draft && (
+        <p>
+          Prepare a brief to download. This local preview sends nothing. Please
+          use fictional details. Only your goal, name and email are required.
+        </p>
+      )}
       <form
         hidden={!!draft}
         onInput={(e) => {
           const data = new FormData(e.currentTarget);
-          const filled = fields.filter((key) =>
-            String(data.get(key) ?? "").trim(),
+          const filled = [...new Set(data.keys())].filter((k) =>
+            String(data.get(k)).trim(),
           ).length;
           e.currentTarget.parentElement?.style.setProperty(
             "--written",
-            String(0.75 - (filled * 0.75) / fields.length),
+            String(Math.max(0, 0.75 - filled * 0.075)),
           );
         }}
         onSubmit={(e) => {
           e.preventDefault();
-          const form = new FormData(e.currentTarget);
-          save(
-            fields
-              .map(
-                (k) => k + "\n" + (form.getAll(k).join(", ").trim() || "Open"),
-              )
-              .join("\n\n"),
-          );
-          requestAnimationFrame(() => result.current?.focus());
+          if (conflict) {
+            e.currentTarget
+              .querySelector<HTMLInputElement>("[name=Package]:checked")
+              ?.focus();
+            return;
+          }
+          const data = new FormData(e.currentTarget);
+          const record: Record<string, string> = {};
+          for (const key of new Set(data.keys())) {
+            const value = data.getAll(key).join(", ").trim();
+            if (value) record[key] = value;
+          }
+          save(record);
+          requestAnimationFrame(() => {
+            result.current?.focus({ preventScroll: true });
+            result.current?.scrollIntoView({ block: "start" });
+          });
         }}
       >
         <fieldset>
           <legend>What are we working on?</legend>
-          {["New website", "Existing website", "Still deciding"].map((s) => (
+          {choices.map((s) => (
             <label key={s}>
-              <input type="radio" name="Website" value={s} />
+              <input
+                type="radio"
+                name="Website"
+                value={s}
+                checked={site === s}
+                onChange={() => setSite(s)}
+              />
               <span>{s}</span>
             </label>
           ))}
         </fieldset>
+        <label hidden={site !== "Existing website"}>
+          Existing website URL
+          <input
+            type="url"
+            disabled={site !== "Existing website"}
+            name="URL"
+            onInput={(e) => {
+              const input = e.currentTarget;
+              let message = "";
+              if (input.value) {
+                try {
+                  const url = new URL(input.value);
+                  if (
+                    !["https:", "http:"].includes(url.protocol) ||
+                    url.username ||
+                    url.password
+                  )
+                    message =
+                      "Use a public web address without a username or password.";
+                } catch {
+                  message =
+                    "Include https:// or http:// in your website address.";
+                }
+              }
+              input.setCustomValidity(message);
+            }}
+            maxLength={500}
+            placeholder="https://example.com"
+            title="Include https:// or http:// in your website address."
+          />
+        </label>
         <label>
           Business type
           <input
@@ -213,8 +284,35 @@ export function Brief() {
             placeholder="e.g. Independent bakery"
           />
         </label>
+        <fieldset aria-describedby="scope-note">
+          <legend>Primary service</legend>
+          {primary.map((s) => (
+            <label key={s}>
+              <input
+                type="radio"
+                name="Package"
+                value={s}
+                checked={main === s}
+                onChange={() => setMain(s)}
+                aria-invalid={conflict && main === s}
+              />
+              <span>{s}</span>
+            </label>
+          ))}
+          <p
+            id="scope-note"
+            aria-live="polite"
+            className={conflict ? "problem" : ""}
+          >
+            {conflict
+              ? "For a new website, choose Starter, Professional, Advanced or Help me choose."
+              : main === "Help me choose"
+                ? "We’ll use your goal and budget to suggest a scope."
+                : "Choose one, or leave this open for care alone."}
+          </p>
+        </fieldset>
         <label>
-          What should visitors be able to do? *
+          {goal}
           <textarea
             name="Goal"
             required
@@ -231,82 +329,143 @@ export function Brief() {
           />
         </label>
         <fieldset>
-          <legend>Services of interest</legend>
-          {[...packages.map((p) => p[0]), "Repairs", "Help me choose"].map(
-            (s, i) => (
-              <label key={s}>
-                <input
-                  type="checkbox"
-                  name="Services"
-                  value={s}
-                  defaultChecked={scope === String(i)}
-                />
-                <span>{s}</span>
-              </label>
-            ),
-          )}
-        </fieldset>
-        <div className="pair">
-          {["Budget", "Timeframe", "Name", "Email"].map((s, i) => (
+          <legend>Also interested in</legend>
+          {extras.map((s) => (
             <label key={s}>
-              {
-                [
-                  "Indicative budget",
-                  "Preferred timeframe",
-                  "Your name *",
-                  "Email *",
-                ][i]
-              }
               <input
-                type={i === 3 ? "email" : "text"}
-                pattern={i === 2 ? ".*\\S.*" : i === 3 ? ".+@.+\\..+" : undefined}
-                required={i > 1}
-                name={s}
-                maxLength={180}
-                autoComplete={i === 2 ? "name" : i === 3 ? "email" : "off"}
-                placeholder={
-                  [
-                    "Amount and currency",
-                    "Date or flexible",
-                    "Alex",
-                    "alex@example.com",
-                  ][i]
-                }
+                type="checkbox"
+                name="Services"
+                value={s}
+                defaultChecked={scope === "4" && s === "Optional care"}
               />
+              <span>{s}</span>
             </label>
           ))}
+          <p>
+            We’ll check what fits your package and quote separately for anything
+            outside it. Care is optional at $59 a month for up to 30 minutes.
+          </p>
+        </fieldset>
+        <div className="pair">
+          <label>
+            Indicative budget
+            <input
+              name="Budget"
+              maxLength={100}
+              placeholder="e.g. 800 to 1,200"
+            />
+          </label>
+          <label>
+            Currency
+            <input
+              name="Currency"
+              maxLength={3}
+              pattern="[A-Za-z]{3}"
+              title="Use a three-letter currency code, such as USD."
+              list="currencies"
+              placeholder="e.g. USD"
+            />
+            <datalist id="currencies">
+              {["USD", "AUD", "CAD", "AED", "INR", "GBP", "EUR"].map((c) => (
+                <option key={c}>{c}</option>
+              ))}
+            </datalist>
+          </label>
+          <label>
+            Preferred timeframe
+            <input
+              name="Timeframe"
+              maxLength={180}
+              placeholder="Date or flexible"
+            />
+          </label>
+          <label>
+            Project reference
+            <select name="Reference" defaultValue={selected?.slug || ""}>
+              <option value="">No reference</option>
+              {projects.map((p) => (
+                <option value={p.slug} key={p.slug}>
+                  {p.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Your name *
+            <input
+              name="Name"
+              required
+              pattern=".*\S.*"
+              maxLength={180}
+              autoComplete="name"
+              placeholder="Alex"
+            />
+          </label>
+          <label>
+            Email *
+            <input
+              type="email"
+              required
+              pattern=".+@.+\..+"
+              name="Email"
+              maxLength={180}
+              autoComplete="email"
+              placeholder="alex@example.com"
+            />
+          </label>
         </div>
         <button className="cta">
           Review brief <span>↗</span>
-        </button>{" "}
+        </button>
         <a href="/privacy" target="_blank" rel="noopener">
           Privacy ↗
         </a>
       </form>
-      <div className="receipt" hidden={!draft} tabIndex={-1} ref={result}>
-        <h2>Brief ready</h2>
-        <p>
-          Nothing has been sent. Download your copy before leaving this page.
-        </p>
-        <pre>{draft}</pre>
-        <a
-          className="cta"
-          download="Ashwove-brief.txt"
-          href={"data:text/plain;charset=utf-8," + encodeURIComponent(draft)}
-        >
-          Download copy ↓
-        </a>
-        <button
-          onClick={() => {
-            save("");
-            requestAnimationFrame(() =>
-              document.querySelector("input")?.focus(),
-            );
-          }}
-        >
-          Edit brief
-        </button>
-      </div>
+      {draft && (
+        <div className="receipt" tabIndex={-1} ref={result}>
+          <img src="/mark.svg" width="62" alt="" />
+          <h2>Brief ready</h2>
+          <p>
+            Nothing has been sent. Download a copy before leaving this page.
+          </p>
+          <blockquote>{draft.Goal}</blockquote>
+          <dl>
+            {entries
+              .filter(([key]) => key !== "Goal")
+              .map(([key, value]) => (
+                <div key={key}>
+                  <dt>{key === "Services" ? "Additional interests" : key}</dt>
+                  <dd>
+                    {key === "Reference"
+                      ? projects.find((p) => p.slug === value)?.name
+                      : value}
+                  </dd>
+                </div>
+              ))}
+          </dl>
+          <a
+            className="cta"
+            download="Ashwove-brief.txt"
+            href={
+              "data:text/plain;charset=utf-8," + encodeURIComponent(download)
+            }
+          >
+            Download copy ↓
+          </a>
+          <button
+            onClick={() => {
+              save(null);
+              requestAnimationFrame(() =>
+                document
+                  .querySelector<HTMLInputElement>(".brief form input")
+                  ?.focus(),
+              );
+            }}
+          >
+            Edit brief
+          </button>
+        </div>
+      )}
     </section>
   );
 }

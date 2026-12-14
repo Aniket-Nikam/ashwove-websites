@@ -19,6 +19,7 @@ layout(location=0) in vec4 pt;
 layout(location=1) in vec4 frame;
 uniform vec4 motion;
 uniform vec2 size;
+uniform float typeHeight;
 uniform bool typePass;
 out vec2 uv;
 out vec3 pos;
@@ -40,7 +41,11 @@ void main(){
  pos=p;
  uv=vec2(t, v);
  gl_Position=vec4(p.xy*size*vec2(2.,-2.)/(1.-p.z*.57),-p.z,1.);
- if(typePass){gl_Position=vec4(pt.xy+vec2(0.,max(0.,motion.z-.08)*2.8),0.,1.);uv=pt.xy*vec2(.5,-.5)+.5;}
+ if(typePass){
+   vec2 strip=pt.xy*vec2(1.,typeHeight);
+   gl_Position=vec4(strip+vec2(0.,max(0.,motion.z-.08)*2.8),0.,1.);
+   uv=strip*vec2(.5,-.5)+.5;
+ }
 }`;
 const fragment = `#version 300 es
 precision highp float;
@@ -134,6 +139,8 @@ export function loom(canvas: HTMLCanvasElement, paused: boolean) {
   g.linkProgram(program);
   if (!g.getProgramParameter(program, g.LINK_STATUS)) {
     console.warn(g.getProgramInfoLog(program));
+    g.deleteProgram(program);
+    document.documentElement.classList.add("fallback");
     return;
   }
   g.useProgram(program);
@@ -158,6 +165,7 @@ export function loom(canvas: HTMLCanvasElement, paused: boolean) {
     g.ONE_MINUS_SRC_ALPHA,
   );
   const loc = (s: string) => g.getUniformLocation(program, s);
+  const typeHeight = loc("typeHeight");
   const size = loc("size"),
     motion = loc("motion"),
     type = loc("typePass");
@@ -189,8 +197,10 @@ export function loom(canvas: HTMLCanvasElement, paused: boolean) {
       return;
     }
     sized = true;
-    canvas.width = Math.round(w * ratio);
-    canvas.height = Math.round(h * ratio);
+    if (canvas.width !== Math.round(w * ratio))
+      canvas.width = Math.round(w * ratio);
+    if (canvas.height !== Math.round(h * ratio))
+      canvas.height = Math.round(h * ratio);
     g.viewport(0, 0, canvas.width, canvas.height);
     const mobile = w / h < 0.87;
     g.uniform2f(
@@ -209,6 +219,15 @@ export function loom(canvas: HTMLCanvasElement, paused: boolean) {
       scale =
         (sheet.width * 0.91) /
         (m.actualBoundingBoxLeft + m.actualBoundingBoxRight);
+    // Limit the transparent type pass to the actual glyph band.
+    g.uniform1f(
+      typeHeight,
+      Math.min(
+        1,
+        ((m.actualBoundingBoxAscent + m.actualBoundingBoxDescent) * scale + 8) /
+          sheet.height,
+      ),
+    );
     c.translate(sheet.width * 0.045, sheet.height * 0.5);
     c.scale(scale, scale);
     c.fillText(
@@ -273,9 +292,14 @@ export function loom(canvas: HTMLCanvasElement, paused: boolean) {
     alive = false;
   }
   const ro = new ResizeObserver(resize);
-  document.fonts.load("800 300px Manrope").then(() => {
-    if (alive) ro.observe(canvas);
-  });
+  document.fonts
+    .load("800 300px Manrope")
+    .then(() => {
+      if (alive) ro.observe(canvas);
+    })
+    .catch(() => {
+      if (alive) lost();
+    });
   canvas.addEventListener("webglcontextlost", lost);
   if (!paused) window.addEventListener("pointermove", move);
   window.addEventListener("scroll", wake);

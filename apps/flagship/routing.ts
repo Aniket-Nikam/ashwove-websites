@@ -3,6 +3,10 @@ import { flushSync } from "react-dom";
 import { projects } from "./projects";
 
 const homeTitle = document.title;
+const description = document.querySelector<HTMLMetaElement>(
+  "meta[name=description]",
+)!;
+const homeDescription = description.content;
 export function usePage(paused: boolean) {
   const [path, setPath] = useState(location.pathname.replace(/\/$/, "") || "/");
   const home = path === "/";
@@ -16,20 +20,52 @@ export function usePage(paused: boolean) {
           ? "Privacy & contact"
           : "Page not found");
     document.title = home ? homeTitle : title + " | Ashwove Studio";
+    description.content = project
+      ? project.name +
+        " is a self-initiated portfolio concept. " +
+        project.intro
+      : path === "/enquiry"
+        ? "Prepare and download an Ashwove project brief locally."
+        : path === "/privacy"
+          ? "How Ashwove Studio handles your local project brief."
+          : homeDescription;
   }, [path]);
   useEffect(() => {
     history.scrollRestoration = "manual";
     let active: ViewTransition | undefined;
     function render(url: URL, y?: number) {
-      const next = url.pathname;
+      const next = url.pathname.replace(/\/$/, "") || "/";
       const slug = projects.find((p) => "/work/" + p.slug === next)?.slug;
+      // Capture the complete composition so its letters and artwork travel together.
+      const returning =
+        next === "/" &&
+        project &&
+        (y != null || url.hash === "#" + project.slug);
       const art =
         slug && home
-          ? document.querySelector<HTMLElement>("a." + slug + " .art")
-          : null;
+          ? document.getElementById(slug)
+          : returning
+            ? document.querySelector<HTMLElement>("article .cover")
+            : null;
+      const rect = art?.getBoundingClientRect();
+      const shared =
+        art &&
+        rect &&
+        rect.bottom > 0 &&
+        rect.top < innerHeight &&
+        !paused &&
+        typeof document.startViewTransition === "function";
+      let destination: HTMLElement | null = null;
       const change = () => {
         art?.style.removeProperty("view-transition-name");
         flushSync(() => setPath(next));
+        if (shared) {
+          destination = returning
+            ? document.getElementById(project!.slug)
+            : document.querySelector<HTMLElement>("article .cover");
+          if (destination)
+            destination.style.viewTransitionName = "selected-art";
+        }
         const target = document.getElementById(url.hash.slice(1));
         const focus = target ?? document.getElementById("main")!;
         focus.tabIndex = -1;
@@ -43,8 +79,16 @@ export function usePage(paused: boolean) {
         change();
         return;
       }
-      if (art) art.style.viewTransitionName = "selected-art";
+      if (shared) {
+        art.style.viewTransitionName = "selected-art";
+        document.documentElement.dataset.coverTransition = "";
+      }
       active = document.startViewTransition(change);
+      const cleanup = () => {
+        destination?.style.removeProperty("view-transition-name");
+        delete document.documentElement.dataset.coverTransition;
+      };
+      active.finished.then(cleanup, cleanup);
       active.ready.catch(() => {
         /* A second navigation may skip the first animation. */
       });
@@ -68,7 +112,8 @@ export function usePage(paused: boolean) {
         (link.search !== location.search && link.pathname === path)
       )
         return;
-      if (link.pathname === path && link.hash) return;
+      if (link.pathname === path && link.hash && link.hash === location.hash)
+        return;
       event.preventDefault();
       history.replaceState({ y: scrollY }, "");
       history.pushState(null, "", link.href);

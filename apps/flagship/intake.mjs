@@ -1,19 +1,29 @@
-// Server-only adapter. No route, queue, recipient or credentials are enabled in the preview.
+// Server-only. Do not mount until a trusted rate limiter and durable queue exist.
 const limits = {
   Goal: 2000,
   Name: 180,
   Email: 180,
   "Business type": 120,
-  Budget: 180,
+  Budget: 100,
   Timeframe: 180,
   Website: 32,
+  Package: 32,
+  URL: 500,
+  Currency: 3,
+  Reference: 32,
 };
 const choices = [
+  "Booking integration",
+  "Editable content",
+  "Custom interactions",
+  "Performance improvements",
+  "Optional care",
+];
+const packages = [
   "Homepage refresh",
   "Starter",
   "Professional",
   "Advanced",
-  "Optional care",
   "Repairs",
   "Help me choose",
 ];
@@ -24,6 +34,7 @@ export function validBrief(data) {
       if (
         !Array.isArray(value) ||
         value.length > choices.length ||
+        new Set(value).size !== value.length ||
         !value.every((v) => choices.includes(v))
       )
         return false;
@@ -31,13 +42,35 @@ export function validBrief(data) {
       !Object.hasOwn(limits, key) ||
       typeof value !== "string" ||
       value.length > limits[key] ||
-      /[\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(value)
+      /[\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(value) ||
+      (key !== "Goal" && /[\r\n]/.test(value))
     )
       return false;
   }
+  if (data.URL) {
+    if (
+      data.Website !== "Existing website" ||
+      !/^https?:\/\//i.test(data.URL) ||
+      !URL.canParse(data.URL)
+    )
+      return false;
+    const url = new URL(data.URL);
+    if (url.username || url.password) return false;
+  }
+  if (data.Package && !packages.includes(data.Package)) return false;
+  if (
+    data.Website === "New website" &&
+    ["Repairs", "Homepage refresh"].includes(data.Package)
+  )
+    return false;
+  if (
+    data.Reference &&
+    !["little-rill", "frequency", "vellum"].includes(data.Reference)
+  )
+    return false;
+  if (data.Currency && !/^[a-z]{3}$/i.test(data.Currency)) return false;
   return (
     !!data.Name?.trim() &&
-    !/[\r\n]/.test(data.Name) &&
     !!data.Goal?.trim() &&
     /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.Email ?? "") &&
     (!data.Website ||
@@ -46,6 +79,7 @@ export function validBrief(data) {
       ))
   );
 }
+
 export async function intake(request, trustedClientKey, config) {
   const reply = (status) =>
     new Response(null, { status, headers: { "Cache-Control": "no-store" } });

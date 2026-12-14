@@ -1,33 +1,12 @@
 export const projects = [
   {
-    slug: "little-rill",
-    name: "Little Rill",
-    kind: "Kindergarten",
-    cover: "garden",
-    intro: "A school visit that starts in the garden.",
-    story:
-      "Parents need practical answers. Children want to know what a day feels like. Little Rill gives both a way into the same school.",
-    scenes: [
-      [
-        "rill",
-        "A garden with a front door",
-        "Layers of illustrated leaves, paper edges and moving animals give the garden depth. Above it, a small island of navigation keeps fees, programmes and the visit request within reach.",
-      ],
-      [
-        "book",
-        "A day in a child’s hands",
-        "Families turn the pages together, from arriving at school to playing outside. The next spread loads before the paper curls back, so the scene stays whole. The day can also be read without motion.",
-      ],
-    ],
-  },
-  {
     slug: "frequency",
     name: "F–01 FREQUENCY",
     kind: "Music & product",
     cover: "deck",
     intro: "A cassette player you can actually listen to.",
     story:
-      "A product page can describe the weight of a switch. Here, the visitor gets to press it. The same player connects the listening room and the product guide.",
+      "For listeners discovering a portable cassette player, the best introduction is to press play. The same player connects the listening room and the product guide.",
     scenes: [
       [
         "room",
@@ -53,7 +32,7 @@ export const projects = [
     cover: "portrait",
     intro: "From a shade on screen to a plan for the whole visit.",
     story:
-      "Choosing a colour and booking a treatment usually happen in separate places. VELLUM carries the chosen look from the mirror into a single appointment plan.",
+      "For nail and beauty clients, choosing a colour and booking a treatment often happen in separate places. VELLUM carries the chosen look from the mirror into a single appointment plan.",
     scenes: [
       [
         "mirror",
@@ -72,8 +51,43 @@ export const projects = [
       ],
     ],
   },
+  {
+    slug: "little-rill",
+    name: "Little Rill",
+    kind: "Kindergarten",
+    cover: "garden",
+    intro: "A school visit that starts in the garden.",
+    story:
+      "Parents need practical answers. Children want to know what a day feels like. Little Rill gives both a way into the same school.",
+    scenes: [
+      [
+        "rill",
+        "A garden with a front door",
+        "Layers of illustrated leaves, paper edges and moving animals give the garden depth. Above it, a small island of navigation keeps fees, programmes and the visit request within reach.",
+      ],
+      [
+        "book",
+        "A day in a child’s hands",
+        "Families turn the pages together, from arriving at school to playing outside. The next spread loads before the paper curls back, so the scene stays whole. The day can also be read without motion.",
+      ],
+    ],
+  },
 ];
 type Project = (typeof projects)[number];
+const meta = document.querySelector<HTMLMetaElement>(
+  'meta[name="ashwove-sites"]',
+);
+const sites: Record<string, string> = meta
+  ? JSON.parse(decodeURIComponent(meta.content))
+  : {};
+const responsive: Record<string, string> = {
+  frequency:
+    "On phones, the player and its controls stay together. Listeners can change tapes without losing their place in the product story.",
+  vellum:
+    "The colour fan works by touch as well as keyboard. On a phone, a compact visit summary keeps the estimate close while clients choose treatments.",
+  "little-rill":
+    "On small screens, the school day unfolds one scene at a time. Families can compare programmes and try a sample visit request without entering personal details.",
+};
 export function Cover({
   project: p,
   detail = false,
@@ -82,13 +96,18 @@ export function Cover({
   detail?: boolean;
 }) {
   const Tag = detail ? "h1" : "h3";
-  const content = (
-    <>
+  return (
+    <div
+      id={detail ? undefined : p.slug}
+      className={"cover " + p.slug}
+      role="group"
+      aria-label={p.name}
+    >
       <div className="art">
         <img
           src={"/" + p.cover + ".webp"}
           decoding="async"
-          loading={detail || p.slug === "little-rill" ? "eager" : "lazy"}
+          loading={detail || p.slug === "frequency" ? "eager" : "lazy"}
           fetchPriority={detail ? "high" : "low"}
           alt=""
         />
@@ -109,27 +128,35 @@ export function Cover({
         )}
       </Tag>
       <div className="credit">
-        <span>{p.kind}</span>
+        <span>{detail ? "Self-initiated concept" : p.kind}</span>
         {detail ? (
-          <span>Self-initiated concept</span>
+          <a href={"/#" + p.slug}>← Return to work</a>
         ) : (
-          <span>
-            View project <b>↗</b>
-          </span>
+          <a
+            className="study-link"
+            href={"/work/" + p.slug}
+            aria-label={"View case study for " + p.name}
+          >
+            View case study <b aria-hidden="true">↗</b>
+          </a>
+        )}
+        {sites[p.slug] ? (
+          <a
+            className="live"
+            href={sites[p.slug]}
+            aria-label={"Explore live website for " + p.name}
+          >
+            Explore live website <b aria-hidden="true">↗</b>
+          </a>
+        ) : (
+          <span>Live demo unavailable</span>
         )}
       </div>
-    </>
-  );
-  return detail ? (
-    <div className={"cover " + p.slug}>{content}</div>
-  ) : (
-    <a href={"/work/" + p.slug} className={"cover " + p.slug}>
-      {content}
-    </a>
+    </div>
   );
 }
 export function Study({ project: p }: { project: Project }) {
-  const next = projects[(projects.indexOf(p) + 1) % 3];
+  const next = projects[projects.indexOf(p) + 1];
   return (
     <article>
       <Cover project={p} detail />
@@ -160,8 +187,17 @@ export function Study({ project: p }: { project: Project }) {
           </a>
         </figure>
       ))}
-      <a className="next" href={"/work/" + next.slug}>
-        Next project <strong>{next.name} ↗</strong>
+      <div className="case-exit">
+        <p>{responsive[p.slug]}</p>
+        <div>
+          <a href={"/#" + p.slug}>← Return to work</a>
+          {sites[p.slug] && <a href={sites[p.slug]}>Explore live website ↗</a>}
+          <a href={"/enquiry?ref=" + p.slug}>Start a similar project ↗</a>
+        </div>
+      </div>
+      <a className="next" href={next ? "/work/" + next.slug : "/#services"}>
+        {next ? "Next project" : "Continue to Ashwove"}
+        <strong>{next ? next.name : "Services"} ↗</strong>
       </a>
     </article>
   );
