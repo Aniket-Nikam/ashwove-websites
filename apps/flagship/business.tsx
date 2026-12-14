@@ -1,4 +1,3 @@
-import { Thread } from "./thread";
 import { projects } from "./projects";
 import { useState, useRef } from "react";
 export const packages = [
@@ -39,10 +38,7 @@ function anchorSummary(e: React.MouseEvent<HTMLElement>) {
 export function Services() {
   return (
     <section id="services">
-      <h2>
-        Services
-        <Thread />
-      </h2>
+      <h2>Services</h2>
       <div className="lead">
         <p>
           New websites, redesigns and focused repairs. Start with the thing your
@@ -104,10 +100,7 @@ export function Services() {
 export function Studio() {
   return (
     <section id="studio">
-      <h2>
-        Studio
-        <Thread />
-      </h2>
+      <h2>Studio</h2>
       <div className="statement">
         Ashwove is an independent web studio based in India. You work directly
         with the founder, from the first conversation to handover.
@@ -205,12 +198,6 @@ export function Brief() {
   return (
     <section className="brief">
       <h1>Start a project</h1>
-      <svg className="tie" aria-hidden="true" viewBox="0 0 820 95">
-        <path
-          pathLength="1"
-          d="M-20 64 C160 104 295 0 388 38 S490 88 501 48 C511 7 468 -6 417 43 S328 85 328 40 S366 8 400 40 S580 99 840 28"
-        />
-      </svg>
       {!draft && (
         <p>
           Prepare a brief to download. Nothing is sent to Ashwove. Please use
@@ -219,16 +206,6 @@ export function Brief() {
       )}
       <form
         hidden={!!draft}
-        onInput={(e) => {
-          const data = new FormData(e.currentTarget);
-          const filled = [...new Set(data.keys())].filter((k) =>
-            String(data.get(k)).trim(),
-          ).length;
-          e.currentTarget.parentElement?.style.setProperty(
-            "--written",
-            String(Math.max(0, 0.75 - filled * 0.075)),
-          );
-        }}
         onSubmit={(e) => {
           e.preventDefault();
           if (conflict) {
@@ -443,12 +420,6 @@ export function Brief() {
       </form>
       {draft && (
         <div className="receipt" tabIndex={-1} ref={result}>
-          <svg className="signed" viewBox="0 0 58 40" aria-hidden="true">
-            <path
-              pathLength="1"
-              d="M3 34 16 9Q20 1 24 9L37 34 M12 34 25 9Q29 1 33 9L46 34 M21 34 34 9Q38 1 42 9L55 34"
-            />
-          </svg>
           <h2>Brief ready</h2>
           <p>
             Nothing has been sent. Download a copy before leaving this page.

@@ -1,15 +1,3 @@
-export function Thread() {
-  return (
-    <svg
-      aria-hidden="true"
-      className="strand"
-      viewBox="0 0 116 18"
-      preserveAspectRatio="none"
-    >
-      <path pathLength="1" d="M2 13C30 13 36 2 58 10S76 0 58 7S78 16 114 5" />
-    </svg>
-  );
-}
 const ids = ["work", "services", "studio"];
 let running: Animation[] = [];
 const seen = new Set<string>();
@@ -27,28 +15,15 @@ export function arrive(el: HTMLElement | null, near: boolean) {
     !el.animate
   )
     return;
-  const duration = revisit ? 380 : 760;
-  const draw = el.querySelector("h2 .strand path");
-  if (draw)
+  const heading = el.querySelector("h2");
+  if (heading)
     running.push(
-      draw.animate(
-        [{ strokeDashoffset: revisit ? 0.48 : 1 }, { strokeDashoffset: 0 }],
-        {
-          duration,
-          easing: "cubic-bezier(.25,.66,.28,1)",
-        },
-      ),
-    );
-  const loop = el.querySelector(".route path");
-  if (loop)
-    running.push(
-      loop.animate(
+      heading.animate(
         [
-          { strokeWidth: 20 },
-          { strokeWidth: 26, stroke: "#c4111b" },
-          { strokeWidth: 20 },
+          { translate: revisit ? "0 4px" : "0 12px", opacity: 0.78 },
+          { translate: "0 0", opacity: 1 },
         ],
-        { duration: duration * 1.2, easing: "ease-in-out" },
+        { duration: revisit ? 250 : 460, easing: "cubic-bezier(.22,.62,.22,1)" },
       ),
     );
 }

@@ -5,22 +5,12 @@ import { projects, Cover, Study } from "./projects";
 import { Services, Studio, Privacy, Brief } from "./business";
 import "./style.css";
 import "./signature.css";
-import { Thread } from "./thread";
 import { usePage } from "./routing";
 const links = (
   <>
-    <a href="/#work">
-      Work
-      <Thread />
-    </a>
-    <a href="/#services">
-      Services
-      <Thread />
-    </a>
-    <a href="/#studio">
-      Studio
-      <Thread />
-    </a>
+    <a href="/#work">Work</a>
+    <a href="/#services">Services</a>
+    <a href="/#studio">Studio</a>
   </>
 );
 function Header({ slug }: { slug?: string }) {
@@ -114,10 +104,7 @@ function App() {
             <Hero paused={paused} toggle={() => pause(!paused)} />
             <section id="work">
               <div className="heading">
-                <h2>
-                  Selected work
-                  <Thread />
-                </h2>
+                <h2>Selected work</h2>
                 <p>
                   Three self-initiated
                   <br />
@@ -152,30 +139,13 @@ function App() {
             href={project ? "/enquiry?ref=" + project.slug : "/enquiry"}
           >
             Start a project
-            <svg className="selvedge" aria-hidden="true" viewBox="0 0 360 112">
-              <defs>
-                <linearGradient id="fold">
-                  <stop stopColor="#ff2923" />
-                  <stop offset=".42" stopColor="#9e050d" />
-                  <stop offset=".56" stopColor="#ff443f" />
-                  <stop offset="1" stopColor="#e21119" />
-                </linearGradient>
-              </defs>
-              <path
-                pathLength="1"
-                d="M6 80C104 78 181 -14 211 22S194 118 157 86S212 52 352 40"
-              />
-              <path d="M121 48Q170 14 192 16" stroke="#eb201e" />
-            </svg>
             <span>↗</span>
           </a>
         )}
         <div>
           <a href="/">© Ashwove Studio</a>
           <a href="/privacy">Privacy & contact</a>
-          <a href="#root">
-            Back to top ↑<Thread />
-          </a>
+          <a href="#root">Back to top ↑</a>
         </div>
       </footer>
     </>

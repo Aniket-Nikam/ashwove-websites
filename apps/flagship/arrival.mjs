@@ -13,21 +13,18 @@ export function arrive(site) {
       "#191919",
       "#faf6ec",
       "/deck.svg",
-      "C80 85 85 6 134 42 S213 56 238 20",
     ],
     vellum: [
       "VELLUM",
       "#c6d6f0",
       "#151a2e",
       "/portrait.webp",
-      "C42 80 56 1 93 40 S147 38 127 28 S147 76 238 24",
     ],
     "little-rill": [
       "Little Rill",
       "#f8f7f0",
       "#163f32",
       "/garden.webp",
-      "C86 6 114 75 140 49 S101 55 157 58 S215 33 238 51",
     ],
   };
   if (
@@ -38,7 +35,7 @@ export function arrive(site) {
       path !== "/index.html")
   )
     return;
-  const [label, bg, ink, src, curve] = designs[slug];
+  const [label, bg, ink, src] = designs[slug];
   const reduced = matchMedia("(prefers-reduced-motion:reduce)");
   const sheet = document.createElement("div");
   sheet.setAttribute("aria-hidden", "true");
@@ -49,17 +46,17 @@ export function arrive(site) {
     ";color:" +
     ink +
     ";font:700 min(10vw,13vh) / 1 Arial,sans-serif;letter-spacing:-.078em;pointer-events:auto";
-  sheet.innerHTML =
-    "<span>" +
-    label +
-    '</span><svg width="44%" viewBox="0 0 240 90" fill="none"><path d="M2 53 ' +
-    curve +
-    '" stroke="#e91b20" stroke-width="7" pathLength="1" stroke-dasharray="1"/></svg>';
+  sheet.textContent = label;
   if (slug === "vellum") {
     const lens = document.createElement("div");
     lens.style.cssText =
-      "position:absolute;z-index:-1;left:50%;top:48%;height:min(68vh,103vw);aspect-ratio:4/5;transform:translate(-50%,-50%) rotate(12deg);border:2px solid white;border-radius:50%;box-shadow:0 14px 34px #13254029;background:linear-gradient(115deg,#eff6ff,#a8bedf 40%,#f5f9ff 48%,#91aacd 65%,#edf6ff)";
+      "position:absolute;z-index:-1;left:50%;top:50%;height:min(68vh,103vw);aspect-ratio:4/5;transform:translate(-50%,-50%) rotate(12deg);border:2px solid white;border-radius:50%;box-shadow:0 14px 34px #13254029;background:linear-gradient(115deg,#eff6ff,#a8bedf 40%,#f5f9ff 48%,#91aacd 65%,#edf6ff)";
     sheet.prepend(lens);
+    if (!reduced.matches && lens.animate)
+      lens.animate(
+        [{ scale: "0.96", filter: "brightness(1.12)" }, { scale: "1", filter: "brightness(1)" }],
+        { duration: 460, easing: "ease-out" },
+      );
   }
   document.documentElement.append(sheet);
   const frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
@@ -104,13 +101,6 @@ export function arrive(site) {
   const timeout = setTimeout(() => finish("timeout"), 4500);
   addEventListener("pagehide", () => finish("away"), { once: true });
   addEventListener("keydown", () => finish("keyboard"), { once: true });
-  if (!reduced.matches && sheet.animate)
-    sheet
-      .querySelector("path")
-      .animate([{ strokeDashoffset: 0.44 }, { strokeDashoffset: 0 }], {
-        duration: 620,
-        easing: "ease-out",
-      });
   let original;
   if (studio) {
     original = new Image();

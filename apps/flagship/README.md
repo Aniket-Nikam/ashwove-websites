@@ -73,3 +73,11 @@ This pass supersedes the signature review's departure and reveal timings. The de
 The Little Rill scene readiness pattern informs arrival.mjs. Install a project-specific first frame before the stylesheet, prioritize visible artwork, then release on image decoding and font readiness. Keyboard input, page exit, asset failure and a 4.5 second deadline provide exits. The blue mirror identifies VELLUM before its portrait appears. This adapter applies to integrated portfolio pages. Independent exports retain their own startup code.
 
 Local evidence under evidence/flagship includes check390vellumearly, check390vellum, check390little-rill, check1440studio and check1440footer JPEGs. In Chromium, 15 selections each at 1440, 768, 390 and 320 CSS pixels checked the selected link, alignment within one rounded pixel and unclipped content. The 320 run used reduced motion. All three local 1440 returns settled within one pixel of the project. These checks cover the named states and do not establish continuous frame rates.
+
+## Flagship restraint review, 14 December 2026
+
+This pass supersedes the decorative treatments above. Compared with 58b0e88, the Studio path retains its original geometry and scroll drawing. The additional rotation and width pulse are gone. The hero uses a dedicated renderer, so matching its material in Studio would require more than restyling the flat path. The earlier composition avoids another renderer and additional assets.
+
+The design engineering index points to the Calendly disclosure sequence in INTERACTION-STUDIES.md and Little Rill updateTabs. Keep the current choice visible while only the selected content changes. In thread.tsx, arrive now settles the heading itself and cancels earlier visits. The disclosure uses its existing open state. The mirror changes brightness and scale without delaying image readiness. The shared toolbar retains its brand and functional controls.
+
+Local evidence under evidence/flagship includes clean1440 and clean390 for headings, the garden, Studio and footer, restraint-actions for keyboard disclosure and the enquiry, entryLocal1440 for first frames, settled views and blocked image tests, and reviewed390 for the interactive journey. Browser history, rapid section changes and return positions were checked separately from the screenshots. The video for 0bee501 predates these changes.

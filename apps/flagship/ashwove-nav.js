@@ -24,8 +24,6 @@
   }[current];
   const mark =
     '<svg width="31" height="23" viewBox="0 0 58 40" aria-hidden="true"><path d="M3 34 16 9Q20 1 24 9L37 34 M12 34 25 9Q29 1 33 9L46 34 M21 34 34 9Q38 1 42 9L55 34" stroke="currentColor" fill="none" stroke-width="6"/></svg>';
-  const thread =
-    '<svg class="thread" viewBox="0 0 160 28" aria-hidden="true"><path pathLength="1" d="M1 20 C42 20 66 1 84 15 S103 2 84 10 S103 24 159 8"/></svg>';
   root.innerHTML = `<style>
  :host{all:initial;--ink:${ink};--paper:${paper};--accent:${tint};font:700 14px/1.32 Manrope,Arial,sans-serif;letter-spacing:-.025em;color:var(--ink)}
  *{box-sizing:border-box}
@@ -44,10 +42,6 @@
  #tab:hover i:last-child{transform:translateX(-4px)}
  .edition{display:flex;align-items:center;gap:10px;font-weight:500;font-size:13px}
  .edition b{font-variant-numeric:tabular-nums;letter-spacing:.04em;font-size:11px}
- .thread{width:70px;fill:none;stroke:var(--accent);stroke-width:5}
- .thread path{stroke-dasharray:1}
- section:has(a:hover) .thread path,section[aria-busy] .thread path{animation:trace .7s ease-in-out}
- @keyframes trace{from{stroke-dashoffset:1}}
  dialog{position:fixed;inset:0 0 auto auto;margin:0;max-width:100%;width:410px;max-height:100dvh;padding:0 24px 24px;background:var(--paper);color:var(--ink);border:0;border-radius:0 0 0 26px;box-shadow:0 14px 60px #0002;overscroll-behavior:contain}
  dialog::backdrop{background:#10111450}
  dialog[open]{animation:unfold .32s both}
@@ -67,7 +61,7 @@
  @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
  </style>
  <section aria-label="Ashwove portfolio"><a id="return"><b aria-hidden="true">←</b>${mark}Back to Ashwove</a>
- <span class="edition"><b>0${index + 1} / 03</b>${thread}Self-initiated concept</span>
+ <span class="edition"><b>0${index + 1} / 03</b>Self-initiated concept</span>
  <button id="tab" aria-haspopup="dialog" aria-expanded="false" aria-describedby="disclosure">Projects<span class="stack" aria-hidden="true"><i></i><i></i><i></i></span></button></section>
  <dialog aria-label="Ashwove projects" aria-describedby="disclosure"><div class="top"><strong>${mark}Projects</strong><button autofocus>Close ×</button></div>
  <h2>${names[current]}</h2>
