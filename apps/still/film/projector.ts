@@ -8,6 +8,7 @@ export function project(
   canvas: HTMLCanvasElement,
   present: (n: number) => void,
   failed: () => void,
+  source = "/court.mp4",
 ) {
   const ctx = canvas.getContext("2d", { alpha: false })!;
   const abort = new AbortController();
@@ -17,7 +18,39 @@ export function project(
     disposed = false,
     working = false,
     decoder: VideoDecoder | undefined;
-  let data: ArrayBuffer | undefined;
+  const block = 24;
+  const parts = new Map<
+    number,
+    Promise<{ from: number; bytes: ArrayBuffer }>
+  >();
+  let full: ArrayBuffer | undefined;
+  // Contiguous ranges start at keyframes. A server that ignores Range
+  // returns a complete file, which is retained once for reverse travel.
+  function read(start: number) {
+    if (full) return Promise.resolve({ from: 0, bytes: full });
+    const first = Math.floor(start / block) * block;
+    let task = parts.get(first);
+    if (!task) {
+      const from = index.samples[first][0];
+      const [last, size] = index.samples[first + block - 1];
+      task = fetch(source, {
+        headers: { Range: "bytes=" + from + "-" + (last + size - 1) },
+        signal: abort.signal,
+      }).then(async (r) => {
+        if (!r.ok) throw Error("Film unavailable");
+        const bytes = await r.arrayBuffer();
+        if (r.status === 200) {
+          full = bytes;
+          return { from: 0, bytes };
+        }
+        if (bytes.byteLength !== last + size - from)
+          throw Error("Incomplete range");
+        return { from, bytes };
+      });
+      parts.set(first, task);
+    }
+    return task;
+  }
   let video: HTMLVideoElement | undefined;
   function draw(source: CanvasImageSource, n: number) {
     if (disposed || n === shown) return;
@@ -48,14 +81,14 @@ export function project(
       draw(v, Math.min(count - 1, Math.floor(v.currentTime * fps)));
       seek();
     };
-    v.src = "/court.mp4";
+    v.src = source;
   }
   function seek() {
     if (video && video.readyState >= 2 && !video.seeking && wanted !== shown)
       video.currentTime = (wanted + 0.25) / fps;
   }
   async function pump() {
-    if (disposed || working || !data || !decoder || video) return;
+    if (disposed || working || !decoder || video) return;
     working = true;
     try {
       while (!disposed && !video) {
@@ -71,13 +104,19 @@ export function project(
           (i) => i >= 0 && i < count && !cache.has(i),
         );
         if (start === undefined) break;
+        const { from, bytes } = await read(start);
+        if (disposed || video) return;
+        if (Math.abs(wanted - start) > group * 2) continue;
+        // Warm the next range as the eye moves into a new stretch.
+        if (wanted > 1 && start + block < count)
+          void read(start + block).catch(() => {});
         for (let i = start; i < start + group; i++) {
           const [offset, length] = index.samples[i];
           decoder.decode(
             new EncodedVideoChunk({
               type: i === start ? "key" : "delta",
               timestamp: i,
-              data: new Uint8Array(data, offset, length),
+              data: new Uint8Array(bytes, offset - from, length),
             }),
           );
         }
@@ -93,10 +132,6 @@ export function project(
   async function open() {
     if (!window.VideoDecoder) return fallback();
     try {
-      const response = await fetch("/court.mp4", { signal: abort.signal });
-      if (!response.ok) throw Error();
-      data = await response.arrayBuffer();
-      if (disposed) return;
       const config = {
         codec: index.codec,
         description: new Uint8Array(index.avc),

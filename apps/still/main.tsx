@@ -5,6 +5,7 @@ import gsap from "gsap";
 import "@fontsource-variable/manrope/index.css";
 import "@fontsource/instrument-serif/latin-400-italic.css";
 import "./style.css";
+import { Pavilion } from "./Pavilion";
 
 const motion = matchMedia("(prefers-reduced-motion: reduce)");
 function Arrow({ down = false }) {
@@ -24,7 +25,7 @@ function Arrow({ down = false }) {
 }
 function Header() {
   return (
-    <header>
+    <header className={location.pathname === "/" ? "galleryHead" : ""}>
       <a href="/" className="brand" aria-label="STILL home">
         <svg width="39" viewBox="0 0 40 36" fill="currentColor" aria-hidden>
           <path d="M0 34V12l6-3v25zm10 0V7l6-3v30zm10 0V2l6 3v29zm10 0V7l6 3v24z" />
@@ -33,10 +34,16 @@ function Header() {
       </a>
       <nav>
         <a
+          href="/"
+          aria-current={location.pathname === "/" ? "page" : undefined}
+        >
+          Pavilion
+        </a>
+        <a
           href="/residence"
           aria-current={location.pathname === "/residence" ? "page" : undefined}
         >
-          The Residence
+          Canopy House
         </a>
         <a
           href="/studio"
@@ -139,7 +146,8 @@ function Drawing() {
     </svg>
   );
 }
-const unit = () => document.querySelector(".stage")!.clientHeight;
+const unit = () =>
+  document.querySelector(".stage")?.clientHeight || innerHeight;
 function Journey({ start }: { start: number }) {
   const [day, setDay] = useState(false);
   const [ready, setReady] = useState(false);
@@ -662,7 +670,7 @@ function App() {
         back && typeof history.state?.at === "number"
           ? history.state.at
           : (positions[target] ?? 0);
-      const same = !page && Object.hasOwn(positions, path);
+      const same = path === route.path && !page;
       const move = () => {
         if (id !== navigation.current) return;
         if (!back) {
@@ -691,6 +699,8 @@ function App() {
       if (
         e.defaultPrevented ||
         !a ||
+        a.origin !== location.origin ||
+        a.target ||
         e.button ||
         e.metaKey ||
         e.ctrlKey ||
@@ -709,6 +719,7 @@ function App() {
         "/studio": "Studio",
         "/enquiry": "Project enquiry",
         "/residence": "Canopy House",
+        "/": "The Open Room",
       }[route.path] || "Architecture & Spatial Design") + " — STILL";
     document.querySelector("main")?.setAttribute("tabindex", "-1");
     if (navigation.current)
@@ -721,7 +732,9 @@ function App() {
   return (
     <>
       <Header />
-      {page ? (
+      {route.path === "/" ? (
+        <Pavilion start={route.start} />
+      ) : page ? (
         <Page studio={route.path === "/studio"} />
       ) : (
         <Journey start={route.start} />
