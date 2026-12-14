@@ -40,7 +40,7 @@ try {
 		await p.locator("#" + id + " .action").click();
 		await p.waitForSelector("dialog[data-state=open]");
 		await wait(1300);
-		await click("← Back to Ashwove");
+		await click("Back to Ashwove");
 		await p.waitForSelector("dialog", { state: "detached" });
 		await wait(400);
 		if (id === "vellum") {
@@ -59,6 +59,7 @@ try {
 	await scroll(".terms");
 	await scroll("#studio");
 	await scroll(".process>div:nth-child(3)");
+	await scroll(".technology");
 	await scroll("#start");
 	await p.fill("#business", "Juniper School");
 	await p.fill("#url", "https://example.org");
@@ -79,7 +80,7 @@ try {
 	await wait(800);
 	await click("Review brief →");
 	await wait(2000);
-	await scroll("form pre", 700);
+	await scroll("form .sheet", 700);
 	await scroll("footer", 900);
 	const download = p.waitForEvent("download");
 	await click("Download brief ↓");

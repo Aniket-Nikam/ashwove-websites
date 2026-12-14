@@ -4,6 +4,8 @@ import { createReadStream, statSync, readFileSync } from "node:fs";
 import { extname, resolve, join } from "node:path";
 import { homedir } from "node:os";
 import { spawn } from "node:child_process";
+const arrival = () =>
+	"<script>" + readFileSync("dist/arrival.js", "utf8") + "</script>";
 const f =
 	process.env.FREQUENCY_DIR ||
 	join(
@@ -30,6 +32,9 @@ const mime = {
 	".woff": "font/woff",
 	".txt": "text/plain",
 	".html": "text/html",
+	".ico": "image/x-icon",
+	".png": "image/png",
+	".webmanifest": "application/manifest+json",
 };
 for (const [port, root] of [
 	[4310, "dist"],
@@ -69,7 +74,9 @@ for (const [port, root] of [
 		if (port === 4312 && extname(file) === ".html") {
 			const html = readFileSync(file, "utf8").replace(
 				"<head>",
-				"<head><script>if(window.top!==window && /Chrom(e|ium)/.test(navigator.userAgent)) document.startViewTransition=undefined</script>",
+				"<head>" +
+					arrival() +
+					"<script>if(window.top!==window && /Chrom(e|ium)/.test(navigator.userAgent)) document.startViewTransition=undefined</script>",
 			);
 			res.writeHead(200, {
 				"Content-Type": "text/html; charset=utf-8",
@@ -182,6 +189,8 @@ for (const [port, upstream] of [
 								"@view-transition{navigation:none}",
 							);
 						}
+						if (mime.includes("text/html"))
+							body = body.replace(/<head[^>]*>/i, (h) => h + arrival());
 						if (school)
 							body = body
 								.replaceAll(origin + assets + "site.css", assets + "site.css")

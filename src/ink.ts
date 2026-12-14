@@ -5,7 +5,7 @@ export function plate(ctx: CanvasRenderingContext2D) {
 	const pixels = ctx.createImageData(w, h),
 		rgba = pixels.data;
 	const colour = [
-		0xfb593f, 0xffb88e, 0xfff0c6, 0xfe765a, 0xc32c53, 0xff9663, 0xffeca0,
+		0x1523aa, 0x496cff, 0x0b17a1, 0x2340ff, 0x7eabff, 0x1925c8, 0x2322e2,
 	];
 	const { a: s, e: left, f: top } = ctx.getTransform();
 	for (let row = 0; row < h; row++)

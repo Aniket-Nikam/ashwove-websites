@@ -24,7 +24,7 @@ try {
 	await p.unroute("**/ready/*");
 	await p.getByText("Retry", { exact: true }).click();
 	await open();
-	await p.getByText("← Back to Ashwove").click();
+	await p.getByText("Back to Ashwove").click();
 	await close();
 	console.log("retry");
 	await action.click();
@@ -35,7 +35,7 @@ try {
 	await p.emulateMedia({ reducedMotion: "reduce" });
 	await p.goto(base + "/work/vellum#explore-vellum");
 	await open();
-	await p.getByText("← Back to Ashwove").click();
+	await p.getByText("Back to Ashwove").click();
 	await close();
 	await p.locator(".neighbors a").last().click();
 	await p.waitForURL(base + "/work/little-rill");

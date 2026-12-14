@@ -1,5 +1,6 @@
 import { createRoot } from "react-dom/client";
 import "@fontsource/italiana/latin.css";
+import { Wordmark } from "./Brand";
 import "@fontsource-variable/dm-sans/index.css";
 import "./style.css";
 import { Thread } from "./Thread";
@@ -70,15 +71,7 @@ function Header() {
 	return (
 		<header className={solid ? "solid" : ""}>
 			<a className="logo" href="/">
-				<svg viewBox="0 0 60 42" aria-hidden="true">
-					{Array.from({ length: 6 }, (_, i) => (
-						<path
-							key={i.toString()}
-							d={`M 1 ${39 - i * 2} Q 18 46 ${30 + i} 3 Q ${34 + i} ${-2 + i} ${39 + i * 2} 28 T 59 25 Q 48 14 13 27`}
-						/>
-					))}
-				</svg>
-				Ashwove
+				<Wordmark />
 			</a>
 			{links}
 			<details ref={menu}>
@@ -90,7 +83,7 @@ function Header() {
 				className="cta"
 				href="/#start"
 			>
-				Start a project ↗
+				Start a project
 			</a>
 		</header>
 	);
@@ -102,23 +95,36 @@ function Opening() {
 				<Thread />
 				<div className="title">
 					<h1>
-						Ashwove
-						<br />
-						<i>Studio</i>
+						<Wordmark />
+						<span>Studio</span>
 					</h1>
 					<p>
-						Independent website design
-						<br />& development studio
+						Independent web design
+						<br />& development studio.
 					</p>
 				</div>
 				<p className="unwind">
-					One studio.
+					Selected work
 					<br />
-					<i>Three different worlds.</i>
+					<i>Three studio concepts</i>
 				</p>
 				<a className="scroll" href="#work">
-					↓　Selected work
+					Selected work
 				</a>
+				<label className="tuner">
+					Wave tension
+					<input
+						type="range"
+						min="-50"
+						max="50"
+						defaultValue="0"
+						onChange={(e) =>
+							window.dispatchEvent(
+								new CustomEvent("tension", { detail: e.target.valueAsNumber }),
+							)
+						}
+					/>
+				</label>
 			</section>
 		</div>
 	);
@@ -155,7 +161,24 @@ function App() {
 				</main>
 			)}
 			<footer>
-				Ashwove Studio <a href="/#start">Plan a website ↗</a>
+				<div className="selvedge" aria-hidden="true">
+					<svg
+						aria-hidden="true"
+						viewBox="0 0 800 200"
+						preserveAspectRatio="none"
+					>
+						{Array.from({ length: 48 }, (_, n) => (
+							<path
+								key={String(n)}
+								d={`M-5 ${120 + n * 1.6} C${200 + n * 3} ${190 - n * 3} 440 ${-18 + n * 4} 560 ${105 - n} S710 ${160 - n * 2} 810 ${40 + n * 2}`}
+							/>
+						))}
+					</svg>
+				</div>
+				<Wordmark />
+				<a className="cta" href="/#start">
+					Plan a website
+				</a>
 				<a href="#root">Top ↑</a>
 			</footer>
 			<Viewer />

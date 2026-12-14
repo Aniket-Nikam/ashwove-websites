@@ -40,7 +40,7 @@ export function Planner({
 	const title = useRef<HTMLHeadingElement>(null);
 	const offer = offers[id],
 		existing = offer.kind !== "New website",
-		tools = extras.some((n) => [1, 4, 7].includes(n)),
+		tools = [...extras, ...offer.includes].some((n) => [1, 4, 7].includes(n)),
 		request = [...extras, ...(cms === "I need an editor" ? [2] : [])];
 	const cost = calculate(
 		id,
@@ -157,7 +157,14 @@ export function Planner({
 							1 +
 							step * 4 +
 							extras.length * 6 +
-							look.length +
+							[
+								"Quiet",
+								"Expressive",
+								"Playful",
+								"Recommend a direction",
+							].indexOf(look) *
+								9 +
+							Object.keys(offers).indexOf(id) * 4 +
 							(support ? 12 : 0)
 						}
 					/>
@@ -174,6 +181,7 @@ export function Planner({
 				</div>
 			</aside>
 			<form
+				data-step={step}
 				onSubmit={(e) => {
 					e.preventDefault();
 					const goal = e.currentTarget.querySelector("textarea");
@@ -185,7 +193,20 @@ export function Planner({
 					if (step < 3) navigate(step + 1);
 				}}
 			>
-				<h3 tabIndex={-1} ref={title}>
+				<div className="rail">
+					{steps.map((name, n) => (
+						<button
+							type="button"
+							key={name}
+							aria-current={step === n ? "step" : undefined}
+							disabled={n >= step}
+							onClick={() => navigate(n)}
+						>
+							{name}
+						</button>
+					))}
+				</div>
+				<h3 key={step} tabIndex={-1} ref={title}>
 					{step + 1} / 4　{steps[step]}
 				</h3>
 				{step === 0 && (
@@ -205,7 +226,7 @@ export function Planner({
 										Object.keys(offers).find((k) => offers[k].name === v) || id,
 									),
 							)}
-						<p>{offer.terms}</p>
+						<p className="scope">{offer.terms}</p>
 						{input("business")}
 						{input("type")}
 						{existing && input("url")}
@@ -229,6 +250,10 @@ export function Planner({
 						)}
 						<fieldset>
 							<legend>Functions & additions</legend>
+							<p>
+								Included items are locked. Select any other item to add it to
+								the written quote.
+							</p>
 							{features.map((f, n) =>
 								n === 2 ? null : (
 									<button
@@ -281,7 +306,15 @@ export function Planner({
 				)}
 				{step === 3 && (
 					<>
-						<pre>{brief}</pre>
+						<div className="sheet">
+							<h4>{data.business || "Website project"}</h4>
+							{brief
+								.split("\n\n")
+								.slice(1)
+								.map((part, n) => (
+									<p key={String(n) + part.slice(0, 5)}>{part}</p>
+								))}
+						</div>
 						<p>
 							Save this copy for your conversation with the studio. Online
 							delivery is unavailable.
@@ -301,6 +334,10 @@ export function Planner({
 						</div>
 					</>
 				)}
+				<div className="compactCost" aria-hidden="true">
+					{offer.name} · {total}
+					{cost.review ? " · Quote needed" : ""}
+				</div>
 				<div className="actions">
 					{step > 0 && (
 						<button type="button" onClick={() => navigate(step - 1)}>

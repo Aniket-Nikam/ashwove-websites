@@ -46,4 +46,41 @@ console.log(
 		return stats;
 	}),
 );
+await p.goto("http://127.0.0.1:4310/#start");
+await p.waitForTimeout(550);
+await p.evaluate(() => {
+	window.intervals = [];
+	let last;
+	function tick(t) {
+		if (last) intervals.push(t - last);
+		last = t;
+		if (intervals.length < 600) requestAnimationFrame(tick);
+	}
+	requestAnimationFrame(tick);
+});
+await p.fill("#goal", "Plan a school visit");
+await p.getByText("Continue →").click();
+await p.getByText("Playful", { exact: true }).click();
+for (const label of [
+	"Extra pages + quote",
+	"Optional Care · $59/month",
+	"Custom API or CRM + quote",
+]) {
+	await p.getByText(label, { exact: true }).click();
+	await p.waitForTimeout(320);
+}
+await p.keyboard.press("Tab");
+console.log(
+	"Planner",
+	await p.evaluate(() => {
+		const samples = intervals.sort((a, b) => a - b);
+		return {
+			count: samples.length,
+			median: samples[Math.floor(samples.length * 0.5)],
+			p95: samples[Math.floor(samples.length * 0.95)],
+			severe: samples.filter((n) => n > 50).length,
+			focus: document.activeElement.matches(":focus-visible"),
+		};
+	}),
+);
 await browser.close();

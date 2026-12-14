@@ -1,3 +1,4 @@
+import { choreograph, type Rect } from "./motion";
 import { useEffect, useRef, useState } from "react";
 export const projects = [
 	{
@@ -100,9 +101,14 @@ function Presentation({ p }: { p: Project }) {
 				<p>{study ? p.goal : p.intro}</p>
 				<div className="actions">
 					<a className="action" href={"#explore-" + p.id}>
-						Explore website ↗
+						Explore website
 					</a>
-					{!study && <a href={"/work/" + p.id}>View case study →</a>}
+					{!study && (
+						<a href={"/work/" + p.id}>
+							<span className="leaf" aria-hidden="true" />
+							View case study
+						</a>
+					)}
 				</div>
 			</div>
 		</article>
@@ -146,14 +152,24 @@ export function Work() {
 			<section className="notes">
 				<img src={art(study.detail)} alt={study.detailAlt} />
 				<div>
-					{["The gesture", "What it makes possible", "Under the surface"].map(
-						(title, i) => (
-							<div key={title}>
-								<h2>{title}</h2>
-								<p>{[study.decision, study.result, study.tech][i]}</p>
-							</div>
-						),
-					)}
+					{[
+						[
+							"The listening desk",
+							"From sleeve to sound",
+							"Playback engineering",
+						],
+						[
+							"The mirror",
+							"From shade to appointment",
+							"The consultation engine",
+						],
+						["A day in paper", "Planning a visit", "Built for school staff"],
+					][index].map((title, i) => (
+						<div key={title}>
+							<h2>{title}</h2>
+							<p>{[study.decision, study.result, study.tech][i]}</p>
+						</div>
+					))}
 					<a href={"/#" + study.id}>← Back to selected work</a>
 				</div>
 			</section>
@@ -178,13 +194,27 @@ const current = () =>
 	);
 export function Viewer() {
 	const [project, set] = useState(current);
+	const [version, restart] = useState(0);
 	useEffect(() => {
-		const sync = () => set(current());
+		const sync = () => {
+			const next = current();
+			if (!next && document.querySelector("dialog[open]"))
+				window.dispatchEvent(new Event("ash-history-exit"));
+			else {
+				if (next && document.querySelector("dialog[data-state=leaving]"))
+					restart((v) => v + 1);
+				set(next);
+			}
+		};
 		addEventListener("hashchange", sync);
 		return () => removeEventListener("hashchange", sync);
 	}, []);
 	return project ? (
-		<Portal key={project.id} p={project} done={() => set(undefined)} />
+		<Portal
+			key={project.id + version}
+			p={project}
+			done={() => set(current())}
+		/>
 	) : null;
 }
 function Portal({ p, done }: { p: Project; done: () => void }) {
@@ -213,61 +243,15 @@ function Portal({ p, done }: { p: Project; done: () => void }) {
 			child = dialog.querySelector("iframe"),
 			copy = dialog.querySelector(".bridge");
 		if (!frame || !copy || !child) return;
-		const b = (
-			i === 1 ? img.closest("picture") || img : img
-		).getBoundingClientRect();
-		const duration = matchMedia("(prefers-reduced-motion: reduce)").matches
-			? 0
-			: 820;
-		const origin =
-			"translate(" +
-			b.x +
-			"px," +
-			b.y +
-			"px) scale(" +
-			b.width / innerWidth +
-			"," +
-			b.height / innerHeight +
-			")";
-		if (copy instanceof HTMLElement) {
-			copy.style.transform = origin;
-			copy.style.opacity = "0";
-			if (copy instanceof HTMLImageElement)
-				copy.src = img.currentSrc || img.src;
-		}
-		const poses = [
-			{ transform: origin, opacity: 0, borderRadius: i === 1 ? "50%" : "0%" },
-			{
-				transform: origin,
-				opacity: 1,
-				offset: 0.11,
-				borderRadius: i === 1 ? "50%" : "0%",
-			},
-			{
-				transform: [
-					"translate(3vw,0) rotate(-9deg) scale(1.1)",
-					"translate(6vw,-12vh) scale(.84,1.32)",
-					"translate(0,-10vh) scale(1.24)",
-				][i],
-				opacity: 1,
-				offset: 0.52,
-				borderRadius: i === 1 ? "42%" : "0%",
-			},
-			{ transform: "scale(1.55)", opacity: 0, borderRadius: "0%" },
-		];
-		const masks = [
-			["inset(50% 15% 50% 15%)", "inset(20% 0% 20% 0%)", "inset(0% 0% 0% 0%)"],
-			[
-				"ellipse(0% 42% at 50% 50%)",
-				"ellipse(29% 58% at 50% 50%)",
-				"ellipse(85% 85% at 50% 50%)",
-			],
-			[
-				"polygon(0% 100%,18% 100%,36% 100%,54% 100%,72% 100%,88% 100%,100% 100%,100% 100%,0% 100%)",
-				"polygon(0% 57%,18% 38%,36% 29%,54% 32%,72% 46%,88% 51%,100% 48%,100% 100%,0% 100%)",
-				"polygon(0% 0%,18% 0%,36% 0%,54% 0%,72% 0%,88% 0%,100% 0%,100% 100%,0% 100%)",
-			],
-		][i];
+		if (!(copy instanceof HTMLImageElement)) return;
+		copy.src = img.currentSrc || img.src;
+		const duration =
+			matchMedia("(prefers-reduced-motion: reduce)").matches || !frame.animate
+				? 0
+				: 1;
+		let target: Rect = [0, 0, innerWidth, innerHeight];
+		let active: ReturnType<typeof choreograph> | undefined;
+		let byHistory = false;
 		dialog.showModal();
 		document.body.style.overflow = "hidden";
 		let dead = false,
@@ -283,57 +267,87 @@ function Portal({ p, done }: { p: Project; done: () => void }) {
 				status("error");
 			}
 		}
-		function play(reverse: boolean) {
-			const options: KeyframeAnimationOptions = {
-				duration,
-				easing: "cubic-bezier(.48,0,.46,1)",
-				fill: "both",
-				direction: reverse ? "reverse" : "normal",
-			};
-			copy?.animate(poses, options);
-			return frame?.animate(
-				masks.map((clipPath, n) => ({
-					clipPath,
-					transform: "scale(" + [1.26, 1.08, 1][n] + ")",
-					opacity: [1, 1, 1][n],
-					offset: [0.2, 0.64, 1][n],
-				})),
-				options,
-			);
+		async function play(reverse: boolean) {
+			if (i === 0)
+				child?.contentWindow?.postMessage(
+					{ type: "ash-deck", hidden: true },
+					new URL(url).origin,
+				);
+			active?.clear();
+			if (
+				!duration ||
+				!source ||
+				!frame ||
+				!dialog ||
+				!(copy instanceof HTMLImageElement)
+			)
+				return;
+			let run: ReturnType<typeof choreograph> | undefined;
+			try {
+				active = run = choreograph(
+					{ stage: dialog, source, frame, copy, target, index: i },
+					reverse,
+				);
+				await active.finished;
+			} catch {
+				run?.clear();
+			}
 		}
-		function ready() {
+		async function ready() {
 			if (!ok || !loaded || dead || closing || opened) return;
 			opened = true;
 			clearTimeout(timeout);
 			status("entering");
-			setTimeout(
-				() => {
-					if (dead || closing) return;
-					if (!frame?.animate) {
-						if (frame) frame.style.opacity = "1";
-						status("open");
-						return;
-					}
-					const anim = play(false);
-					if (anim)
-						anim.onfinish = () => {
-							if (!closing && !dead) {
-								frame.style.opacity = "1";
-								anim.cancel();
-								copy?.getAnimations().forEach((a) => {
-									a.cancel();
-								});
-								status("open");
-							}
-						};
-				},
-				duration ? 135 : 0,
-			);
+			await play(false);
+			if (frame && !closing && !dead) {
+				child?.contentWindow?.postMessage(
+					{ type: "ash-deck", hidden: false },
+					new URL(url).origin,
+				);
+				frame.style.opacity = "1";
+				active?.clear();
+				status("open");
+			}
 		}
-		child.onload = () => {
-			loaded = true;
-			ready();
-		};
+		function receive(e: MessageEvent) {
+			if (e.source !== child?.contentWindow || e.origin !== new URL(url).origin)
+				return;
+			if (e.data?.type === "ash-return") {
+				close.current();
+				return;
+			}
+			if (e.data?.type === "ash-failed") {
+				fail();
+				return;
+			}
+			const r = e.data?.rect;
+			if (
+				e.data?.type !== "ash-ready" ||
+				!Array.isArray(r) ||
+				r.length !== 4 ||
+				!r.every(Number.isFinite)
+			)
+				return;
+			target = [r[0], r[1], r[2], r[3]];
+			Promise.all([
+				copy instanceof HTMLImageElement ? copy.decode() : null,
+				...Array.from(
+					dialog?.querySelectorAll<HTMLImageElement>(".piece img") || [],
+					(el) => el.decode(),
+				),
+			])
+				.then(() => {
+					loaded = true;
+					ready();
+				})
+				.catch(fail);
+		}
+		function back() {
+			byHistory = true;
+			close.current();
+		}
+		addEventListener("message", receive);
+		addEventListener("ash-history-exit", back);
 		child.src = url;
 		fetch("/ready/" + i + "?attempt=" + attempt, { signal: abort.signal })
 			.then((r) => {
@@ -347,7 +361,8 @@ function Portal({ p, done }: { p: Project; done: () => void }) {
 			closing = true;
 			const finish = () => {
 				if (dead && !dialog.open) return;
-				history.replaceState(null, "", location.pathname + "#" + p.id);
+				if (!byHistory)
+					history.replaceState(null, "", location.pathname + "#" + p.id);
 				done();
 				source
 					.querySelector<HTMLAnchorElement>(".action")
@@ -355,15 +370,15 @@ function Portal({ p, done }: { p: Project; done: () => void }) {
 			};
 			if (dead || !opened || !duration || !frame.animate) return finish();
 			status("leaving");
-			const anim = play(true);
-			if (anim) anim.onfinish = finish;
-			else finish();
+			play(true).then(finish);
 		};
 		return () => {
 			dead = true;
 			clearTimeout(timeout);
 			abort.abort();
-			child.onload = null;
+			active?.clear();
+			removeEventListener("message", receive);
+			removeEventListener("ash-history-exit", back);
 			document.body.style.overflow = "";
 			dialog.close();
 		};
@@ -377,14 +392,26 @@ function Portal({ p, done }: { p: Project; done: () => void }) {
 				close.current();
 			}}
 			data-state={state}
+			data-project={p.id}
 		>
+			<div className="piece" aria-hidden="true">
+				{i === 2 && <img src={art("l/garden-stage")} alt="" />}
+			</div>
+			<div className="piece" aria-hidden="true">
+				{i === 2 && <img src={art("l/garden-stage")} alt="" />}
+			</div>
 			<img className="bridge" src={art(p.art)} alt="" />
 			<div className="aperture" key={attempt}>
 				<iframe title={p.name} inert={state !== "open"} />
 			</div>
 			<div className="bar">
-				<button type="button" onClick={() => close.current()}>
-					← Back to Ashwove
+				<button
+					className="return"
+					type="button"
+					onClick={() => close.current()}
+				>
+					<img src="/favicon.svg" alt="" />
+					Back to Ashwove
 				</button>
 				<span>
 					{state === "loading"

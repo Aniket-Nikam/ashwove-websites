@@ -33,6 +33,7 @@ try {
 		const click = (text) => p.getByText(text, { exact: true }).first().click();
 		await p.goto(base);
 		await p.evaluate(() => document.fonts.ready);
+		assert.doesNotMatch(await p.locator("body").innerText(), /in India/i);
 		assert.deepEqual(
 			await p.locator("article").evaluateAll((a) => a.map((e) => e.id)),
 			ids,
@@ -69,7 +70,7 @@ try {
 				const f = p.frames()[1];
 				console.log(id, f.url(), await f.title());
 				assert.ok((await f.locator("body").innerText()).length > 100);
-				await click("← Back to Ashwove");
+				await click("Back to Ashwove");
 				await wait(260);
 				await shot(id + "-out");
 				await p.waitForSelector("dialog", { state: "detached" });
@@ -90,6 +91,10 @@ try {
 			}
 			await jump("services");
 			await p.locator("#services summary").nth(2).click();
+			await p
+				.locator("#services details")
+				.nth(2)
+				.evaluate((e) => e.scrollIntoView({ block: "center" }));
 			await shot("price");
 			await p.locator("#services .line").nth(2).click();
 			await click("Continue →");
