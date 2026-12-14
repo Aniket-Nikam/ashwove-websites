@@ -1,7 +1,7 @@
 // Each group starts on an IDR and contains no B-frames. Read the six
 // samples together so changing direction doesn't initiate a video seek.
-import index from "./samples.json";
-export const count = index.samples.length;
+import mainIndex from "./samples.json";
+export const count = mainIndex.samples.length;
 export const fps = 24;
 const group = 6;
 export function project(
@@ -9,7 +9,9 @@ export function project(
   present: (n: number) => void,
   failed: () => void,
   source = "/court.mp4",
+  index = mainIndex,
 ) {
+  const count = index.samples.length;
   const ctx = canvas.getContext("2d", { alpha: false })!;
   const abort = new AbortController();
   const cache = new Map<number, VideoFrame>();

@@ -17,7 +17,7 @@ prefs.refresh_devices()
 for d in prefs.devices:d.use=d.type=='OPTIX'
 s.cycles.device='GPU'
 s.render.use_persistent_data=True
-s.cycles.samples=12
+s.cycles.samples=10
 s.cycles.use_animated_seed=False
 s.cycles.max_bounces=5
 s.cycles.transparent_max_bounces=12
@@ -41,15 +41,16 @@ s.world=b.data.worlds.new('Forest')
 s.world.use_nodes=True
 w=s.world.node_tree
 w.links.new(tex(w,'forest.hdr',True).outputs[0],w.nodes['Background'].inputs[0])
-w.nodes['Background'].inputs[1].default_value=1.05
+w.nodes['Background'].inputs[1].default_value=1.24
 b.ops.object.light_add(type='SUN')
 sun=b.context.object
-sun.data.energy=7.4
-sun.data.color=(1,.74,.46)
-sun.data.angle=.055
-sun.rotation_euler=Vector((.72,1,-.36)).to_track_quat('-Z','Y').to_euler()
+sun.data.energy=11
+sun.data.color=(1,.67,.34)
+sun.data.angle=.025
+sun.rotation_euler=Vector((-.56,1,-.23)).to_track_quat('-Z','Y').to_euler()
 mats={}
 def mat(name,color=.55,rough=.45,metal=0,file=None):
+ global ripple
  m=b.data.materials.new(name);mats[name]=m;m.use_nodes=True
  t=m.node_tree;p=t.nodes['Principled BSDF'];i=p.inputs
  i['Base Color'].default_value=(*((color,)*3 if type(color)!=tuple else color),1)
@@ -59,8 +60,8 @@ def mat(name,color=.55,rough=.45,metal=0,file=None):
   i['Transmission Weight'].default_value=1
   i['IOR'].default_value=1.33 if name=='water' else 1.48
   if name=='water':
-   n=t.nodes.new('ShaderNodeTexNoise');n.inputs['Scale'].default_value=33
-   bump=t.nodes.new('ShaderNodeBump');bump.inputs['Strength'].default_value=.18;bump.inputs['Distance'].default_value=.018
+   n=t.nodes.new('ShaderNodeTexNoise');n.inputs['Scale'].default_value=65;n.noise_dimensions='4D';ripple=n.inputs['W']
+   bump=t.nodes.new('ShaderNodeBump');bump.inputs['Strength'].default_value=.18;bump.inputs['Distance'].default_value=.025
    t.links.new(n.outputs[0],bump.inputs['Height']);t.links.new(bump.outputs[0],i['Normal'])
  if name=='concrete':
   mix=t.nodes.new('ShaderNodeMixRGB');mix.blend_type='MULTIPLY';mix.inputs[0].default_value=1;mix.inputs[2].default_value=(.61,.61,.61,1)
@@ -72,9 +73,9 @@ def mat(name,color=.55,rough=.45,metal=0,file=None):
 mat('metal',.48,.21,1);mat('black_glossy',.032,.25,.5);mat('white_mat',.72)
 mat('Material',.35);mat('caulk',.28);mat('concrete',file='Mies-BCN_M121')
 mat('marble',rough=.24,file='Mies-BCN_M01');mat('marmol_verde',rough=.27,file='Mies-BCN_M11')
-mat('pavet',rough=.38,file='Mies-BCN_M081');mat('pebbles.ground',file='rocks')
-mat('glass_architectural',(.93,.98,.97),.012);mat('water',(.34,.62,.62),.04)
-mat('leather_white',(.115,.06,.026),.42);mat('grass',.039)
+mat('pavet',rough=.29,file='Mies-BCN_M081');mat('pebbles.ground',file='rocks')
+mat('glass_architectural',(.93,.98,.97),.012);mat('water',(.18,.73,.85),.018)
+mat('leather_white',(.28,.085,.024),.37);mat('grass',.039)
 
 # Only the building and its furnishings. Ignore the landscape instance library.
 for name,num in re.findall(r'NamedMaterial "([^"]+)"\s+Shape "plymesh"\s+"string filename" \[ "geometry/mesh_(\d+).ply"',open('geometry.pbrt').read()):
@@ -107,9 +108,16 @@ def area(loc,aim,energy,width,height,color):
  a=b.context.object;a.data.shape='RECTANGLE';a.data.size=width;a.data.size_y=height;a.data.energy=energy;a.data.color=color
  a.rotation_euler=(Vector(aim)-a.location).to_track_quat('-Z','Y').to_euler()
  a.visible_glossy=False;a.visible_transmission=False;a.visible_camera=False
-area((14.95,-.66,4.43),(14.95,.2,2.4),64,5.2,.12,(1,.62,.32))
-area((10,-7.9,3.25),(10,-1,3),136,12,3,(.91,.92,1))
-area((-2,-6,3.55),(3,-3,2.7),72,5,3,(1,.76,.5))
+area((14.95,-.66,4.43),(14.95,.2,2.4),120,5.2,.12,(1,.62,.32))
+area((10,-7.9,3.25),(10,-1,3),360,12,3,(.91,.92,1))
+area((-2,-6,3.55),(3,-3,2.7),220,5,3,(1,.76,.5))
+area((5,-7.6,4.15),(3,-3,2),340,6,2,(1,.8,.55))
+pave=mats['pavet'].node_tree
+relief=pave.nodes.new('ShaderNodeBump')
+relief.inputs['Strength'].default_value=.35
+relief.inputs['Distance'].default_value=.008
+pave.links.new(tex(pave,'textures/Mies-BCN_M081bump.png').outputs[0],relief.inputs['Height'])
+pave.links.new(relief.outputs[0],pave.nodes['Principled BSDF'].inputs['Normal'])
 b.ops.object.camera_add()
 cam=b.context.object;s.camera=cam;cam.data.lens=25
 def shot(x,z,h,tx,tz,th):
@@ -126,9 +134,17 @@ def place(t):
  q=t*(len(keys)-1);k=int(q);u=q-k
  a,d,e,f=[keys[min(len(keys)-1,max(0,i))] for i in range(k-1,k+3)]
  x,z,h,yaw,pitch,lens=[((1-u)**3*m+(4-6*u*u+3*u**3)*n+(1+3*u+3*u*u-3*u**3)*o+u**3*p)/6 for m,n,o,p in zip(a,d,e,f)]
+ # Dip toward the reflection and turn in close before settling on both chairs.
+ dip=math.sin(math.pi*t*383/164)**2 if t<164/383 else 0
+ turn=math.sin(math.pi*(t*383-164)/219)**2 if t>164/383 else 0
+ h-=.50*dip
+ pitch+=2*dip
+ yaw+=5*turn
+ lens+=4*turn
  cam.data.lens=lens;r=math.radians(yaw)
  shot(x,z,h,x+math.cos(r),z-math.sin(r),h+math.tan(math.radians(pitch)))
- s.view_settings.exposure=-.18+.2*math.sin(t*math.pi)**2
+ ripple.default_value=t*1.35
+ s.view_settings.exposure=-.12+.36*math.sin(t*math.pi)**2
 # Stream into a single short-GOP film. Only one intermediate is kept.
 os.makedirs('public',exist_ok=True)
 frames=384

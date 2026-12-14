@@ -33,8 +33,6 @@
 .ink,
 .register,
 .doorprint,
-.endprint,
-.sampleArt,
 .space:after,
 .sheet:after {
   position: absolute;
@@ -47,88 +45,19 @@
 .space {
   overflow: hidden;
 }
-.space:after {
-  content: "";
-  background: linear-gradient(
-    #0a100ba6,
-    transparent 18%,
-    transparent 70%,
-    #0a100baa
-  );
-  opacity: calc(1 - var(--opening));
-}
 .sheet,
-.doorprint,
-.endprint {
+.doorprint {
   background-color: var(--stock);
   background-image: url(/studies/paper.svg);
   overflow: hidden;
 }
-.sheet {
-  clip-path: polygon(
-    0 0,
-    calc(56% * var(--aperture)) 0,
-    calc(56% * var(--aperture)) 100%,
-    calc(100% - 14% * var(--aperture)) 100%,
-    calc(100% - 14% * var(--aperture)) 0,
-    100% 0,
-    100% 100%,
-    0 100%
-  );
-  animation: develop 1.45s cubic-bezier(0.2, 0.7, 0.1, 1);
-}
-@keyframes develop {
-  from {
-    clip-path: polygon(
-      0 0,
-      73% 0,
-      73% 100%,
-      73% 100%,
-      73% 0,
-      100% 0,
-      100% 100%,
-      0 100%
-    );
-  }
-}
-.sunprint {
-  position: absolute;
-  left: 16%;
-  top: 8%;
-  width: min(22vw, 34svh);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: var(--mark);
-  animation: rise 1.2s cubic-bezier(0.22, 0.72, 0.17, 1);
-}
-@keyframes rise {
-  from {
-    transform: translateY(45%);
-  }
-}
 .ink {
   mix-blend-mode: multiply;
-}
-.sheet .ink {
-  mix-blend-mode: normal;
-  filter: brightness(0.96) sepia(0.05);
 }
 .sheet:after {
   content: "";
   background: url(/studies/paper.svg);
   mix-blend-mode: multiply;
-}
-.hatch {
-  position: absolute;
-  right: 0;
-  top: 24%;
-  width: 20%;
-  height: 60%;
-  background: repeating-linear-gradient(
-    115deg,
-    #28362b66 0 0.7px,
-    transparent 0.8px 5px
-  );
 }
 .register {
   opacity: 0.5;
@@ -210,24 +139,6 @@
 .indexKey[aria-expanded="true"] i:after {
   transform: rotate(90deg);
 }
-.mast {
-  position: absolute;
-  bottom: 13svh;
-  left: var(--pad);
-  width: 52vw;
-  overflow: hidden;
-  pointer-events: none;
-  color: var(--carbon);
-}
-.mast h1 {
-  position: static;
-  letter-spacing: -0.092em;
-  font-size: min(9vw, 12.4svh);
-  font-weight: 520;
-  line-height: 0.96;
-  margin: 0 0 0 -0.04em;
-  padding: 0.08em 0.1em 0.1em 0;
-}
 .mast h1 span {
   display: block;
   animation: typeset 1.05s cubic-bezier(0.21, 0.69, 0.14, 1) both;
@@ -243,15 +154,6 @@
   to {
     clip-path: inset(0 -2% -10% 0);
   }
-}
-.mast p {
-  margin: 0;
-  position: absolute;
-  bottom: 1.3em;
-  left: min(38vw, 53svh);
-  font-size: clamp(13px, 1.1vw, 18px);
-  font-weight: 640;
-  line-height: 1.4;
 }
 .way button {
   gap: 12px;
@@ -371,15 +273,6 @@
     clip-path: inset(0 51% 0 49%);
   }
 }
-.endprint {
-  clip-path: inset(0 0 0 79%);
-  animation: corner 0.9s both;
-}
-@keyframes corner {
-  from {
-    clip-path: inset(0 0 0 100%);
-  }
-}
 .finish {
   position: absolute;
   bottom: 14%;
@@ -393,55 +286,14 @@
   letter-spacing: -0.072em;
   font-weight: 480;
 }
-.finish p {
-  margin: 14px 0;
-  font-size: 17px;
-}
 .finish button {
   gap: 10px;
   margin-right: 28px;
   font-weight: 630;
 }
-.finish button i {
-  background-image: url("/studies/grain.webp");
-  background-size: 700%;
-  width: 29px;
-  height: 29px;
-  border: 1px solid #fff;
-}
 .finish button[aria-pressed="true"] i {
   outline: 1px solid;
   outline-offset: 4px;
-}
-.sampleArt {
-  animation: sampleIn 0.8s cubic-bezier(0.18, 0.74, 0.25, 1) both;
-  clip-path: polygon(39% 0, 90% 0, 90% 100%, 55% 100%);
-  overflow: hidden;
-}
-.sampleArt img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transform-origin: var(--x) var(--y);
-  animation: macro 0.88s cubic-bezier(0.2, 0.72, 0.24, 1) both;
-}
-@keyframes macro {
-  from {
-    transform: none;
-  }
-  to {
-    transform: translate(calc(65% - var(--x)), calc(50% - var(--y))) scale(2.45);
-  }
-}
-@keyframes sampleIn {
-  from {
-    clip-path: polygon(39% 0, 39% 0, 55% 100%, 55% 100%);
-  }
-}
-.station5 .space:after {
-  background:
-    linear-gradient(0deg, #080d09cc, transparent 56%),
-    linear-gradient(180deg, #14161170, transparent 22%);
 }
 #directory {
   position: absolute;
@@ -582,46 +434,6 @@
   .space {
     background: var(--stock);
   }
-  .model {
-    height: calc(100% - 49% * var(--opening));
-    top: calc(17% * var(--opening));
-  }
-  .sheet {
-    clip-path: polygon(
-      0 0,
-      calc(47% * var(--aperture)) 0,
-      calc(47% * var(--aperture)) 100%,
-      calc(100% - 9% * var(--aperture)) 100%,
-      calc(100% - 9% * var(--aperture)) 0,
-      100% 0,
-      100% 100%,
-      0 100%
-    );
-  }
-  .sunprint {
-    width: 50vw;
-    top: 0;
-    left: 10%;
-  }
-  .mast {
-    width: 88%;
-    bottom: 12svh;
-  }
-  .mast h1 {
-    font-size: min(16vw, 9svh);
-    line-height: 0.98;
-  }
-  .mast p {
-    position: static;
-    font-size: 14px;
-    margin-top: 8px;
-  }
-  .mast p br {
-    display: none;
-  }
-  .mast p br:after {
-    content: " ";
-  }
   .way {
     bottom: 2.5svh;
   }
@@ -643,58 +455,14 @@
   .station3 .leader {
     width: 44vw;
   }
-  .space:after {
-    background: linear-gradient(
-      #070b09ad,
-      transparent 25%,
-      transparent 51%,
-      #080d09ca
-    );
-  }
   .finish {
     bottom: 12%;
     width: 88%;
-  }
-  .finish h2 {
-    font-size: 11vw;
-  }
-  .finish p {
-    font-size: 15px;
   }
   .finish button {
     font-size: 13px;
     gap: 6px;
     margin-right: 12px;
-  }
-  .finish button i {
-    width: 20px;
-    height: 20px;
-  }
-  .sampleArt {
-    clip-path: polygon(0 10%, 100% 19%, 100% 62%, 0 53%);
-    animation-name: mobileCut;
-  }
-  .sampleArt img {
-    object-fit: fill;
-    width: 177.78svh;
-    height: 100svh;
-    position: absolute;
-    left: calc(50% - 88.89svh);
-    animation-name: mobileZoom;
-  }
-  @keyframes mobileCut {
-    from {
-      clip-path: polygon(0 10%, 100% 19%, 100% 19%, 0 10%);
-    }
-  }
-  @keyframes mobileZoom {
-    from {
-      transform: none;
-    }
-    to {
-      transform: translate(calc(50% - var(--x)), calc(36% - var(--y)))
-        scale(1.55);
-    }
   }
   #directory,
   #afterword {
@@ -728,20 +496,6 @@
   .way {
     bottom: 1svh;
   }
-  .mast {
-    bottom: 17%;
-  }
-  .mast p {
-    font-size: 11px;
-    left: 34vw;
-  }
-  .finish p {
-    margin: 4px 0;
-    font-size: 14px;
-  }
-  .finish h2 {
-    font-size: 32px;
-  }
   .finish button {
     min-height: 36px;
   }
@@ -760,37 +514,14 @@
   .walk {
     height: 475svh;
   }
-  .sampleArt img {
-    transform: translate(calc(65% - var(--x)), calc(50% - var(--y))) scale(2.45);
-  }
 }
 
 .doorprint {
   animation: none;
 }
-.mast h1 {
-  font-size: min(8.4vw, 10.35svh);
-  letter-spacing: -0.08em;
-}
-.mast {
-  bottom: 11.5svh;
-}
-.mast p {
-  left: min(36vw, 45svh);
-  bottom: 1em;
-}
-.sheet .ink {
-  mask-image: linear-gradient(black 0 64%, transparent 75%);
-}
-.sheet:before {
-  content: "";
-  position: absolute;
-  inset: 57% 0 0;
-  background: var(--stock);
-}
 .visit:not(.daylight) .upper,
 .visit:not(.daylight) .way {
-  text-shadow: 0 1px 5px #1118;
+  text-shadow: 0 1px 4px #1c1005, 0 1px 12px #20130599;
 }
 .visit:not(.daylight) .upper button,
 .visit:not(.daylight) .way button,
@@ -799,11 +530,6 @@
 }
 .visit .upper .jump {
   gap: 24px;
-}
-.visit.daylight .leave {
-  color: #18231b;
-  background: var(--stock);
-  padding: 0 12px;
 }
 .visit.daylight .jump {
   gap: 14px;
@@ -819,24 +545,6 @@
 }
 .visit .annotation p {
   font-weight: 560;
-}
-.station4 .space:after {
-  background:
-    linear-gradient(0deg, #17140fc9, transparent 48%),
-    linear-gradient(#13161280, transparent 25%);
-}
-.station3 .space:after {
-  background:
-    linear-gradient(90deg, #1118, transparent 40%),
-    linear-gradient(0deg, #1119, transparent 25%, transparent 78%, #1118);
-}
-.station5 .space:after {
-  background:
-    linear-gradient(0deg, #080d09c9, transparent 58%),
-    linear-gradient(180deg, #141611aa, transparent 25%);
-}
-.station5 .finish {
-  bottom: 13%;
 }
 #directory:before {
   position: absolute;
@@ -864,21 +572,11 @@
   isolation: isolate;
 }
 @media (max-aspect-ratio: 1/1) {
-  .mast {
-    bottom: 12svh;
-  }
-  .mast h1 {
-    font-size: min(16vw, 9svh);
-  }
   .sig {
     font-size: 25px;
   }
   .visit .upper .jump {
     gap: 12px;
-  }
-  .visit.daylight .leave {
-    padding: 0;
-    background: transparent;
   }
   .model > *:is(canvas, .still) {
     object-position: calc(50% - var(--turn) * 29%) center;
@@ -886,22 +584,12 @@
   .station4 .annotation {
     max-width: 65vw;
   }
+  .station5 .tracing,
   .station4 .tracing {
     display: none;
   }
   .annotation p {
     font-size: 22px;
-  }
-  .station3 .space:after {
-    background:
-      linear-gradient(0deg, #111b, transparent 56%),
-      linear-gradient(#1118, transparent 20%);
-  }
-  .finish p {
-    max-width: 74vw;
-  }
-  .visit .finish {
-    bottom: 12%;
   }
   .visit .finish button {
     min-height: 44px;
@@ -913,9 +601,6 @@
   .station3 .annotation {
     max-width: 64vw;
   }
-  .sampleArt {
-    clip-path: polygon(0 13%, 100% 20%, 100% 56%, 0 49%);
-  }
   #directory:after {
     width: 42vw;
     height: 42vw;
@@ -924,15 +609,6 @@
   }
 }
 @media (max-height: 580px) and (orientation: landscape) {
-  .mast {
-    bottom: 15%;
-  }
-  .mast h1 {
-    font-size: 10svh;
-  }
-  .mast p {
-    left: 45svh;
-  }
   .jump {
     font-size: 12px;
   }
@@ -947,9 +623,6 @@
   }
 }
 @media (prefers-reduced-motion: reduce) and (max-aspect-ratio: 1/1) {
-  .sampleArt img {
-    transform: translate(calc(50% - var(--x)), calc(36% - var(--y))) scale(1.55);
-  }
 }
 
 /* The same cut runs across the printed pages. */
@@ -1084,12 +757,6 @@ article {
     clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
   }
 }
-.visit.daylight .leave {
-  background: none;
-  text-shadow:
-    0 0 5px var(--stock),
-    0 0 9px var(--stock);
-}
 .visit.daylight .jump {
   gap: 24px;
 }
@@ -1157,24 +824,14 @@ article {
 }
 
 .sheet.returning,
-.returning .sunprint,
 .returning .register path,
-.returning h1 span,
-.endprint {
+.returning h1 span {
   animation: none;
 }
 .visit .upper .leave {
   font-size: 14px;
 }
-.visit.daylight .upper .leave {
-  background: var(--stock);
-  padding: 0 8px;
-}
 @media (max-aspect-ratio: 1/1) {
-  .visit.daylight .upper .leave {
-    padding: 0;
-    background: transparent;
-  }
 }
 @media (max-width: 760px) {
   .plate .solar {
@@ -1197,5 +854,542 @@ article {
   }
   .visit .finish button {
     min-height: 36px;
+  }
+}
+
+/* A translucent copper print over the first exposure. */
+.pavilion {
+  --stock: #fff1d7;
+  --carbon: #391c16;
+  --mark: #b73916;
+}
+.visit.daylight,
+.visit.daylight .upper,
+.visit.daylight .way,
+.visit.daylight .upper .leave {
+  color: #fff6df;
+  background: transparent;
+  padding: 0;
+}
+.visit .upper,
+.visit .way {
+  text-shadow: 0 1px 4px #201305, 0 1px 12px #20130599;
+}
+.visit .upper button,
+.visit .way button,
+.visit .sig {
+  text-shadow: inherit;
+}
+.visit:has(#directory:not([hidden])) .upper,
+.visit:has(#directory:not([hidden])) .leave {
+  color: var(--carbon);
+  text-shadow: none;
+}
+.visit .space {
+  background: #254d5b;
+}
+.visit .model {
+  height: 100%;
+  top: 0;
+}
+.visit .space:after {
+  opacity: 1;
+  background: linear-gradient(
+    180deg,
+    #18100485,
+    transparent 18%,
+    transparent 70%,
+    #100c08a6
+  );
+}
+.visit.station0 .space:after {
+  background: linear-gradient(
+    180deg,
+    #2117078c,
+    transparent 19%,
+    transparent 63%,
+    #072c43bb 92%,
+    #091e31cc
+  );
+}
+.visit .sheet {
+  --cut: calc(var(--aperture) * 51%);
+  background: none;
+  clip-path: polygon(
+    0 0,
+    var(--cut) 0,
+    var(--cut) 33%,
+    calc(var(--cut) + 9% * var(--aperture)) 42%,
+    calc(var(--cut) + 9% * var(--aperture)) 60%,
+    var(--cut) 67%,
+    0 72%
+  );
+  animation: expose 1.45s cubic-bezier(0.16, 0.8, 0.2, 1);
+}
+@keyframes expose {
+  from {
+    clip-path: polygon(
+      0 0,
+      100% 0,
+      100% 33%,
+      100% 42%,
+      100% 60%,
+      100% 74%,
+      0 72%
+    );
+  }
+}
+.visit .sheet.returning {
+  animation: none;
+}
+.visit .sheet:before {
+  display: none;
+}
+.visit .sheet .ink {
+  mask-image: none;
+  filter: url(#copper);
+  opacity: 0.9;
+}
+.visit .register {
+  color: #fff5c7;
+  opacity: 0.84;
+}
+.visit .register path {
+  stroke-width: 1;
+}
+.visit .doorprint {
+  background: none;
+}
+.visit .doorprint .ink {
+  filter: url(#copper);
+  mix-blend-mode: normal;
+  opacity: 0.82;
+}
+.visit .mast {
+  color: #fff4d9;
+  left: var(--pad);
+  right: var(--pad);
+  width: auto;
+  bottom: 11.7svh;
+  padding-top: 2svh;
+  overflow: visible;
+}
+.visit .mast h1 {
+  display: flex;
+  align-items: baseline;
+  gap: 0.19em;
+  font-size: min(12.6vw, 16.6svh);
+  line-height: 1;
+  letter-spacing: -0.058em;
+  font-weight: 485;
+  margin: 0 0 0 -0.055em;
+  padding: 0;
+}
+.visit .mast em {
+  font-size: 1.15em;
+  line-height: 1;
+  letter-spacing: -0.035em;
+  padding: 0 0.08em 0.05em 0;
+}
+.visit .mast p {
+  display: flex;
+  align-items: center;
+  gap: 1em;
+  position: static;
+  font-size: clamp(13px, 1.16vw, 19px);
+  margin: 1svh 0 0;
+  font-weight: 570;
+}
+.mast i {
+  width: 4.4em;
+  height: 1px;
+  background: currentColor;
+}
+.visit .way button {
+  font-weight: 650;
+}
+.visit .way .current {
+  display: flex;
+  gap: 10px;
+}
+.visit .way .current i {
+  width: 24px;
+  height: 24px;
+  border: 1px solid;
+  line-height: 20px;
+  border-radius: 50%;
+  font-weight: 450;
+}
+.visit .annotation p {
+  font-size: clamp(28px, 3.4vw, 62px);
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+  font-family: "Instrument Serif", serif;
+  font-style: italic;
+  font-weight: 400;
+  text-shadow: 0 2px 12px #221202;
+}
+.visit .annotation {
+  max-width: 29vw;
+  color: #fff7e3;
+}
+.station1 .annotation {
+  bottom: 12%;
+}
+.station1 .leader {
+  width: 28vw;
+}
+.visit.station2 .annotation {
+  left: 6%;
+  max-width: 22vw;
+}
+.visit.station3 .annotation {
+  max-width: 24vw;
+}
+.visit.station4 .annotation {
+  text-align: right;
+}
+.station4 .leader {
+  margin-left: auto;
+}
+.detailView,
+.detailStill,
+.detailMark {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+.detailMark {
+  color: #fff7e2;
+  filter: drop-shadow(0 1px 3px #3a1604);
+}
+.detailMark path {
+  stroke-dasharray: 1;
+  animation: draft 0.6s both;
+}
+.detailMark text {
+  font-size: 17px;
+  font-weight: 680;
+  animation: revealText 0.5s 0.25s both;
+}
+.visit.station5 .space:after {
+  background: linear-gradient(
+    180deg,
+    #25160991,
+    transparent 16%,
+    transparent 60%,
+    #251206ad 88%,
+    #210e08ad
+  );
+}
+.visit .finish {
+  color: #fff4dd;
+  bottom: 12%;
+  right: var(--pad);
+  display: grid;
+  grid-template-columns: 1fr auto;
+  column-gap: 3vw;
+  align-items: end;
+}
+.finish > div {
+  grid-column: 2;
+  grid-row: 1/3;
+  display: flex;
+  gap: 2.2vw;
+}
+.visit .finish h2 {
+  font:
+    italic 400 min(6.7vw, 9.5svh) / 1.04 "Instrument Serif",
+    serif;
+  letter-spacing: -0.034em;
+  margin: 0;
+}
+.visit .finish p {
+  margin: 8px 0 0;
+  font-size: clamp(14px, 1.1vw, 19px);
+  font-weight: 580;
+}
+.visit .finish button {
+  margin: 0;
+  gap: 10px;
+  display: flex;
+  flex-direction: column;
+  text-shadow: inherit;
+  font-size: 14px;
+}
+.visit .finish button i {
+  background-size: cover;
+  background-position: center;
+  width: clamp(56px, 5.6vw, 96px);
+  height: clamp(56px, 5.6vw, 96px);
+  border-radius: 50%;
+  border: 1px solid #fff3d6;
+  outline: 1px solid #fff0;
+  outline-offset: 3px;
+  transition:
+    transform 0.4s,
+    outline-color 0.3s;
+}
+.finish button:nth-child(1) i {
+  background-position: 85% center;
+}
+.finish button:nth-child(2) i {
+  background-position: 15% center;
+}
+.visit .finish button[aria-pressed="true"] i {
+  outline-color: currentColor;
+  transform: translateY(-6px);
+}
+.visit .finish button:hover i {
+  transform: translateY(-7px);
+}
+.visit .finish .restore {
+  position: absolute;
+  bottom: calc(100% + 5px);
+  flex-direction: row;
+}
+#directory:after {
+  background: url(/studies/m0.webp) 85% center/cover;
+  clip-path: polygon(36% 0, 100% 0, 100% 100%, 36% 100%);
+  width: 26vw;
+  height: 62vh;
+  top: 21%;
+  left: 27%;
+  border-radius: 0;
+  opacity: 0.8;
+  z-index: -1;
+}
+#directory button,
+#directory a {
+  position: relative;
+}
+#directory button[aria-current] {
+  font:
+    italic 400 min(6vw, 9svh) / 1 "Instrument Serif",
+    serif;
+  letter-spacing: -0.03em;
+}
+#afterword {
+  background-color: #ffe6bc;
+}
+#afterword:before {
+  opacity: 0.34;
+}
+.folioEnd h2 {
+  font:
+    italic 400 min(8vw, 12svh) / 0.9 "Instrument Serif",
+    serif;
+  letter-spacing: -0.03em;
+}
+@media (max-aspect-ratio: 1/1) {
+  .visit .mast {
+    bottom: 12%;
+    padding-top: 0;
+  }
+  .visit .mast h1 {
+    font-size: min(22vw, 12.8svh);
+    display: block;
+    line-height: 0.94;
+  }
+  .visit .mast em {
+    margin-left: 0.26em;
+  }
+  .visit .mast p {
+    gap: 0.72em;
+    font-size: 13px;
+  }
+  .visit .mast i {
+    width: 2em;
+  }
+  .visit .sheet {
+    --cut: calc(var(--aperture) * 40%);
+  }
+  .visit .way .current {
+    gap: 5px;
+  }
+  .visit .way .current i {
+    width: 20px;
+    height: 20px;
+    font-size: 15px;
+    line-height: 17px;
+  }
+  .visit .way button {
+    font-size: 12px;
+  }
+  .visit .annotation,
+  .visit.station2 .annotation,
+  .visit.station3 .annotation {
+    max-width: 76vw;
+    bottom: 15%;
+    top: auto;
+    left: var(--pad);
+  }
+  .visit .annotation p {
+    font-size: min(10vw, 5.4svh);
+  }
+  .visit.station4 .annotation {
+    left: auto;
+  }
+  .visit .finish {
+    width: auto;
+    display: block;
+    bottom: 12%;
+  }
+  .visit .finish h2 {
+    font-size: min(15vw, 8svh);
+  }
+  .visit .finish p {
+    font-size: 14px;
+    max-width: 90%;
+    margin-bottom: 2.6svh;
+  }
+  .visit .finish > div {
+    gap: 8vw;
+  }
+  .visit .finish button i {
+    width: clamp(46px, 15vw, 70px);
+    height: clamp(46px, 15vw, 70px);
+  }
+  .visit .finish button {
+    font-size: 13px;
+  }
+  .visit.station5 .space:after {
+    background: linear-gradient(
+      #29130299,
+      transparent 16%,
+      transparent 46%,
+      #1c0b06b5 82%,
+      #160e09aa
+    );
+  }
+  .visit .finish .restore {
+    bottom: 100%;
+  }
+  .detailMark {
+    display: none;
+  }
+  #directory:after {
+    left: 61%;
+    top: 10%;
+    width: 34vw;
+    height: 80%;
+    opacity: 0.33;
+  }
+  .folioEnd h2 {
+    font-size: 17vw;
+  }
+}
+@media (max-height: 530px) and (orientation: landscape) {
+  .visit .mast,
+  .visit .finish {
+    bottom: 17%;
+  }
+  .visit .finish h2 {
+    font-size: 10svh;
+  }
+  .visit .finish p {
+    font-size: 12px;
+  }
+  .visit .finish button i {
+    height: 42px;
+    width: 42px;
+  }
+  .visit .finish button {
+    font-size: 12px;
+  }
+}
+
+.space:after {
+  content: "";
+}
+.visit .mast {
+  position: absolute;
+  pointer-events: none;
+}
+.visit .sheet .ink {
+  mix-blend-mode: normal;
+}
+.visit .finish p {
+  line-height: 1.35;
+}
+.visit .finish button i {
+  display: block;
+}
+.visit :is(a, button):focus-visible,
+#afterword a:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 5px;
+  box-shadow: 0 0 0 5px #4c271166;
+}
+@media (max-width: 370px) {
+  .visit .way button {
+    font-size: 11px;
+  }
+  .visit .mast p {
+    font-size: 12px;
+  }
+}
+
+@media (min-aspect-ratio: 1/1) {
+  #directory:after {
+    left: 22%;
+    width: 24vw;
+  }
+  .visit .mast {
+    display: flex;
+    align-items: center;
+    gap: 2vw;
+    bottom: 10.5svh;
+  }
+  .visit .mast h1 {
+    font-size: min(10.9vw, 15.8svh);
+    white-space: nowrap;
+  }
+  .visit .mast p {
+    display: block;
+    line-height: 1.3;
+    margin-top: 2.5svh;
+    text-shadow: 0 1px 6px #062840;
+    font-size: clamp(12px, 1.07vw, 18px);
+  }
+  .visit .mast p i {
+    display: block;
+    height: 1px;
+    width: 35%;
+    margin: 0.44em 0;
+  }
+}
+@media (max-aspect-ratio: 1/1) {
+  .detailView,
+  .detailStill {
+    object-position: var(--focus) center;
+  }
+  .visit .mast h1 {
+    font-size: min(20vw, 10.1svh);
+  }
+  .visit.station0 .space:after {
+    background: linear-gradient(
+      #180d058a,
+      transparent 19%,
+      transparent 55%,
+      #09263da6 74%,
+      #0c3449ce
+    );
+  }
+  .visit .mast {
+    bottom: 10.5svh;
+  }
+}
+
+
+@media (max-aspect-ratio: 1/1) {
+  .visit.station3 .space:after {
+    background: linear-gradient(#29130299,transparent 16%,transparent 51%,#25140888 80%,#241204a6);
+  }
+  .station3 .doorprint {
+    mask-image: linear-gradient(black 54%, transparent 69%);
   }
 }

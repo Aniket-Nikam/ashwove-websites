@@ -1,5 +1,6 @@
 import React, { useState, useLayoutEffect, useRef } from "react";
 import { project } from "./film/projector";
+import { MaterialCamera } from "./MaterialCamera";
 import { Trace } from "./Plan";
 import "./pavilion.css";
 const film = new URL("./film/public/court.mp4", import.meta.url).href;
@@ -16,14 +17,9 @@ const stations = [
 ];
 const image = (n: number) => (n ? "/studies/" + n + ".webp" : startImage);
 const samples = [
-  ["Stone", "Two cuts of stone meet along a mirrored vein.", 0.38, 0.31],
-  [
-    "Leather",
-    "A grid of buttons draws the leather into shallow folds.",
-    0.23,
-    0.62,
-  ],
-  ["Floor", "Long joints in the terrace continue under the chairs.", 0.66, 0.9],
+  ["Stone", "Across the joint, the veins fold back on themselves."],
+  ["Leather", "Light catches the raised edges of each tuft."],
+  ["Floor", "The chair meets the stone on a thin curve of steel."],
 ] as const;
 const cut = (n: number, a: number, b: number) => {
   const u = Math.min(1, Math.max(0, (n - a) / (b - a)));
@@ -156,10 +152,12 @@ export function Pavilion({ start }: { start: number }) {
   useLayoutEffect(() => {
     if (frame < 60) return;
     const sheet = new Image();
-    sheet.src = frame < 210 ? "/studies/line164.webp" : "/studies/line383.webp";
+    sheet.src = "/studies/line164.webp";
     if (frame >= 210) {
-      const crop = new Image();
-      crop.src = "/studies/grain.webp";
+      samples.forEach((_, i) => {
+        const crop = new Image();
+        crop.src = "/studies/m" + i + ".webp";
+      });
     }
   }, [frame < 60, frame < 210]);
   const size = () => stage.current!.offsetHeight;
@@ -204,7 +202,8 @@ export function Pavilion({ start }: { start: number }) {
       last = 0,
       requested = -1,
       shown = -1,
-      timer = 0;
+      timer = 0,
+      returningSince = 0;
     const player = still
       ? null
       : project(
@@ -238,6 +237,23 @@ export function Pavilion({ start }: { start: number }) {
       // A scroll event can run after the current frame timestamp was sampled.
       const dt = Math.max(0, Math.min(48, now - last));
       last = now;
+      // Retrace the material camera before leaving the shared final pose.
+      // The page keeps scrolling even if a detail range is slow to load.
+      if (
+        shown === 383 &&
+        goal < 382.5 &&
+        Number(
+          stage.current
+            ?.querySelector(".detailView")
+            ?.getAttribute("data-detail"),
+        ) > 0
+      ) {
+        if (!returningSince) returningSince = now;
+        if (now - returningSince < 1150) {
+          raf = requestAnimationFrame(ease);
+          return;
+        }
+      } else returningSince = 0;
       pos += (goal - pos) * (1 - Math.exp(-dt / 74));
       if (Math.abs(pos - goal) < 0.4) pos = goal;
       seek(Math.round(pos));
@@ -253,7 +269,7 @@ export function Pavilion({ start }: { start: number }) {
         [0.141, 0.235, 0.375, 0.51, 0.562, 0.704, 0.93],
         [0, 30, 87, 164, 164, 265, 383],
       );
-      if (ratio < 0.86) choose(-1);
+      if (goal < 382.5) choose(-1);
       if (still) {
         wait(false);
         reveal(false);
@@ -312,28 +328,14 @@ export function Pavilion({ start }: { start: number }) {
       );
   const notes = [
     "",
-    "The pool doubles the edge of the terrace.",
+    "The terrace finds a second edge in the water.",
     "Shade begins before the door.",
-    "Two leaves of glass frame a single passage.",
+    "Two sheets of glass. One passage.",
     "The wall ends. The room opens.",
     "",
   ];
   function fold() {
-    const surface = stage.current?.querySelector(".sampleArt");
-    if (!surface || still) {
-      choose(-1);
-      return;
-    }
-    const motion = surface.getAnimations({ subtree: true });
-    for (const a of motion) {
-      a.playbackRate = -1.8;
-      a.play();
-    }
-    Promise.all(motion.map((a) => a.finished))
-      .then(() => {
-        if (surface.isConnected) choose(-1);
-      })
-      .catch(() => {});
+    choose(-1);
   }
   function select(i: number) {
     if (i === sample) {
@@ -341,16 +343,20 @@ export function Pavilion({ start }: { start: number }) {
       return;
     }
     choose(i);
-    if (!last && i !== sample) {
-      window.scrollTo({ top: distance() * 0.99, behavior: "instant" });
-    }
   }
-  const [material, caption, x, y] = samples[Math.max(0, sample)];
+  const [material, caption] = samples[Math.max(0, sample)];
   return (
-    <main
-      className="pavilion"
-      style={{ "--opening": opening } as React.CSSProperties}
-    >
+    <main className="pavilion">
+      <svg width="0" height="0" aria-hidden style={{ position: "absolute" }}>
+        <defs>
+          <filter id="copper" colorInterpolationFilters="sRGB">
+            <feColorMatrix
+              type="matrix"
+              values="-.16 -.16 0 0 1  -.38 -.38 0 0 .94  -.33 -.33 0 0 .74  0 0 0 1 0"
+            />
+          </filter>
+        </defs>
+      </svg>
       <div className="walk">
         <section
           className={
@@ -368,7 +374,7 @@ export function Pavilion({ start }: { start: number }) {
               className="model"
               style={
                 {
-                  "--turn": windowAt(218, 266, 287, 368),
+                  "--turn": cut(frame, 218, 266),
                 } as React.CSSProperties
               }
             >
@@ -385,7 +391,7 @@ export function Pavilion({ start }: { start: number }) {
                 style={{ visibility: visible && !still ? "visible" : "hidden" }}
               />
               {chapter > 0 && line > 0 && (
-                <div className="etch" style={{ opacity: line }}>
+                <div className="etch" style={{ opacity: study ? 0 : line }}>
                   <Trace frame={frame} chapter={chapter} />
                 </div>
               )}
@@ -394,8 +400,6 @@ export function Pavilion({ start }: { start: number }) {
                   className={introduced ? "sheet returning" : "sheet"}
                   style={{ "--aperture": opening } as React.CSSProperties}
                 >
-                  <div className="sunprint" />
-                  <div className="hatch" />
                   <img
                     className="ink"
                     fetchPriority="high"
@@ -408,36 +412,15 @@ export function Pavilion({ start }: { start: number }) {
               {mid && (
                 <div
                   className="doorprint"
-                  style={{ clipPath: `inset(0 ${51 - 24 * alignment}% 0 49%)` }}
+                  style={{
+                    clipPath: `polygon(49% 0,${49 + 18 * alignment}% 0,${49 + 26 * alignment}% 100%,49% 100%)`,
+                  }}
                 >
                   <img className="ink" src="/studies/line164.webp" alt="" />
                 </div>
               )}
-              {last && (
-                <div
-                  className="endprint"
-                  style={{
-                    clipPath: `inset(0 0 0 ${100 - 21 * (still ? 1 : cut(ratio, 0.93, 0.99))}%)`,
-                  }}
-                >
-                  <img className="ink" src="/studies/line383.webp" alt="" />
-                </div>
-              )}
             </div>
-            {study && (
-              <div
-                className="sampleArt"
-                key={material}
-                style={
-                  {
-                    "--x": x * 100 + "%",
-                    "--y": y * 100 + "%",
-                  } as React.CSSProperties
-                }
-              >
-                <img src="/studies/grain.webp" alt={caption} />
-              </div>
-            )}
+            {last && <MaterialCamera sample={sample} still={still} />}
           </div>
           <div className="upper">
             <a href="/" className="sig" aria-label="STILL home">
@@ -477,12 +460,13 @@ export function Pavilion({ start }: { start: number }) {
               }}
             >
               <h1>
-                <span>Between</span>
-                <span>the Lines</span>
+                <span>Between</span>{" "}
+                <span>
+                  <em>the Lines</em>
+                </span>
               </h1>
               <p>
-                A film study of the <br />
-                Barcelona Pavilion
+                Barcelona Pavilion <i /> A study in light
               </p>
             </div>
           )}
@@ -504,11 +488,11 @@ export function Pavilion({ start }: { start: number }) {
               )}
             </div>
           )}
-          {chapter === 5 && (
+          {last && (
             <div className="finish" inert={menu}>
-              <h2>{study ? material : "Read the room"}</h2>
+              <h2>{study ? material : "In the details"}</h2>
               <p aria-live="polite">
-                {study ? caption : "Explore the surfaces in this final view."}
+                {study ? caption : "Choose a surface to move closer."}
               </p>
               <div>
                 {samples.map(([name], i) => (
@@ -519,11 +503,7 @@ export function Pavilion({ start }: { start: number }) {
                   >
                     <i
                       style={{
-                        backgroundPosition:
-                          samples[i][2] * 100 +
-                          "% " +
-                          samples[i][3] * 100 +
-                          "%",
+                        backgroundImage: `url(/studies/m${i}.webp)`,
                       }}
                     />
                     {name}
@@ -539,13 +519,21 @@ export function Pavilion({ start }: { start: number }) {
           )}
           <div className="way" inert={menu}>
             <button
-              onClick={() => (chapter === 5 ? skip() : go(points[chapter + 1]))}
+              onClick={() =>
+                chapter === 5
+                  ? last
+                    ? skip()
+                    : go(points[5])
+                  : go(points[chapter + 1])
+              }
             >
               <Arrow />
               {chapter === 0
                 ? "Scroll into the pavilion"
                 : chapter === 5
-                  ? "Exhibition notes"
+                  ? last
+                    ? "Exhibition notes"
+                    : "Explore materials"
                   : "Next · " + stations[chapter + 1]}
             </button>
             <button

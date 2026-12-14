@@ -25,7 +25,7 @@ function pose(progress: number) {
     1 + 3 * u + 3 * u * u - 3 * u ** 3,
     u ** 3,
   ];
-  return keys[0].map((_, axis) =>
+  const result = keys[0].map((_, axis) =>
     weights.reduce(
       (v, w, i) =>
         v +
@@ -33,6 +33,14 @@ function pose(progress: number) {
       0,
     ),
   );
+  const n = progress * 383;
+  const dip = n < 164 ? Math.sin((Math.PI * n) / 164) ** 2 : 0;
+  const turn = n > 164 ? Math.sin((Math.PI * (n - 164)) / 219) ** 2 : 0;
+  result[2] -= 0.5 * dip;
+  result[4] += 2 * dip;
+  result[3] += 5 * turn;
+  result[5] += 4 * turn;
+  return result;
 }
 function rectangle(x: number, z: number, X: number, Z: number): Point[] {
   return [
