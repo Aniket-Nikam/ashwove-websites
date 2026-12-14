@@ -151,7 +151,23 @@ function App() {
             className="finish"
             href={project ? "/enquiry?ref=" + project.slug : "/enquiry"}
           >
-            Start a project <span>↗</span>
+            Start a project
+            <svg className="selvedge" aria-hidden="true" viewBox="0 0 360 112">
+              <defs>
+                <linearGradient id="fold">
+                  <stop stopColor="#ff2923" />
+                  <stop offset=".42" stopColor="#9e050d" />
+                  <stop offset=".56" stopColor="#ff443f" />
+                  <stop offset="1" stopColor="#e21119" />
+                </linearGradient>
+              </defs>
+              <path
+                pathLength="1"
+                d="M6 80C104 78 181 -14 211 22S194 118 157 86S212 52 352 40"
+              />
+              <path d="M121 48Q170 14 192 16" stroke="#eb201e" />
+            </svg>
+            <span>↗</span>
           </a>
         )}
         <div>

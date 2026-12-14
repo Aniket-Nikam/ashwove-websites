@@ -58,7 +58,6 @@ export function usePage(paused: boolean) {
         guard.abort();
       });
     }
-    window.dispatchEvent(new Event("ashwove-ready"));
     arrive(target, false);
     return watchSections();
   }, []);
@@ -117,7 +116,12 @@ export function usePage(paused: boolean) {
         arrive(target, near);
         window.dispatchEvent(new Event("ashwove-route"));
       };
-      if (paused || !document.startViewTransition || next === path) {
+      if (
+        paused ||
+        !document.startViewTransition ||
+        next === path ||
+        (next === "/" && ["#work", "#studio", "#services"].includes(url.hash))
+      ) {
         change();
         return;
       }
@@ -153,9 +157,21 @@ export function usePage(paused: boolean) {
       )
         return;
       const link = (event.target as Element).closest("a");
+      if (link?.classList.contains("live")) {
+        const art = link.closest(".cover")?.querySelector(".art img");
+        if (!paused && art?.animate)
+          art.animate(
+            [
+              { filter: "brightness(1)" },
+              { filter: "brightness(1.15)" },
+              { filter: "brightness(1)" },
+            ],
+            { duration: 420 },
+          );
+        return;
+      }
       if (
         !link ||
-        link.classList.contains("live") ||
         link.target ||
         link.hasAttribute("download") ||
         link.origin !== location.origin ||

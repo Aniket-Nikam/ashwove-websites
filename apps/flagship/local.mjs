@@ -32,10 +32,10 @@ const types = {
   ".mp3": "audio/mpeg",
   ".txt": "text/plain",
 };
-function page(res, html, id) {
+function page(res, html, id, path) {
   res.setHeader("Content-Type", types[".html"]);
   res.setHeader("Cache-Control", "no-store");
-  res.end(decorate(html, id, sites));
+  res.end(decorate(html, id, sites, path));
 }
 async function school(req, res, url, id) {
   const pathname = url.pathname;
@@ -87,6 +87,7 @@ async function school(req, res, url, id) {
               sites[id].replaceAll("/", "\\/"),
             ),
           id,
+          pathname,
         );
       } catch {
         res.destroy();
@@ -119,7 +120,7 @@ async function handle(id, req, res) {
   const file = resolve(dirs[id], name);
   const { size } = await stat(file);
   if (name.endsWith(".html"))
-    return page(res, await readFile(file, "utf8"), id);
+    return page(res, await readFile(file, "utf8"), id, url.pathname);
   let start = 0,
     end = size - 1;
   const match = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || "");

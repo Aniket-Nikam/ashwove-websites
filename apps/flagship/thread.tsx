@@ -12,38 +12,31 @@ export function Thread() {
 }
 const ids = ["work", "services", "studio"];
 let running: Animation[] = [];
-let recent = "",
-  last = 0;
+const seen = new Set<string>();
+let requested = "";
 export function arrive(el: HTMLElement | null, near: boolean) {
-  if (!el || !ids.includes(el.id)) return;
   running.forEach((a) => a.cancel());
   running = [];
-  recent = el.id;
-  last = performance.now();
+  requested = el?.id || "";
+  if (!el || !ids.includes(el.id)) return;
+  const revisit = near || seen.has(el.id);
+  seen.add(el.id);
   if (
     matchMedia("(prefers-reduced-motion:reduce)").matches ||
     document.documentElement.classList.contains("paused") ||
     !el.animate
   )
     return;
-  const duration = near ? 430 : 790;
+  const duration = revisit ? 380 : 760;
   const draw = el.querySelector("h2 .strand path");
-  const row = el.querySelector(".lead,.statement,.heading p");
   if (draw)
     running.push(
-      draw.animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], {
-        duration,
-        easing: "cubic-bezier(.25,.66,.28,1)",
-      }),
-    );
-  if (row && !near)
-    running.push(
-      row.animate(
-        [
-          { clipPath: "ellipse(22% 120% at 0 50%)" },
-          { clipPath: "ellipse(145% 160% at 0 50%)" },
-        ],
-        { duration: duration * 0.75, easing: "ease-out" },
+      draw.animate(
+        [{ strokeDashoffset: revisit ? 0.48 : 1 }, { strokeDashoffset: 0 }],
+        {
+          duration,
+          easing: "cubic-bezier(.25,.66,.28,1)",
+        },
       ),
     );
   const loop = el.querySelector(".route path");
@@ -63,6 +56,8 @@ export function watchSections() {
   const root = document.documentElement;
   let frame = 0,
     prev = "";
+  let lastY = scrollY,
+    reveal = false;
   function sync() {
     frame = 0;
     const id = location.pathname.startsWith("/work/")
@@ -80,8 +75,17 @@ export function watchSections() {
     const top = id
       ? document.getElementById(id)?.getBoundingClientRect().top
       : undefined;
+    const delta = scrollY - lastY;
+    if (Math.abs(delta) > 12) {
+      reveal = delta < 0;
+      lastY = scrollY;
+    }
     const dock =
-      scrollY > innerHeight * 0.6 && top !== undefined && Math.abs(top) < 18;
+      scrollY > innerHeight * 0.65 &&
+      top !== undefined &&
+      (reveal ||
+        Math.abs(top) < 64 ||
+        (root.hasAttribute("data-dock") && Math.abs(top) < 90));
     root.toggleAttribute("data-dock", dock);
 
     if (id !== prev) {
@@ -90,14 +94,11 @@ export function watchSections() {
           a.setAttribute("aria-current", "location");
         else a.removeAttribute("aria-current");
       });
-      if (
-        id &&
-        location.pathname === "/" &&
-        (recent !== id || performance.now() - last > 900)
-      )
+      if (id && location.pathname === "/" && requested !== id)
         arrive(document.getElementById(id), false);
       prev = id;
     }
+    requested = "";
   }
   const update = () => {
     if (!frame) frame = requestAnimationFrame(sync);

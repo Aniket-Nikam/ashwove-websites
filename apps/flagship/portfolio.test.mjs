@@ -1,6 +1,28 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { destinations, decorate } from "./portfolio.mjs";
+test("install entry before blocking styles only on demo landings", () => {
+  const sites = destinations({}, true);
+  const html = '<head><link rel="stylesheet" href="/theme.css"></head>';
+  for (const id of ["little-rill", "vellum", "frequency"]) {
+    const page = decorate(html, id, sites);
+    const start = page.indexOf("ashwove-arrival");
+    assert(start >= 0 && start < page.indexOf("theme.css"));
+    const inner = decorate(html, id, sites, "/about/");
+    assert(!inner.includes("ashwove-arrival"));
+    assert(inner.includes("ashwove-nav.js"));
+  }
+  assert(decorate(html, "vellum", sites).includes('href="/13020889.webp"'));
+});
+
+test("retain the garden preload and defer competing school artwork", () => {
+  const html = '<head><link rel="preload" href="https://school.invalid/assets/images/garden-stage.webp"><link rel="preload" href="/stream.svg"></head>';
+  const page = decorate(html, "little-rill", destinations({}, true));
+  assert(page.includes("garden-stage.webp"));
+  assert(page.includes("https://school.invalid/assets/images/giraffe-head.svg"));
+  assert(!page.includes("stream.svg"));
+});
+
 test("require four distinct HTTPS origins outside local mode", () => {
   const env = {
     ASHWOVE_STUDIO: "https://studio.invalid",

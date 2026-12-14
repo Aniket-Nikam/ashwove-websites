@@ -138,33 +138,21 @@
       rail.removeAttribute("aria-busy");
       return;
     }
-    const line = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-    line.setAttribute("viewBox", "0 0 1000 400");
-    line.setAttribute("preserveAspectRatio", "none");
-    line.setAttribute("aria-hidden", "true");
-    line.style.cssText =
-      "position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2147483640";
-    line.innerHTML =
-      '<path d="M-30 4 C340 14 700 420 600 200 S260 340 1050 90" pathLength="1" stroke-dasharray="1" fill="none" stroke="#eb1919" stroke-width="19"/>';
-    if (!line.firstChild.animate) {
+    const mark = rail.querySelector("#return path");
+    if (!mark?.animate) {
       rail.removeAttribute("aria-busy");
       return;
     }
-    root.append(line);
-    line.firstChild
-      .animate(
-        [
-          { strokeDashoffset: 1 },
-          { strokeDashoffset: 0 },
-          { strokeDashoffset: -1 },
-        ],
-        { duration: 870, easing: "ease-in-out" },
-      )
-      .finished.finally(() => {
-        line.remove();
-        rail.removeAttribute("aria-busy");
-      })
-      .catch(() => {});
+    const motion = mark.animate(
+      [
+        { strokeDasharray: "72", strokeDashoffset: "0" },
+        { strokeDasharray: "72", strokeDashoffset: "-144" },
+      ],
+      { duration: 460, easing: "ease-in-out" },
+    );
+    motion.finished
+      .catch(() => {})
+      .finally(() => rail.removeAttribute("aria-busy"));
   });
   window.addEventListener("pageshow", () => rail.removeAttribute("aria-busy"));
 })();
