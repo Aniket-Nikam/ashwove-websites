@@ -9,6 +9,8 @@ import {
 	type Kind,
 } from "./catalog";
 
+const packageIds = ["home", "starter", "pro", "advanced"];
+const sizeLabels = ["Homepage", "Up to 4", "Up to 8", "Up to 12"];
 const outcomes = [
 	"Send an enquiry",
 	"Follow a booking link",
@@ -26,7 +28,7 @@ const labels = {
 	business: "Business or organisation",
 	type: "What does your business do?",
 	url: "Current website address",
-	goal: "What should visitors be able to do?",
+	goal: "What should be easier for visitors?",
 	visual: "Colours, references or creative preferences",
 	integrations: "Which booking or customer tools do you already use?",
 	budget: "Budget range in USD",
@@ -56,7 +58,6 @@ export function Planner({
 		if (offers[id].kind === "Redesign") lastRedesign.current = id;
 	}, [id]);
 	const offer = offers[id],
-		existing = offer.kind !== "New website",
 		tools =
 			extras.some((n) => [1, 4, 7].includes(n)) || offer.includes.includes(4),
 		request = [
@@ -74,12 +75,7 @@ export function Planner({
 		cost.once + (offer.price ? " one-time" : "") + " · " + cost.monthly;
 	const fields = (keys: Field[]) =>
 		keys
-			.filter(
-				(k) =>
-					data[k]?.trim() &&
-					(k !== "url" || existing) &&
-					(k !== "integrations" || tools),
-			)
+			.filter((k) => data[k]?.trim() && (k !== "integrations" || tools))
 			.map((k) => labels[k] + " — " + data[k]?.trim());
 	const groups = [
 		[offer.kind, ...fields(["business", "type", "url", "goal"])],
@@ -203,14 +199,14 @@ export function Planner({
 			return;
 		}
 		select(
-			Object.keys(offers).find((key) => offers[key].kind === kind) || "new",
+			Object.keys(offers).find((key) => offers[key].kind === kind) || "starter",
 		);
 	}
 	return (
 		<section id="start">
 			<aside>
 				<h2>
-					Start <i>a project</i>
+					Plan your <i>redesign</i>
 				</h2>
 				<div aria-live="polite">
 					<strong>{offer.name}</strong>
@@ -265,22 +261,16 @@ export function Planner({
 				</h3>
 				{step === 0 && (
 					<>
-						{options("What are we working on?", kinds, offer.kind, (v) =>
+						{options("What needs work?", kinds, offer.kind, (v) =>
 							change(v as Kind),
 						)}
-						<p>
-							{offer.kind === "Redesign"
-								? "Choose a size on the next step. We’ve started with " +
-									offer.name +
-									"."
-								: offer.description}
-						</p>
-						<p>Only your goal is required. Nothing is sent to the studio.</p>
+
+						<p>Describe your existing site. Nothing is sent to the studio.</p>
 						<div className="pair">
 							{input("business")}
 							{input("type")}
 						</div>
-						{existing && input("url")}
+						{input("url")}
 						{input("goal")}
 					</>
 				)}
@@ -288,15 +278,10 @@ export function Planner({
 					<>
 						{offer.kind === "Redesign" &&
 							options(
-								"Which size fits your website?",
-								Object.values(offers)
-									.filter((o) => o.kind === "Redesign")
-									.map((o) => o.name),
-								offer.name,
-								(v) =>
-									select(
-										Object.keys(offers).find((k) => offers[k].name === v) || id,
-									),
+								"How many pages need work?",
+								sizeLabels,
+								sizeLabels[packageIds.indexOf(id)],
+								(v) => select(packageIds[sizeLabels.indexOf(v)]),
 							)}
 						<p className="scope">
 							{offer.description} {cost.once}
@@ -312,53 +297,64 @@ export function Planner({
 							look,
 							choose,
 						)}
-						{input("visual")}
-						{options(
-							"Who will change the text and pictures?",
-							[
-								"Our team will update the site",
-								"We’ll ask the studio",
-								"Advise me",
-							],
-							cms,
-							edit,
-						)}
-						<fieldset>
-							<legend>What should people be able to do?</legend>
-							<p>
-								Included items are already covered. Select anything else for a
-								separate quote. You can leave this open if you’re unsure.
-							</p>
-							{features.map((f, n) =>
-								n === 2 ? null : (
-									<button
-										key={f}
-										type="button"
-										disabled={offer.includes.includes(n)}
-										aria-pressed={
-											extras.includes(n) || offer.includes.includes(n)
-										}
-										onClick={() =>
-											pick(
-												extras.includes(n)
-													? extras.filter((x) => x !== n)
-													: [...extras, n],
-											)
-										}
-									>
-										{outcomes[n]}
-										{offer.includes.includes(n) ? " · included" : " + quote"}
-									</button>
-								),
+						<details>
+							<summary>Style notes & references</summary>
+							{input("visual")}
+						</details>
+						<details className="needs">
+							<summary>
+								Editing, bookings & other features{" "}
+								{cost.quote.length > 0
+									? "(" + cost.quote.length + " to quote)"
+									: ""}
+							</summary>
+							{options(
+								"Who will change the text and pictures?",
+								[
+									"Our team will update the site",
+									"We’ll ask the studio",
+									"Advise me",
+								],
+								cms,
+								edit,
 							)}
-						</fieldset>
-						{extras.includes(7) && (
-							<p>
-								Connecting other systems needs a feasibility check and separate
-								pricing. For a redesign, we’ll review the Advanced scope.
-							</p>
-						)}
-						{tools && input("integrations")}
+							<fieldset>
+								<legend>What should people be able to do?</legend>
+								<p>
+									These options need a separate quote. Leave them blank if
+									unsure.
+								</p>
+								{features.map((f, n) =>
+									n === 2 || offer.includes.includes(n) ? null : (
+										<button
+											key={f}
+											type="button"
+											aria-pressed={
+												extras.includes(n) || offer.includes.includes(n)
+											}
+											onClick={() =>
+												pick(
+													extras.includes(n)
+														? extras.filter((x) => x !== n)
+														: [...extras, n],
+												)
+											}
+										>
+											{outcomes[n]}
+											{" + quote"}
+										</button>
+									),
+								)}
+							</fieldset>
+							{extras.includes(7) && (
+								<p>
+									Connecting other systems needs a feasibility check and
+									separate pricing. For a redesign, we’ll review the Advanced
+									scope.
+								</p>
+							)}
+							{tools && input("integrations")}
+						</details>
 						<fieldset>
 							<legend>After launch</legend>
 							<button
@@ -368,7 +364,10 @@ export function Planner({
 							>
 								{care.name} · {money(care.price)}/month
 							</button>
-							<p>{care.terms}</p>
+							<details>
+								<summary>What does Care include?</summary>
+								<p>{care.terms}</p>
+							</details>
 						</fieldset>
 					</>
 				)}

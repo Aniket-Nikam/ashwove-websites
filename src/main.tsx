@@ -1,16 +1,18 @@
+import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import "@fontsource/italiana/latin.css";
 import { Wordmark } from "./Brand";
 import "@fontsource-variable/dm-sans/index.css";
 import "./style.css";
-import { Thread } from "./Thread";
+import { Folio } from "./Folio";
 import { useState, useLayoutEffect, useEffect, useRef } from "react";
-import { Work, Viewer, study } from "./Work";
+import { Work, Viewer, getStudy, projects } from "./Work";
 import { Studio } from "./Studio";
 import { Planner } from "./Planner";
 import "./work.css";
 import "./studio.css";
 function Header() {
+	const study = getStudy();
 	const [active, set] = useState("");
 	const [solid, fill] = useState(!!study);
 	const menu = useRef<HTMLDetailsElement>(null);
@@ -50,7 +52,7 @@ function Header() {
 			removeEventListener("click", close);
 			removeEventListener("keydown", closeMenu);
 		};
-	}, []);
+	}, [study]);
 	const links = (
 		<nav>
 			{Object.entries({
@@ -88,86 +90,105 @@ function Header() {
 		</header>
 	);
 }
-function Opening() {
-	return (
-		<div className="lead">
-			<section className="hero">
-				<Thread />
-				<div className="title">
-					<h1>
-						<Wordmark />
-						<span>Studio</span>
-					</h1>
-					<p>
-						Independent web design
-						<br />& development studio.
-					</p>
-				</div>
-				<p className="unwind">
-					Selected work
-					<br />
-					<i>Three studio concepts</i>
-				</p>
-				<a className="scroll" href="#work">
-					Selected work
-				</a>
-			</section>
-		</div>
-	);
-}
-
-function Home() {
+function Home({ visible }: { visible: boolean }) {
 	const [id, select] = useState("starter");
 	return (
-		<main>
-			<Opening />
-			<Work />
+		<main hidden={!visible}>
+			{visible && (
+				<>
+					<Folio />
+					<Work />
+				</>
+			)}
 			<Studio select={select} />
 			<Planner id={id} select={select} />
 		</main>
 	);
 }
 function App() {
+	const [route, setRoute] = useState(location.pathname);
+	const study = getStudy();
+	useEffect(() => {
+		function sync() {
+			flushSync(() => setRoute(location.pathname));
+		}
+		function visit(e: MouseEvent) {
+			if (
+				e.defaultPrevented ||
+				e.button ||
+				e.ctrlKey ||
+				e.shiftKey ||
+				e.metaKey ||
+				e.altKey ||
+				!(e.target instanceof Element)
+			)
+				return;
+			const a = e.target.closest("a");
+			if (
+				!a ||
+				a.origin !== location.origin ||
+				a.target ||
+				a.pathname === location.pathname ||
+				a.hasAttribute("download")
+			)
+				return;
+			e.preventDefault();
+			history.pushState(null, "", a.href);
+			sync();
+		}
+		addEventListener("click", visit);
+		addEventListener("popstate", sync);
+		return () => {
+			removeEventListener("click", visit);
+			removeEventListener("popstate", sync);
+		};
+	}, []);
 	useLayoutEffect(() => {
-		if (study) document.title = study.name + " — Ashwove Studio";
+		document.title =
+			route !== "/" && study
+				? study.name + " — Ashwove Studio"
+				: "Ashwove Studio — Website redesign";
 		const target = document.getElementById(location.hash.slice(1));
 		if (target) target.scrollIntoView();
-	}, []);
+		else scrollTo(0, 0);
+		const heading = study
+			? document.querySelector<HTMLElement>(".study h1")
+			: target?.querySelector<HTMLElement>("h2");
+		if (heading && !location.hash.startsWith("#explore-")) {
+			heading.tabIndex = -1;
+			heading.focus({ preventScroll: true });
+		}
+	}, [route, study]);
 	return (
 		<>
-			<Header />
+			<Header key={"header" + route} />
+			<Home visible={route === "/"} />
 			{study ? (
-				<Work />
-			) : location.pathname === "/" ? (
-				<Home />
-			) : (
+				<Work key={route} />
+			) : route === "/" ? null : (
 				<main className="paper">
 					<h2>Page unavailable</h2>
 					<a href="/">Return to Ashwove →</a>
 				</main>
 			)}
 			<footer>
-				<div className="selvedge" aria-hidden="true">
-					<svg
-						aria-hidden="true"
-						viewBox="0 0 800 200"
-						preserveAspectRatio="none"
-					>
-						{Array.from({ length: 48 }, (_, n) => (
-							<path
-								key={String(n)}
-								d={`M-5 ${120 + n * 1.6} C${200 + n * 3} ${190 - n * 3} 440 ${-18 + n * 4} 560 ${105 - n} S710 ${160 - n * 2} 810 ${40 + n * 2}`}
-							/>
-						))}
-					</svg>
+				<div className="endpapers">
+					{projects.map((p, i) => (
+						<a href={"/#" + p.id} key={p.id}>
+							<img src={"/art/" + p.detail + ".webp"} loading="lazy" alt="" />
+							<span>
+								0{i + 1}　{p.name}
+							</span>
+						</a>
+					))}
 				</div>
 				<Wordmark />
 				<a className="cta" href="/#start">
-					Plan a website
+					Plan a redesign
 				</a>
 				<a href="#root">Top ↑</a>
 			</footer>
-			<Viewer />
+			<Viewer key={"viewer" + route} />
 		</>
 	);
 }

@@ -32,6 +32,21 @@
 				await new Promise((resolve) =>
 					document.addEventListener("gardenready", resolve, { once: true }),
 				);
+			// The external page keeps its packaging animation. Here the live deck is the shared anchor.
+			if (location.port === "4313")
+				for (const a of document.getAnimations()) {
+					if (
+						[
+							"open-case",
+							"present",
+							"rock",
+							"slip",
+							"draw-out",
+							"register",
+						].includes(a.animationName)
+					)
+						a.finish();
+				}
 			const critical = Array.from(document.images).filter((img) => {
 				const b = img.getBoundingClientRect();
 				return (
@@ -51,11 +66,28 @@
 				requestAnimationFrame(() => requestAnimationFrame(resolve)),
 			);
 			const { x, y, width, height } = anchor.getBoundingClientRect();
+			if (!width || !height) return send("ash-failed");
 			send("ash-ready", [x, y, width, height]);
+			let timer;
+			const measure = () => {
+				clearTimeout(timer);
+				timer = setTimeout(() => {
+					const b = anchor.getBoundingClientRect();
+					send(
+						"ash-bounds",
+						b.width && b.bottom > 0 && b.top < innerHeight
+							? [b.x, b.y, b.width, b.height]
+							: [0, 0, innerWidth, innerHeight],
+					);
+				}, 85);
+			};
+			addEventListener("resize", measure);
+			addEventListener("scroll", measure);
+			measure();
 		} catch {
 			send("ash-failed");
 		}
 	}
-	if (document.readyState === "complete") prepare();
-	else addEventListener("load", prepare, { once: true });
+	if (document.readyState !== "loading") prepare();
+	else addEventListener("DOMContentLoaded", prepare, { once: true });
 })();

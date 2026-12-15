@@ -1,4 +1,4 @@
-export const kinds = ["Redesign", "New website", "Improvements"] as const;
+export const kinds = ["Redesign", "Improvements"] as const;
 export type Kind = (typeof kinds)[number];
 export const features = [
 	"Enquiry form",
@@ -64,20 +64,12 @@ export const offers: Record<string, Offer> = {
 			"Applicable Professional features, individually scoped advanced interactions, CMS or API review, enhanced search preservation and research, integration documentation and tested deployment with rollback. Feasibility review and a written quote required.",
 		includes: professional,
 	},
-	new: {
-		name: "Bespoke website",
-		kind: "New website",
-		model: "quote",
-		description: "Build a first site around your audience and goals.",
-		terms:
-			"We define the visual direction, responsive pages, interactions and business features with you. Deliverables and cost follow discovery.",
-		includes: [],
-	},
 	repair: {
-		name: "Repairs & improvements",
+		name: "Focused improvements",
 		kind: "Improvements",
 		model: "quote",
-		description: "For a working site with a specific problem.",
+		description:
+			"Redesign one part of your website, such as a booking journey.",
 		terms:
 			"Describe the affected page or workflow. We review compatibility, agree the repair and define how to test it before quoting.",
 		includes: [],

@@ -12,16 +12,17 @@ try {
 	await p.goto(url);
 	await p.waitForSelector("[role=alert]");
 	await p.unroute("**/assets/*.js");
+	await p.route("**/art/l/garden-desktop.webp", (r) => r.abort());
 	await p.goto(url + "?retry#little-rill");
 	assert.equal(await p.locator("input[type=range]").count(), 0);
 	assert.equal(await p.locator("meta[name=description]").count(), 1);
 	assert.doesNotMatch(await p.locator("body").innerText(), /enable JavaScript/);
 	console.log("fallback, script failure, metadata");
-	await p.route("**/art/l/stories.webp", (r) => r.abort());
+
 	await p.locator("#little-rill .action").click();
 	await p.waitForSelector(".failure");
 	assert.equal(await p.locator(".return").count(), 0);
-	await p.unroute("**/art/l/stories.webp");
+	await p.unroute("**/art/l/garden-desktop.webp");
 	await p.getByText("Retry", { exact: true }).click();
 	await p.waitForSelector("dialog[data-state=open]");
 	await p.locator(".return").click();
@@ -69,10 +70,10 @@ try {
 	);
 	await p.fill("#goal", "Book a visit");
 	await p.getByText("Continue →").click();
-	await p.getByText("Professional", { exact: true }).last().click();
+	await p.getByText("Up to 8", { exact: true }).last().click();
 	await p.getByText("← Back").click();
-	await p.getByText("New website", { exact: true }).click();
-	assert.equal(await p.locator("#url").count(), 0);
+	await p.getByText("Improvements", { exact: true }).click();
+	assert.equal(await p.locator("#url").count(), 1);
 	await p.getByText("Redesign", { exact: true }).click();
 	await p.getByText("Continue →").click();
 	assert.match(await p.locator(".scope").innerText(), /999/);

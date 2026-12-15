@@ -9,7 +9,13 @@ for (const [width, height] of [
 	});
 	await p.goto("http://127.0.0.1:4310");
 	await p.waitForTimeout(650);
-	for (const y of [0, 300, 600]) {
+	for (const y of [
+		0,
+		300,
+		600,
+		Math.round(height * 0.84),
+		Math.round(height * 0.87),
+	]) {
 		await p.evaluate((y) => scrollTo(0, y), y);
 		await p.waitForTimeout(160);
 		await p.screenshot({ path: "review/" + width + "-" + y + ".png" });

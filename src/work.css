@@ -45,7 +45,7 @@ p {
 	margin-top: 35px;
 }
 .frequency {
-	background: #cfcec7;
+	background: #062e2b;
 	color: #211913;
 	flex-direction: row-reverse;
 }
@@ -86,7 +86,7 @@ p {
 	letter-spacing: -0.08em;
 }
 .vellum {
-	background: #e5dcd6;
+	background: #b8dcfa;
 	color: #5b1321;
 	gap: 9vw;
 }
@@ -188,83 +188,21 @@ dialog::backdrop {
 	background: transparent;
 }
 
-.aperture,
-.piece {
+.aperture {
 	position: absolute;
 	inset: 0;
 	visibility: hidden;
-}
-.aperture {
 	background: var(--floor);
 	overflow: hidden;
 }
-.piece {
-	pointer-events: none;
-	z-index: 2;
-}
-
 dialog {
 	--floor: #f0ede6;
-}
-dialog[data-project="frequency"] .piece {
-	height: calc(50% + 1px);
-	background:
-		repeating-linear-gradient(0deg, #ffffff0a 0 1px, transparent 1px 4px),
-		linear-gradient(#868882, #c7c6bf 85%, #aaa9a2);
-	border-bottom: 4px solid #262624;
-}
-dialog[data-project="frequency"] .piece:nth-child(2) {
-	top: 50%;
-	background: #31322f;
-	border-top: 4px solid #f4652d;
-}
-dialog[data-project="frequency"] .piece:first-child:after {
-	content: "";
-	position: absolute;
-	bottom: 22px;
-	left: 42%;
-	width: 16%;
-	height: 14px;
-	background: repeating-linear-gradient(
-		90deg,
-		#292927 0 2px,
-		transparent 2px 6px
-	);
 }
 dialog[data-project="vellum"] {
 	--floor: #d3e3f5;
 }
-dialog[data-project="vellum"] .piece {
-	inset: -29% -29%;
-	border-radius: 50% / 35%;
-	background: linear-gradient(
-		113deg,
-		#a4b4c3 17%,
-		#f9ebe0 39%,
-		white 40%,
-		#d7ccd0 44%,
-		#e7e1de 45%,
-		#b2c2d1 72%
-	);
-	box-shadow:
-		0 0 0 3px #f9f6ee,
-		0 0 0 9px #ad9191;
-}
 dialog[data-project="little-rill"] {
 	--floor: #fff8e6;
-}
-dialog[data-project="little-rill"] .piece {
-	inset: -18% -6%;
-	border-radius: 55% 45% 58% 42% / 14% 15% 12% 12%;
-	overflow: hidden;
-	background: #fff8de;
-	box-shadow:
-		0 0 0 12px #fff8de,
-		0 0 0 20px #91ac6a;
-}
-.piece img {
-	height: 100%;
-	object-fit: cover;
 }
 .waiting {
 	position: absolute;
@@ -606,32 +544,6 @@ dialog .bar span {
 	font-size: 11px;
 	padding-block: 4px;
 }
-#work {
-	background: #cfcec7;
-}
-#work .vellum {
-	border-radius: 50% 50% 0 0 / 6vw 6vw 0 0;
-}
-#work .little-rill {
-	border: clamp(10px, 2vw, 36px) solid var(--paper);
-	border-radius: 12vw 2vw 12vw 2vw;
-	box-shadow: 0 -12vw #e5dcd6;
-}
-#work .little-rill .caption {
-	margin-top: 2vw;
-}
-#work .vellum {
-	padding-bottom: max(14vw, 100px);
-}
-#work .frequency {
-	padding-bottom: max(9vw, 100px);
-}
-#work {
-	background: linear-gradient(#cfcec7 0 50%, var(--paper) 50% 100%);
-}
-#work .little-rill {
-	outline: 1px solid var(--paper);
-}
 .study .project {
 	border-bottom: 10px solid var(--paper);
 }
@@ -644,5 +556,32 @@ dialog .bar span {
 	}
 	.caption .actions a {
 		min-height: 44px;
+	}
+}
+
+dialog .waiting {
+	font-size: 13px;
+	background: var(--night);
+	color: white;
+	animation: announce 0.25s 0.42s both;
+}
+@keyframes announce {
+	from {
+		opacity: 0;
+		transform: translate(-50%, 10px);
+	}
+	to {
+		opacity: 1;
+		transform: translate(-50%, 0);
+	}
+}
+body:has(dialog[data-state="loading"])
+	.project:has(.action:focus)
+	.action:after {
+	animation: spin 0.7s infinite linear;
+}
+@keyframes spin {
+	to {
+		transform: rotate(360deg);
 	}
 }

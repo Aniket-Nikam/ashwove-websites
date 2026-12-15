@@ -48,6 +48,7 @@ try {
 	assert.ok(await p.locator("#goal:invalid").count());
 	await p.fill("#goal", "Look up opening hours");
 	await p.getByText("Continue →").click();
+	await p.locator(".needs summary").click();
 	await p.getByText("Connect customer records or other tools + quote").click();
 	await p.fill("#integrations", "Calendar");
 	await p.getByText("← Back").click();

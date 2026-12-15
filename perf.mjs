@@ -61,6 +61,7 @@ await p.evaluate(() => {
 await p.fill("#goal", "Plan a school visit");
 await p.getByText("Continue →").click();
 await p.getByText("Playful", { exact: true }).click();
+await p.locator(".needs summary").click();
 for (const label of [
 	"Extra pages + quote",
 	"Optional Care · $59/month",

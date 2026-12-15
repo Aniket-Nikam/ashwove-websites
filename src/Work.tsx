@@ -62,12 +62,12 @@ export const projects = [
 		tech: "A native PHP theme, WordPress blocks, MariaDB, CSS and JavaScript. A portrait garden keeps the stream and children in frame on phones. Island navigation gives parents a direct route through the story.",
 	},
 ];
-export const study = projects.find(
-	(p) => location.pathname === "/work/" + p.id,
-);
+export const getStudy = () =>
+	projects.find((p) => location.pathname === "/work/" + p.id);
 type Project = (typeof projects)[number];
 const art = (name: string) => "/art/" + name + ".webp";
 function Artwork({ p }: { p: Project }) {
+	const study = getStudy();
 	return (
 		<div className="art">
 			<picture>
@@ -98,11 +98,15 @@ function Artwork({ p }: { p: Project }) {
 	);
 }
 function Presentation({ p }: { p: Project }) {
+	const study = getStudy();
 	return (
 		<article className={"project " + p.id} id={p.id}>
 			<Artwork p={p} />
 			<div className="caption">
-				<span>{p.type}　/　Studio concept</span>
+				<span className="index">
+					<b>0{projects.indexOf(p) + 1}</b>
+					{p.type}　/　Studio concept
+				</span>
 				{study ? <h1>{p.name}</h1> : <h2>{p.name}</h2>}
 				<p>{study ? p.goal : p.intro}</p>
 				<div className="actions">
@@ -121,6 +125,7 @@ function Presentation({ p }: { p: Project }) {
 	);
 }
 export function Work() {
+	const study = getStudy();
 	useEffect(() => {
 		const nodes = Array.from(
 			document.querySelectorAll<HTMLElement>(".project"),
@@ -196,7 +201,8 @@ export function Work() {
 }
 const current = () =>
 	projects.find(
-		(p) => location.hash === "#explore-" + p.id && (!study || p === study),
+		(p) =>
+			location.hash === "#explore-" + p.id && (!getStudy() || p === getStudy()),
 	);
 export function Viewer() {
 	const [project, set] = useState(current);
@@ -255,6 +261,7 @@ function Portal({ p, done }: { p: Project; done: () => void }) {
 						portrait.srcset = retryUrl.href;
 					else item.src = retryUrl.href;
 				}
+		if (source.hasAttribute("data-closed")) source.scrollIntoView();
 		const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 		let active: ReturnType<typeof choreograph> | undefined;
 		let byHistory = false;
@@ -264,7 +271,7 @@ function Portal({ p, done }: { p: Project; done: () => void }) {
 			closing = false,
 			opened = false,
 			loaded = false,
-			ok = false;
+			ok = i === 2;
 		const abort = new AbortController();
 		function restoreIfOutside() {
 			const action = source?.querySelector(".action")?.getBoundingClientRect();
@@ -281,6 +288,7 @@ function Portal({ p, done }: { p: Project; done: () => void }) {
 			}
 		}
 		let generation = 0;
+		let landmark = [0, 0, innerWidth, innerHeight];
 		function show(live: boolean) {
 			if (!live) restoreIfOutside();
 			if (frame) frame.style.visibility = live ? "visible" : "hidden";
@@ -294,8 +302,11 @@ function Portal({ p, done }: { p: Project; done: () => void }) {
 				return;
 			}
 			try {
-				active = choreograph(dialog, i, reverse, swap);
+				if (!frame || !source) return;
+				show(true);
+				active = choreograph(frame, source, i, landmark, reverse);
 				await active.finished;
+				if (key === generation && !dead) swap();
 			} catch {
 				if (key === generation && !dead) swap();
 			} finally {
@@ -315,6 +326,15 @@ function Portal({ p, done }: { p: Project; done: () => void }) {
 		function receive(e: MessageEvent) {
 			if (e.source !== child?.contentWindow || e.origin !== new URL(url).origin)
 				return;
+			if (
+				e.data?.type === "ash-bounds" &&
+				Array.isArray(e.data.rect) &&
+				e.data.rect.length === 4 &&
+				e.data.rect.every(Number.isFinite)
+			) {
+				landmark = e.data.rect;
+				return;
+			}
 			if (e.data?.type === "ash-return") {
 				close.current();
 				return;
@@ -331,15 +351,10 @@ function Portal({ p, done }: { p: Project; done: () => void }) {
 				!r.every(Number.isFinite)
 			)
 				return;
-			Promise.all([
-				...Array.from(source?.querySelectorAll("img") || [], (el) =>
-					el.decode(),
-				),
-				...Array.from(
-					dialog?.querySelectorAll<HTMLImageElement>(".piece img") || [],
-					(el) => el.decode(),
-				),
-			])
+			landmark = r;
+			Promise.all(
+				Array.from(source?.querySelectorAll("img") || [], (el) => el.decode()),
+			)
 				.then(() => {
 					loaded = true;
 					ready();
@@ -353,13 +368,14 @@ function Portal({ p, done }: { p: Project; done: () => void }) {
 		addEventListener("message", receive);
 		addEventListener("ash-history-exit", back);
 		child.src = url;
-		fetch("/ready/" + i + "?attempt=" + attempt, { signal: abort.signal })
-			.then((r) => {
-				if (!r.ok) return fail();
-				ok = true;
-				ready();
-			})
-			.catch(fail);
+		if (i !== 2)
+			fetch("/ready/" + i + "?attempt=" + attempt, { signal: abort.signal })
+				.then((r) => {
+					if (!r.ok) return fail();
+					ok = true;
+					ready();
+				})
+				.catch(fail);
 		close.current = () => {
 			if (closing) return;
 			closing = true;
@@ -383,7 +399,22 @@ function Portal({ p, done }: { p: Project; done: () => void }) {
 			)
 				return finish();
 			status("leaving");
-			play(true).then(finish);
+			if (active?.playing()) {
+				generation++;
+				const interrupted = active;
+				interrupted
+					.rewind()
+					.then(() => {
+						if (!dead) {
+							show(false);
+							interrupted.clear();
+							finish();
+						}
+					})
+					.catch(() => {
+						if (!dead) finish();
+					});
+			} else play(true).then(finish);
 		};
 		return () => {
 			dead = true;
@@ -408,10 +439,6 @@ function Portal({ p, done }: { p: Project; done: () => void }) {
 			data-state={state}
 			data-project={p.id}
 		>
-			<div className="piece" aria-hidden="true">
-				{i === 2 && <img key={attempt} src={art("l/stories")} alt="" />}
-			</div>
-			{i === 0 && <div className="piece" aria-hidden="true" />}
 			<div className="aperture" key={attempt}>
 				<iframe title={p.name} inert={state !== "open"} />
 			</div>
@@ -431,7 +458,9 @@ function Portal({ p, done }: { p: Project; done: () => void }) {
 			{(state === "loading" || state === "error") && (
 				<div className="waiting">
 					<span role="status">
-						{state === "loading" ? "Opening " + p.name : "Preview unavailable"}
+						{state === "loading"
+							? "Preparing " + p.name
+							: "Preview unavailable"}
 					</span>
 					<button type="button" onClick={() => close.current()}>
 						Cancel

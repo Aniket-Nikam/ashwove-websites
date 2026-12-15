@@ -104,6 +104,7 @@ try {
 			await p.fill("#url", "https://example.org");
 			await click("Continue →");
 			await click("Expressive");
+			await p.locator(".needs summary").click();
 			await click("Our team will update the site");
 			await click("Extra pages + quote");
 			await click("Optional Care · $59/month");
@@ -138,8 +139,8 @@ try {
 			await click("Update review →");
 			assert.match(await p.locator(".sheet").innerText(), /June/);
 			await click("Edit from the beginning");
-			await click("New website");
-			assert.equal(await p.locator("#url").count(), 0);
+			await click("Improvements");
+			assert.equal(await p.inputValue("#url"), "https://example.org");
 			await click("Redesign");
 			assert.equal(await p.inputValue("#business"), "Juniper School");
 			console.log(width, "brief passed");

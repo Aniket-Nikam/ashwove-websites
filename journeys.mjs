@@ -22,7 +22,7 @@ try {
 				const wait = p.waitForFunction(
 					(s) =>
 						document.querySelector("dialog")?.dataset.state === s &&
-						document.querySelector(".piece").getAnimations().length > 0,
+						document.querySelector(".aperture").getAnimations().length > 0,
 					state,
 				);
 				if (direction === "in") await act.click();
@@ -31,7 +31,7 @@ try {
 				await wait;
 				const frames = await p.evaluate(async (s) => {
 					const d = document.querySelector("dialog"),
-						a = d.querySelector(".piece");
+						a = d.querySelector(".aperture");
 					const clips = new Set(),
 						times = [];
 					let last;
@@ -43,8 +43,13 @@ try {
 						if (d.isConnected && d.dataset.state === s) {
 							const visible = getComputedStyle(
 								d.querySelector(".aperture"),
-							).visibility;
-							if (sequence.at(-1) !== visible) sequence.push(visible);
+							).opacity;
+							const phase =
+								getComputedStyle(a).visibility === "visible" &&
+								Number(visible) > 0.5
+									? "visible"
+									: "hidden";
+							if (sequence.at(-1) !== phase) sequence.push(phase);
 							if (d.querySelector(".bar")) throw new Error("Premature dock");
 						}
 						clips.add(getComputedStyle(a).transform);

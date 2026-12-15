@@ -1,6 +1,25 @@
 # Ashwove Next
 
-## Current review · 15 December 2026 · Gallery and brief
+## Current review · 15 December 2026 · The fold
+
+An owner deciding whether to redesign an existing website can open three working studies before planning changes. A three-part folded print is both the index and the first exhibit. It carries the images from close crops into functional pages. Type pairs an italic editorial line with DM Sans. Deep green, yellow-green and sky blue distinguish navigation, action and working space. The three details return as indexed links at the end. The earlier canvas and manual controls have no role in the current bundle.
+
+### Evidence and decisions
+
+- The design engineering index’s object-as-information principle (Record Shelf) suggested making each physical face a working link. The whole-object and detail study (AirPods) supplied the idea of matching a close crop to the working object. We used the studio’s original images and browser transforms without a model, film texture or new dependency. The founder rejected a decorative wave, so scroll changes what can be seen and reached.
+- Before changing the viewer or commercial sections, node first.mjs captured the opening through the first project at 1440 and 390. The initial test exposed a duplicate cassette. Folio.tsx now measures the rotated print and switches at the end of the fold. Keyboard and reverse scrolling, direct case navigation and draft preservation were tested by node folio.mjs at 1440, 390 and 320. Reduced motion shows both the static index and the first article.
+- Frame inspection of Gallery around 17.75 seconds placed the cream frame between the restored VELLUM article and its case study. Full document navigation was replaced with same-document history and direct URL support. Tests confirmed the same performance time origin and retained form input. The Portrait capture also showed the Little Rill wait. The local adapter now prepares at DOM readiness, checks the garden, visible images and fonts, and skips a duplicate WordPress request. The loading state can still appear on slow loads.
+- The mechanical doors, metallic wipe and illustrated screen were removed. The viewer translates and crops the live page using bounds reported by the embedded deck, mirror or paper theatre. Coordination happens across origins. This is an approximate visual alignment between separate documents. The embedded FREQUENCY intro settles before measuring the player. Direct standalone pages retain their original opening. Inside a preview, navigating away from its hero or changing the viewport can reduce alignment precision on return. No standalone source edits.
+- Revenue-HQ/BUSINESS.md and SERVICE-CATALOG.md govern existing-site page limits and prices. The brief now offers a redesign or a focused improvement. It defers optional style and feature questions and separates quoted work and monthly Care. No new builds, advertising or standalone marketing services are offered. The brief stays in memory with print and file download. No production enquiry receiver or verified receipt is available.
+- The local review/index.html links the Fold and Fold-mobile walkthroughs and intermediate evidence. Generate stills with first.mjs and verify.mjs, record with node walk.mjs and node walk.mjs --mobile, transcode the WebM files to H.264 MP4 and run node evidence.mjs. The earlier review notes below are historical checkpoints only.
+
+### Checks
+
+Build, TypeScript and six pricing and scope tests passed. Lint completed with 58 warnings and 45 informational notices. Chromium checked 1440 × 900, 1024 × 768, 768 × 1024, 390 × 844 and 320 × 844. Desktop and 390 included all six directions, case studies, selection, validation, editing and download. Other checks covered failure and retry, double activation, resize, keyboard, history, interruption and reduced motion. Standalone checks verified elapsed playback, Poppy Silk, appointment navigation and the expected 422 for an incomplete synthetic visit. Four repeat visits used 3.68 to 3.73 MB of JavaScript heap after forced collection.
+
+At 1440 × 900 the scripted opening, work, reverse and planner samples measured 16.7 ms median and 16.7–16.8 ms P95. One startup task took 141 ms. In an isolated 1280 × 800 Chromium run at scale 0.75, all 12 cold and warm directions passed with 26–50 sampled transforms each. The highest P95 intervals were 66.6 ms for FREQUENCY, 66.7 ms for VELLUM and 33.4 ms for Little Rill. Live previews can stutter, especially on entry. Physical devices, other engines, independent accessibility review and Hydrogen QA remain outstanding. Production hosting, release rights, contact handling, privacy and payment readiness still need confirmation. No public deployment.
+
+## Prior review · 15 December 2026 · Gallery and brief
 
 Run npm ci, npm run build and npm run preview. Local dependencies and paths are documented below. This revision supersedes the earlier design and measurement notes. No standalone source was modified.
 

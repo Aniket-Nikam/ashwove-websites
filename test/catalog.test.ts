@@ -8,7 +8,6 @@ test("catalogue baseline", () =>
 		"$999",
 		"From $1,299",
 		"Custom quote",
-		"Custom quote",
 	]));
 test("standard features never charged twice", () => {
 	for (const key of Object.keys(offers))
@@ -22,8 +21,15 @@ test("separate care and unpriced extras", () =>
 		review: true,
 	}));
 test("custom work needs a quote even with no extras", () => {
-	for (const key of ["advanced", "new", "repair"])
+	for (const key of ["advanced", "repair"])
 		assert.ok(calculate(key, [], false).review);
 });
 test("additional requirements flag manual review", () =>
 	assert.ok(calculate("home", [], false, true).review));
+
+test("existing sites only", () =>
+	assert.ok(
+		Object.values(offers).every((o) =>
+			["Improvements", "Redesign"].includes(o.kind),
+		),
+	));

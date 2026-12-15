@@ -17,7 +17,8 @@ async function scroll(selector, duration = 1200) {
 		async ([selector, duration]) => {
 			const y = scrollY,
 				dist =
-					document.querySelector(selector).getBoundingClientRect().top - 78;
+					document.querySelector(selector).getBoundingClientRect().top -
+					(selector === "#frequency" ? 0 : 78);
 			const t = performance.now();
 			while (performance.now() - t < duration) {
 				const time = await new Promise(requestAnimationFrame);
@@ -36,10 +37,10 @@ async function scroll(selector, duration = 1200) {
 }
 try {
 	await p.goto("http://127.0.0.1:4310");
-	await wait(mobile ? 920 : 1600);
+	await wait(mobile ? 1050 : 1700);
 	await p.mouse.move(1030, 240, { steps: 20 });
 	for (const id of ["frequency", "vellum", "little-rill"]) {
-		await scroll("#" + id, id === "frequency" ? 3100 : 1400);
+		await scroll("#" + id, id === "frequency" ? 2450 : 1400);
 		await p.locator("#" + id + " .action").click();
 		await p.waitForSelector("dialog[data-state=open]");
 		await wait(mobile ? 780 : 1300);
@@ -73,9 +74,10 @@ try {
 	await click("Continue →");
 	await wait(850);
 	await click("Playful");
+	await p.locator(".needs summary").click();
 	await click("Our team will update the site");
 	await wait(500);
-	await scroll("form fieldset:nth-of-type(4)", 700);
+	await scroll("form .needs fieldset:last-of-type", 700);
 	await click("Extra pages + quote");
 	await wait(520);
 	await click("Optional Care · $59/month");
@@ -97,5 +99,5 @@ try {
 	const file = await p.video().path();
 	await ctx.close();
 	await browser.close();
-	await rename(file, mobile ? "review/Portrait.webm" : "review/Gallery.webm");
+	await rename(file, mobile ? "review/Fold-mobile.webm" : "review/Fold.webm");
 }

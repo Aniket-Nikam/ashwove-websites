@@ -26,9 +26,8 @@ export function Studio({ select }: { select: (id: string) => void }) {
 					Services <i>& pricing</i>
 				</h2>
 				<p>
-					Introductory fees in USD. Compare one-time redesigns below or bring us
-					a new build or a repair. Only the items named in your agreement are
-					included.
+					Choose how much of your existing website to redesign. We keep working
+					pages and links in place. Introductory fees are in USD.
 				</p>
 				{Object.entries(offers).map(([id, o]) => (
 					<details key={id}>
@@ -80,42 +79,43 @@ export function Studio({ select }: { select: (id: string) => void }) {
 					Inside <i>Ashwove</i>
 				</h2>
 				<p>
-					We’re an independent, founder-led website studio. We start by asking
-					what a visitor needs to feel confident doing. For a parent, that might
-					mean seeing a school day unfold before planning a visit. For a
-					listener, it might mean hearing the product.
+					We’re an independent redesign studio. We start by asking what a
+					visitor needs to feel confident doing. For a parent, that might mean
+					seeing a school day unfold before planning a visit. For a listener, it
+					might mean hearing the product.
 				</p>
 				<div className="method">
 					<div className="loom">
 						<span aria-hidden="true">0{phase + 1} / 05</span>
-						<svg viewBox="0 0 420 250" aria-hidden="true">
-							{Array.from({ length: 56 }, (_, i) => {
-								const u = i / 55,
-									y = 25 + u * 200;
-								const stages = [
+						<figure className="proof">
+							<img
+								key={phase}
+								src={
+									"/art/" +
 									[
-										34 + 110 * Math.abs(Math.sin(i * 0.65)),
-										100 * Math.sin(i * 0.8),
-										y,
-										150 + 50 * Math.cos(i),
-									],
-									[y, y * 1.6, 60, 220 - y * 0.8],
-									[y, y, 248 - y, 248 - y],
-									[y, 40 + (i % 8) * 23, 215 - (i % 8) * 23, 248 - y],
-									[y, 30 + u * 20, 222 - u * 20, 125 + Math.sin(i * 0.6) * 5],
-								];
-								const [a, b, c, d] = stages[phase];
-								return (
-									<path
-										key={String(y)}
-										d={["M10", a, "C170", b, 250, c, 410, d].join(" ")}
-										fill="none"
-										stroke="currentColor"
-										strokeOpacity={i % 8 === 0 ? 1 : 0.52}
-									/>
-								);
-							})}
-						</svg>
+										"l/stories",
+										"v/15491629",
+										"f/f01",
+										"v/13020889",
+										"l/garden-desktop",
+									][phase] +
+									".webp"
+								}
+								loading="lazy"
+								alt=""
+							/>
+							<figcaption>
+								{
+									[
+										"Little Rill · What do parents look for?",
+										"VELLUM · Choosing the colour system",
+										"F–01 · Connecting playback to the reels",
+										"VELLUM · Checking the portrait crop",
+										"Little Rill · Pages staff can edit",
+									][phase]
+								}
+							</figcaption>
+						</figure>
 						<div>
 							{[
 								"Discover",
@@ -171,7 +171,7 @@ export function Studio({ select }: { select: (id: string) => void }) {
 					</div>
 				</div>
 				<div className="technology">
-					<h3>What should your site run on?</h3>
+					<h3>What can we keep?</h3>
 					<div>
 						<p>
 							<strong>Mostly fixed information</strong>HTML, CSS and JavaScript
