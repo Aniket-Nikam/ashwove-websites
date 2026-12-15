@@ -22,7 +22,7 @@ try {
 				const wait = p.waitForFunction(
 					(s) =>
 						document.querySelector("dialog")?.dataset.state === s &&
-						document.querySelector(".aperture").getAnimations().length > 0,
+						document.querySelector(".piece").getAnimations().length > 0,
 					state,
 				);
 				if (direction === "in") await act.click();
@@ -31,25 +31,38 @@ try {
 				await wait;
 				const frames = await p.evaluate(async (s) => {
 					const d = document.querySelector("dialog"),
-						a = d.querySelector(".aperture");
+						a = d.querySelector(".piece");
 					const clips = new Set(),
 						times = [];
 					let last;
+					const sequence = [];
 					while (d.dataset.state === s && d.isConnected && times.length < 200) {
 						const now = await new Promise(requestAnimationFrame);
 						if (last) times.push(now - last);
 						last = now;
-						clips.add(getComputedStyle(a).clipPath);
+						if (d.isConnected && d.dataset.state === s) {
+							const visible = getComputedStyle(
+								d.querySelector(".aperture"),
+							).visibility;
+							if (sequence.at(-1) !== visible) sequence.push(visible);
+							if (d.querySelector(".bar")) throw new Error("Premature dock");
+						}
+						clips.add(getComputedStyle(a).transform);
 					}
 					times.sort((a, b) => a - b);
 					return {
 						poses: clips.size,
+						sequence: sequence.join("/"),
 						median: times[Math.floor(times.length * 0.5)],
 						p95: times[Math.floor(times.length * 0.95)],
 						severe: times.filter((n) => n > 50).length,
 					};
 				}, state);
 				assert.ok(frames.poses > 3);
+				assert.equal(
+					frames.sequence,
+					direction === "in" ? "hidden/visible" : "visible/hidden",
+				);
 				if (direction === "in") {
 					await p.waitForSelector("dialog[data-state=open]");
 					assert.ok(

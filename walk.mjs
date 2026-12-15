@@ -1,6 +1,9 @@
 import { browser } from "./browser.mjs";
 import { rename } from "node:fs/promises";
-const size = { width: 1280, height: 800 };
+const mobile = process.argv.includes("--mobile");
+const size = mobile
+	? { width: 390, height: 844 }
+	: { width: 1280, height: 800 };
 const ctx = await browser.newContext({
 	viewport: size,
 	recordVideo: { dir: "review", size },
@@ -27,23 +30,23 @@ async function scroll(selector, duration = 1200) {
 				);
 			}
 		},
-		[selector, duration],
+		[selector, mobile ? duration * 0.73 : duration],
 	);
-	await wait(680);
+	await wait(mobile ? 380 : 680);
 }
 try {
 	await p.goto("http://127.0.0.1:4310");
-	await wait(1600);
+	await wait(mobile ? 920 : 1600);
 	await p.mouse.move(1030, 240, { steps: 20 });
 	for (const id of ["frequency", "vellum", "little-rill"]) {
 		await scroll("#" + id, id === "frequency" ? 3100 : 1400);
 		await p.locator("#" + id + " .action").click();
 		await p.waitForSelector("dialog[data-state=open]");
-		await wait(1300);
+		await wait(mobile ? 780 : 1300);
 		await click("Back to Ashwove");
 		await p.waitForSelector("dialog", { state: "detached" });
 		await wait(400);
-		if (id === "vellum") {
+		if (!mobile && id === "vellum") {
 			await p.locator("#vellum .actions a").last().click();
 			await wait(1150);
 			await scroll(".notes");
@@ -53,12 +56,12 @@ try {
 		}
 	}
 	await scroll("#services");
-	await scroll("#services details");
+	if (!mobile) await scroll("#services details");
 	await p.locator("#services summary").nth(2).click();
-	await wait(1400);
-	await scroll(".terms");
+	await wait(mobile ? 600 : 1400);
+	if (!mobile) await scroll(".terms");
 	await scroll("#studio");
-	await scroll(".process>div:nth-child(3)");
+	await scroll(".process>div:nth-child(4)", mobile ? 1350 : 2700);
 	await scroll(".technology");
 	await scroll("#start");
 	await p.fill("#business", "Juniper School");
@@ -68,10 +71,13 @@ try {
 		.locator("#goal")
 		.pressSequentially("Help parents plan their first visit.", { delay: 42 });
 	await click("Continue →");
+	await wait(850);
 	await click("Playful");
-	await click("I need an editor");
-	await scroll("form fieldset:nth-of-type(3)", 700);
+	await click("Our team will update the site");
+	await wait(500);
+	await scroll("form fieldset:nth-of-type(4)", 700);
 	await click("Extra pages + quote");
+	await wait(520);
 	await click("Optional Care · $59/month");
 	await wait(950);
 	await click("Continue →");
@@ -79,16 +85,17 @@ try {
 	await p.fill("#email", "demo@example.org");
 	await wait(800);
 	await click("Review brief →");
-	await wait(2000);
-	await scroll("form .sheet", 700);
-	await scroll("footer", 900);
+	await wait(mobile ? 850 : 1550);
+	await scroll("form .sheet section:nth-of-type(2)", 760);
+	await scroll("form .sheet section:last-child", 1350);
 	const download = p.waitForEvent("download");
 	await click("Download brief ↓");
 	await download;
-	await wait(1300);
+	await scroll("footer", 700);
+	await wait(850);
 } finally {
 	const file = await p.video().path();
 	await ctx.close();
 	await browser.close();
-	await rename(file, "review/walk.webm");
+	await rename(file, mobile ? "review/Portrait.webm" : "review/Gallery.webm");
 }

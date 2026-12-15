@@ -13,17 +13,6 @@
 	const target = { 4313: ".lift img", 4312: ".mirror", 4314: ".paper-theatre" }[
 		location.port
 	];
-	if (location.port === "4313")
-		addEventListener("message", (e) => {
-			if (
-				e.origin !== origin ||
-				e.source !== parent ||
-				e.data?.type !== "ash-deck"
-			)
-				return;
-			const deck = document.querySelector(".lift img");
-			if (deck) deck.style.visibility = e.data.hidden ? "hidden" : "";
-		});
 	const send = (type, rect) => parent.postMessage({ type, rect }, origin);
 	addEventListener("keydown", (event) => {
 		if (

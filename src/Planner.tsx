@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useLayoutEffect, useEffect } from "react";
 import {
 	calculate,
 	offers,
@@ -8,16 +8,28 @@ import {
 	kinds,
 	type Kind,
 } from "./catalog";
-import { Thread } from "./Thread";
-const steps = ["Direction", "Features", "Details", "Brief"];
+
+const outcomes = [
+	"Send an enquiry",
+	"Follow a booking link",
+	"Edit pages",
+	"Use interactive features",
+	"Book through your existing provider",
+	"Extra pages",
+	"Move content or add languages",
+	"Connect customer records or other tools",
+	"Buy online",
+	"Something else",
+];
+const steps = ["Project", "Scope", "Details", "Review"];
 const labels = {
 	business: "Business or organisation",
-	type: "Business type",
-	url: "Existing website URL",
+	type: "What does your business do?",
+	url: "Current website address",
 	goal: "What should visitors be able to do?",
 	visual: "Colours, references or creative preferences",
-	integrations: "Which tools or providers?",
-	budget: "Budget range",
+	integrations: "Which booking or customer tools do you already use?",
+	budget: "Budget range in USD",
 	time: "Preferred timeframe",
 	name: "Contact name",
 	email: "Contact email",
@@ -37,56 +49,95 @@ export function Planner({
 		[support, toggle] = useState(false),
 		[look, choose] = useState("Recommend a direction"),
 		[cms, edit] = useState("Advise me");
+	const lastRedesign = useRef("starter");
+	const [editing, editGroup] = useState(false);
 	const title = useRef<HTMLHeadingElement>(null);
+	useEffect(() => {
+		if (offers[id].kind === "Redesign") lastRedesign.current = id;
+	}, [id]);
 	const offer = offers[id],
 		existing = offer.kind !== "New website",
-		tools = [...extras, ...offer.includes].some((n) => [1, 4, 7].includes(n)),
-		request = [...extras, ...(cms === "I need an editor" ? [2] : [])];
+		tools =
+			extras.some((n) => [1, 4, 7].includes(n)) || offer.includes.includes(4),
+		request = [
+			...extras,
+			...(cms === "Our team will update the site" ? [2] : []),
+		];
 	const cost = calculate(
 		id,
 		request,
 		support,
 		!!data.notes?.trim() || !!(tools && data.integrations?.trim()),
 	);
-	const included = offer.includes.map((n) => features[n]);
+	const included = offer.includes.map((n) => outcomes[n]);
 	const total =
 		cost.once + (offer.price ? " one-time" : "") + " · " + cost.monthly;
+	const fields = (keys: Field[]) =>
+		keys
+			.filter(
+				(k) =>
+					data[k]?.trim() &&
+					(k !== "url" || existing) &&
+					(k !== "integrations" || tools),
+			)
+			.map((k) => labels[k] + " — " + data[k]?.trim());
+	const groups = [
+		[offer.kind, ...fields(["business", "type", "url", "goal"])],
+		[
+			offer.name + " — " + offer.description,
+			"Creative direction — " + look,
+			"Editing — " + cms,
+			...fields(["visual", "integrations"]),
+			...(included.length
+				? ["Included within scope — " + included.join(", ")]
+				: []),
+			offer.terms,
+		],
+		fields(["budget", "time", "name", "email", "notes"]),
+		[
+			"One-time design fee — " + cost.once,
+			"Monthly support — " + cost.monthly,
+			...(support ? [care.terms] : []),
+			...(cost.quote.length
+				? [
+						"Quote separately — " +
+							cost.quote
+								.map((feature) => outcomes[features.indexOf(feature)])
+								.join(", "),
+					]
+				: []),
+			cost.review
+				? "A written quote is needed. The estimate excludes unpriced requests."
+				: "Indicative fee subject to written scope.",
+			"USD · No enquiry sent.",
+		],
+	];
 	const brief = [
 		"Ashwove Studio  /  Website brief",
-		offer.kind + " — " + offer.name,
-		offer.terms,
-		"Creative direction — " + look,
-		"Editing — " + cms,
-		...(included.length
-			? ["Included within scope — " + included.join(", ")]
-			: []),
-		...(cost.quote.length
-			? ["Quote separately — " + cost.quote.join(", ")]
-			: []),
-		...Object.entries(labels)
-			.filter(
-				([k]) =>
-					(k !== "url" || existing) &&
-					(k !== "integrations" || tools) &&
-					data[k as Field]?.trim(),
-			)
-			.map(([k, label]) => label + " — " + data[k as Field]?.trim()),
-		total,
-		support ? care.terms : "",
-		cost.review
-			? "Written quote required. Unpriced work is excluded."
-			: "Indicative fee subject to written scope.",
-		"USD · No enquiry sent.",
-	]
-		.filter(Boolean)
-		.join("\n\n");
+		...groups.flatMap((items, n) => [
+			n === 3 ? "Estimate" : steps[n],
+			...(items.length ? items : ["No details added"]),
+		]),
+	].join("\n\n");
+	const moved = useRef<number | null>(null);
 	function navigate(n: number) {
+		moved.current = n;
 		go(n);
-		requestAnimationFrame(() => {
-			title.current?.focus({ preventScroll: true });
-			title.current?.scrollIntoView({ block: "start" });
-		});
 	}
+	useLayoutEffect(() => {
+		if (moved.current !== step) return;
+		moved.current = null;
+		title.current?.focus({ preventScroll: true });
+		title.current?.closest("form")?.scrollIntoView({ block: "start" });
+	}, [step]);
+	useEffect(() => {
+		function resetPlan() {
+			editGroup(false);
+			go(0);
+		}
+		addEventListener("choose-plan", resetPlan);
+		return () => removeEventListener("choose-plan", resetPlan);
+	}, []);
 	function input(k: Field) {
 		const required = k === "goal";
 		const props = {
@@ -104,13 +155,19 @@ export function Planner({
 		return (
 			<label key={k} htmlFor={k}>
 				{labels[k]}
-				{required ? " (required)" : ""}
+				<small>{required ? " · Required" : " · Optional"}</small>
 				{["notes", "goal", "visual"].includes(k) ? (
 					<textarea {...props} />
 				) : (
 					<input
 						type={k === "email" ? "email" : k === "url" ? "url" : "text"}
-						placeholder={k === "url" ? "https://…" : ""}
+						placeholder={
+							k === "url"
+								? "https://…"
+								: ["budget", "time"].includes(k)
+									? "It’s fine to say you’re not sure"
+									: ""
+						}
 						pattern={k === "url" ? "https?://.+" : undefined}
 						{...props}
 					/>
@@ -141,6 +198,10 @@ export function Planner({
 		);
 	}
 	function change(kind: Kind) {
+		if (kind === "Redesign") {
+			select(lastRedesign.current);
+			return;
+		}
 		select(
 			Object.keys(offers).find((key) => offers[key].kind === kind) || "new",
 		);
@@ -151,24 +212,6 @@ export function Planner({
 				<h2>
 					Start <i>a project</i>
 				</h2>
-				<div className="signature">
-					<Thread
-						tension={
-							1 +
-							step * 4 +
-							extras.length * 6 +
-							[
-								"Quiet",
-								"Expressive",
-								"Playful",
-								"Recommend a direction",
-							].indexOf(look) *
-								9 +
-							Object.keys(offers).indexOf(id) * 4 +
-							(support ? 12 : 0)
-						}
-					/>
-				</div>
 				<div aria-live="polite">
 					<strong>{offer.name}</strong>
 					<p>{total}</p>
@@ -176,7 +219,12 @@ export function Planner({
 						<small>Written quote needed. Unpriced work excluded.</small>
 					)}
 					{cost.quote.length > 0 && (
-						<p>Quote separately · {cost.quote.join(", ")}</p>
+						<p>
+							Quote separately ·{" "}
+							{cost.quote
+								.map((feature) => outcomes[features.indexOf(feature)])
+								.join(", ")}
+						</p>
 					)}
 				</div>
 			</aside>
@@ -190,7 +238,10 @@ export function Planner({
 						goal?.reportValidity();
 						return;
 					}
-					if (step < 3) navigate(step + 1);
+					if (step < 3) {
+						navigate(editing ? 3 : step + 1);
+						editGroup(false);
+					}
 				}}
 			>
 				<div className="rail">
@@ -200,7 +251,10 @@ export function Planner({
 							key={name}
 							aria-current={step === n ? "step" : undefined}
 							disabled={n >= step}
-							onClick={() => navigate(n)}
+							onClick={() => {
+								editGroup(false);
+								navigate(n);
+							}}
 						>
 							{name}
 						</button>
@@ -214,9 +268,27 @@ export function Planner({
 						{options("What are we working on?", kinds, offer.kind, (v) =>
 							change(v as Kind),
 						)}
+						<p>
+							{offer.kind === "Redesign"
+								? "Choose a size on the next step. We’ve started with " +
+									offer.name +
+									"."
+								: offer.description}
+						</p>
+						<p>Only your goal is required. Nothing is sent to the studio.</p>
+						<div className="pair">
+							{input("business")}
+							{input("type")}
+						</div>
+						{existing && input("url")}
+						{input("goal")}
+					</>
+				)}
+				{step === 1 && (
+					<>
 						{offer.kind === "Redesign" &&
 							options(
-								"Redesign scope",
+								"Which size fits your website?",
 								Object.values(offers)
 									.filter((o) => o.kind === "Redesign")
 									.map((o) => o.name),
@@ -226,15 +298,14 @@ export function Planner({
 										Object.keys(offers).find((k) => offers[k].name === v) || id,
 									),
 							)}
-						<p className="scope">{offer.terms}</p>
-						{input("business")}
-						{input("type")}
-						{existing && input("url")}
-						{input("goal")}
-					</>
-				)}
-				{step === 1 && (
-					<>
+						<p className="scope">
+							{offer.description} {cost.once}
+							{offer.price ? " one-time" : ""}
+						</p>
+						<details>
+							<summary>What does that cover?</summary>
+							<p>{offer.terms}</p>
+						</details>
 						{options(
 							"How should it feel?",
 							["Quiet", "Expressive", "Playful", "Recommend a direction"],
@@ -243,16 +314,20 @@ export function Planner({
 						)}
 						{input("visual")}
 						{options(
-							"Content management",
-							["I need an editor", "No staff editing", "Advise me"],
+							"Who will change the text and pictures?",
+							[
+								"Our team will update the site",
+								"We’ll ask the studio",
+								"Advise me",
+							],
 							cms,
 							edit,
 						)}
 						<fieldset>
-							<legend>Functions & additions</legend>
+							<legend>What should people be able to do?</legend>
 							<p>
-								Included items are locked. Select any other item to add it to
-								the written quote.
+								Included items are already covered. Select anything else for a
+								separate quote. You can leave this open if you’re unsure.
 							</p>
 							{features.map((f, n) =>
 								n === 2 ? null : (
@@ -271,12 +346,18 @@ export function Planner({
 											)
 										}
 									>
-										{f}
+										{outcomes[n]}
 										{offer.includes.includes(n) ? " · included" : " + quote"}
 									</button>
 								),
 							)}
 						</fieldset>
+						{extras.includes(7) && (
+							<p>
+								Connecting other systems needs a feasibility check and separate
+								pricing. For a redesign, we’ll review the Advanced scope.
+							</p>
+						)}
 						{tools && input("integrations")}
 						<fieldset>
 							<legend>After launch</legend>
@@ -297,10 +378,12 @@ export function Planner({
 							Everything here is optional. Your brief stays in this tab until
 							you download or print it. No enquiry is sent.
 						</p>
-						{input("budget")}
-						{input("time")}
-						{input("name")}
-						{input("email")}
+						<div className="pair">
+							{input("budget")}
+							{input("time")}
+							{input("name")}
+							{input("email")}
+						</div>
 						{input("notes")}
 					</>
 				)}
@@ -308,12 +391,30 @@ export function Planner({
 					<>
 						<div className="sheet">
 							<h4>{data.business || "Website project"}</h4>
-							{brief
-								.split("\n\n")
-								.slice(1)
-								.map((part, n) => (
-									<p key={String(n) + part.slice(0, 5)}>{part}</p>
-								))}
+							{groups.map((items, n) => (
+								<section key={steps[n]}>
+									<h5>
+										{n === 3 ? "Estimate" : steps[n]}
+										<button
+											type="button"
+											aria-label={"Edit " + (n === 3 ? "estimate" : steps[n])}
+											onClick={() => {
+												editGroup(true);
+												navigate(n === 3 ? 1 : n);
+											}}
+										>
+											Edit
+										</button>
+									</h5>
+									{items.length ? (
+										items.map((part, i) => (
+											<p key={String(i) + part.slice(0, 5)}>{part}</p>
+										))
+									) : (
+										<p>No details added</p>
+									)}
+								</section>
+							))}
 						</div>
 						<p>
 							Save this copy for your conversation with the studio. Online
@@ -340,16 +441,34 @@ export function Planner({
 				</div>
 				<div className="actions">
 					{step > 0 && (
-						<button type="button" onClick={() => navigate(step - 1)}>
+						<button
+							type="button"
+							onClick={() => {
+								editGroup(false);
+								navigate(step - 1);
+							}}
+						>
 							← Back
 						</button>
 					)}
 					{step < 3 ? (
 						<button key="advance" type="submit" className="action">
-							{step === 2 ? "Review brief" : "Continue"} →
+							{editing
+								? "Update review"
+								: step === 2
+									? "Review brief"
+									: "Continue"}{" "}
+							→
 						</button>
 					) : (
-						<button key="edit" type="button" onClick={() => navigate(0)}>
+						<button
+							key="edit"
+							type="button"
+							onClick={() => {
+								editGroup(false);
+								navigate(0);
+							}}
+						>
 							Edit from the beginning
 						</button>
 					)}

@@ -2,7 +2,7 @@
 	position: relative;
 	display: flex;
 	align-items: center;
-	min-height: 94svh;
+	min-height: calc(100svh - 78px);
 	overflow: hidden;
 	isolation: isolate;
 	padding: 7vw var(--pad);
@@ -45,7 +45,7 @@ p {
 	margin-top: 35px;
 }
 .frequency {
-	background: #fc5826;
+	background: #cfcec7;
 	color: #211913;
 	flex-direction: row-reverse;
 }
@@ -57,7 +57,7 @@ p {
 	position: relative;
 	z-index: 1;
 	transform: rotate(calc(-7deg + var(--travel, 0) * 22deg));
-	filter: drop-shadow(0 18px 12px #58160866);
+	filter: drop-shadow(0 18px 12px #2829214d);
 }
 .sleeve {
 	position: absolute;
@@ -86,7 +86,7 @@ p {
 	letter-spacing: -0.08em;
 }
 .vellum {
-	background: #e8d5d0;
+	background: #e5dcd6;
 	color: #5b1321;
 	gap: 9vw;
 }
@@ -187,73 +187,102 @@ dialog {
 dialog::backdrop {
 	background: transparent;
 }
+
 .aperture,
-.bridge {
-	position: absolute;
-	inset: 0;
-	width: 100%;
-	height: 100%;
-	border: none;
-	opacity: 0;
-}
-.bridge {
-	transform-origin: center;
-	pointer-events: none;
-	inset: auto;
-	z-index: 1;
-}
-.aperture {
-	background: var(--paper);
-}
 .piece {
 	position: absolute;
 	inset: 0;
 	visibility: hidden;
-	pointer-events: none;
 }
-dialog:is([data-state="entering"], [data-state="leaving"]) .piece {
-	visibility: visible;
+.aperture {
+	background: var(--floor);
+	overflow: hidden;
+}
+.piece {
+	pointer-events: none;
+	z-index: 2;
+}
+
+dialog {
+	--floor: #f0ede6;
 }
 dialog[data-project="frequency"] .piece {
-	width: 50.1%;
-	background: #fc5826;
-	box-shadow: inset -1px 0 #17151e;
+	height: calc(50% + 1px);
+	background:
+		repeating-linear-gradient(0deg, #ffffff0a 0 1px, transparent 1px 4px),
+		linear-gradient(#868882, #c7c6bf 85%, #aaa9a2);
+	border-bottom: 4px solid #262624;
 }
 dialog[data-project="frequency"] .piece:nth-child(2) {
-	left: 50%;
+	top: 50%;
+	background: #31322f;
+	border-top: 4px solid #f4652d;
+}
+dialog[data-project="frequency"] .piece:first-child:after {
+	content: "";
+	position: absolute;
+	bottom: 22px;
+	left: 42%;
+	width: 16%;
+	height: 14px;
+	background: repeating-linear-gradient(
+		90deg,
+		#292927 0 2px,
+		transparent 2px 6px
+	);
+}
+dialog[data-project="vellum"] {
+	--floor: #d3e3f5;
 }
 dialog[data-project="vellum"] .piece {
-	z-index: 2;
+	inset: -29% -29%;
+	border-radius: 50% / 35%;
 	background: linear-gradient(
-		90deg,
-		transparent 35%,
-		#e2f3ff6b 48%,
-		#fffc 49%,
-		transparent 52%
+		113deg,
+		#a4b4c3 17%,
+		#f9ebe0 39%,
+		white 40%,
+		#d7ccd0 44%,
+		#e7e1de 45%,
+		#b2c2d1 72%
 	);
+	box-shadow:
+		0 0 0 3px #f9f6ee,
+		0 0 0 9px #ad9191;
+}
+dialog[data-project="little-rill"] {
+	--floor: #fff8e6;
 }
 dialog[data-project="little-rill"] .piece {
-	z-index: 2;
-	clip-path: polygon(0 0, 39% 0, 57% 29%, 41% 51%, 56% 75%, 48% 100%, 0 100%);
-}
-dialog[data-project="little-rill"] .piece:nth-child(2) {
-	clip-path: polygon(
-		38% 0,
-		100% 0,
-		100% 100%,
-		47% 100%,
-		55% 75%,
-		40% 51%,
-		56% 29%
-	);
+	inset: -18% -6%;
+	border-radius: 55% 45% 58% 42% / 14% 15% 12% 12%;
+	overflow: hidden;
+	background: #fff8de;
+	box-shadow:
+		0 0 0 12px #fff8de,
+		0 0 0 20px #91ac6a;
 }
 .piece img {
-	width: 100%;
 	height: 100%;
 	object-fit: cover;
 }
-dialog[data-project="little-rill"] .bridge {
-	z-index: 0;
+.waiting {
+	position: absolute;
+	bottom: 16px;
+	left: 50%;
+	transform: translateX(-50%);
+	width: max-content;
+	max-width: 96%;
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	padding: 4px 12px;
+	background: var(--ink);
+	font-size: 14px;
+}
+.waiting button {
+	min-height: 44px;
+	text-decoration: underline;
 }
 .bar {
 	position: absolute;
@@ -261,17 +290,13 @@ dialog[data-project="little-rill"] .bridge {
 	left: 18px;
 	display: grid;
 	gap: 0;
-	background: var(--ink);
+	background: var(--dock, #292a28);
 	padding: 4px;
 	border-radius: 5px 19px 5px 5px;
 	box-shadow: 0 4px 28px #10193930;
 	z-index: 5;
-	transition: transform 0.34s var(--ease);
 }
-dialog:is([data-state="entering"], [data-state="leaving"]) .bar {
-	transform: translateY(140%);
-	visibility: hidden;
-}
+
 .return {
 	gap: 10px;
 	padding: 0 12px;
@@ -391,48 +416,12 @@ dialog:not([data-state="open"]) iframe {
 		height: 100svh;
 	}
 }
-@media (prefers-reduced-motion: no-preference) {
-	@view-transition {
-		navigation: auto;
-	}
-	::view-transition-new(root) {
-		animation: turn 0.64s both;
-	}
-	@keyframes turn {
-		from {
-			clip-path: ellipse(18% 0 at 50% 45%);
-		}
-		to {
-			clip-path: ellipse(110% 110% at 50% 45%);
-		}
-	}
-}
 .frequency .source {
 	aspect-ratio: 5 / 4;
 }
 .vellum .source {
 	aspect-ratio: 4 / 5;
 }
-body:has(dialog[open]) .scroll {
-	visibility: hidden;
-}
-@media (prefers-reduced-motion: no-preference) {
-	.frequency .art {
-		view-transition-name: deck;
-	}
-	.vellum .art {
-		view-transition-name: mirror;
-	}
-	.little-rill .art {
-		view-transition-name: garden;
-	}
-	::view-transition-group(deck),
-	::view-transition-group(mirror),
-	::view-transition-group(garden) {
-		animation-duration: 0.6s;
-	}
-}
-
 iframe {
 	display: block;
 	width: 100%;
@@ -480,7 +469,7 @@ a:hover .leaf {
 	gap: 12px;
 }
 .notes {
-	background: #eff1f7;
+	background: var(--paper);
 }
 .notes a:after,
 .return:after {
@@ -523,23 +512,6 @@ a:hover .leaf {
 		width: 48%;
 	}
 }
-@media (prefers-reduced-motion: no-preference) {
-	#work .vellum,
-	#work .little-rill {
-		animation: unfold linear both;
-		animation-timeline: view();
-		animation-range: entry 0% entry 75%;
-	}
-	@keyframes unfold {
-		from {
-			clip-path: ellipse(58% 55% at 50% 55%);
-		}
-		to {
-			clip-path: ellipse(98% 98% at 50% 55%);
-		}
-	}
-}
-
 .bar {
 	left: 50%;
 	translate: -50% 0;
@@ -577,8 +549,8 @@ a:hover .leaf {
 		--floor: #fff8e6;
 	}
 	.aperture {
-		height: calc(100% - 58px - env(safe-area-inset-bottom));
-		box-shadow: 0 82px 0 var(--floor);
+		height: 100%;
+		padding-bottom: calc(60px + env(safe-area-inset-bottom));
 	}
 	.bar {
 		bottom: calc(5px + env(safe-area-inset-bottom));
@@ -595,16 +567,6 @@ a:hover .leaf {
 		line-height: 1.15;
 	}
 }
-body:has(dialog[open]) .hero .tuner {
-	visibility: hidden;
-}
-
-@media (max-width: 760px) {
-	dialog[data-state="open"] {
-		background: var(--floor);
-	}
-}
-
 @media (max-width: 760px) {
 	.bar {
 		width: max-content;
@@ -619,7 +581,68 @@ body:has(dialog[open]) .hero .tuner {
 	.return {
 		min-height: 42px;
 	}
-	.aperture {
-		height: calc(100% - 60px - env(safe-area-inset-bottom));
+}
+
+[data-project="vellum"] {
+	--dock: #492432;
+}
+[data-project="little-rill"] {
+	--dock: #193d32;
+}
+dialog .bar {
+	background: var(--dock, #292a28);
+	border-radius: 6px;
+}
+dialog .bar .return {
+	min-height: 40px;
+	font-size: 13px;
+	gap: 7px;
+	border-radius: 3px;
+}
+dialog .bar .return img {
+	width: 18px;
+}
+dialog .bar span {
+	font-size: 11px;
+	padding-block: 4px;
+}
+#work {
+	background: #cfcec7;
+}
+#work .vellum {
+	border-radius: 50% 50% 0 0 / 6vw 6vw 0 0;
+}
+#work .little-rill {
+	border: clamp(10px, 2vw, 36px) solid var(--paper);
+	border-radius: 12vw 2vw 12vw 2vw;
+	box-shadow: 0 -12vw #e5dcd6;
+}
+#work .little-rill .caption {
+	margin-top: 2vw;
+}
+#work .vellum {
+	padding-bottom: max(14vw, 100px);
+}
+#work .frequency {
+	padding-bottom: max(9vw, 100px);
+}
+#work {
+	background: linear-gradient(#cfcec7 0 50%, var(--paper) 50% 100%);
+}
+#work .little-rill {
+	outline: 1px solid var(--paper);
+}
+.study .project {
+	border-bottom: 10px solid var(--paper);
+}
+.notes {
+	padding-bottom: 10vw;
+}
+@media (max-width: 530px) {
+	#work .little-rill .caption {
+		padding-inline: 5vw;
+	}
+	.caption .actions a {
+		min-height: 44px;
 	}
 }

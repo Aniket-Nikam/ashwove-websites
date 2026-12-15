@@ -1,5 +1,11 @@
-import { choreograph, type Rect } from "./motion";
-import { useEffect, useRef, useState } from "react";
+import { choreograph } from "./motion";
+import {
+	useLayoutEffect,
+	useCallback,
+	useEffect,
+	useRef,
+	useState,
+} from "react";
 export const projects = [
 	{
 		id: "frequency",
@@ -72,7 +78,7 @@ function Artwork({ p }: { p: Project }) {
 					className="source"
 					src={art(p.art)}
 					alt={p.alt}
-					loading={study ? "eager" : "lazy"}
+					loading={study || location.hash.endsWith(p.id) ? "eager" : "lazy"}
 				/>
 			</picture>
 			{p.port === 4311 &&
@@ -194,6 +200,7 @@ const current = () =>
 	);
 export function Viewer() {
 	const [project, set] = useState(current);
+	const complete = useCallback(() => set(current()), []);
 	const [version, restart] = useState(0);
 	useEffect(() => {
 		const sync = () => {
@@ -210,11 +217,7 @@ export function Viewer() {
 		return () => removeEventListener("hashchange", sync);
 	}, []);
 	return project ? (
-		<Portal
-			key={project.id + version}
-			p={project}
-			done={() => set(current())}
-		/>
+		<Portal key={project.id + version} p={project} done={complete} />
 	) : null;
 }
 function Portal({ p, done }: { p: Project; done: () => void }) {
@@ -228,7 +231,7 @@ function Portal({ p, done }: { p: Project; done: () => void }) {
 	const i = projects.indexOf(p);
 	const url = "http://127.0.0.1:" + [4313, 4312, 4314][i] + "/";
 	const close = useRef(() => {});
-	useEffect(() => {
+	useLayoutEffect(() => {
 		const dialog = ref.current;
 		const source = document.getElementById(p.id);
 		if (!dialog || !source) return;
@@ -240,16 +243,19 @@ function Portal({ p, done }: { p: Project; done: () => void }) {
 		)
 			source.scrollIntoView({ block: "center" });
 		const frame = dialog.querySelector<HTMLElement>(".aperture"),
-			child = dialog.querySelector("iframe"),
-			copy = dialog.querySelector(".bridge");
-		if (!frame || !copy || !child) return;
-		if (!(copy instanceof HTMLImageElement)) return;
-		copy.src = img.currentSrc || img.src;
-		const duration =
-			matchMedia("(prefers-reduced-motion: reduce)").matches || !frame.animate
-				? 0
-				: 1;
-		let target: Rect = [0, 0, innerWidth, innerHeight];
+			child = dialog.querySelector("iframe");
+		if (!frame || !child) return;
+		if (attempt)
+			for (const item of source.querySelectorAll("img"))
+				if (item.complete && !item.naturalWidth) {
+					const retryUrl = new URL(item.currentSrc || item.src);
+					retryUrl.searchParams.set("retry", String(attempt));
+					const portrait = item.closest("picture")?.querySelector("source");
+					if (portrait && matchMedia(portrait.media).matches)
+						portrait.srcset = retryUrl.href;
+					else item.src = retryUrl.href;
+				}
+		const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 		let active: ReturnType<typeof choreograph> | undefined;
 		let byHistory = false;
 		dialog.showModal();
@@ -260,6 +266,13 @@ function Portal({ p, done }: { p: Project; done: () => void }) {
 			loaded = false,
 			ok = false;
 		const abort = new AbortController();
+		function restoreIfOutside() {
+			const action = source?.querySelector(".action")?.getBoundingClientRect();
+			if (action && (action.top < 80 || action.bottom > innerHeight))
+				source?.querySelector(".action")?.scrollIntoView({ block: "center" });
+		}
+		addEventListener("resize", restoreIfOutside, { signal: abort.signal });
+
 		const timeout = setTimeout(fail, 8500);
 		function fail() {
 			if (!dead && !closing && !opened) {
@@ -267,30 +280,26 @@ function Portal({ p, done }: { p: Project; done: () => void }) {
 				status("error");
 			}
 		}
+		let generation = 0;
+		function show(live: boolean) {
+			if (!live) restoreIfOutside();
+			if (frame) frame.style.visibility = live ? "visible" : "hidden";
+		}
 		async function play(reverse: boolean) {
-			if (i === 0)
-				child?.contentWindow?.postMessage(
-					{ type: "ash-deck", hidden: true },
-					new URL(url).origin,
-				);
+			const key = ++generation;
 			active?.clear();
-			if (
-				!duration ||
-				!source ||
-				!frame ||
-				!dialog ||
-				!(copy instanceof HTMLImageElement)
-			)
+			const swap = () => show(!reverse);
+			if (!dialog || reduced.matches || !dialog.animate) {
+				swap();
 				return;
-			let run: ReturnType<typeof choreograph> | undefined;
+			}
 			try {
-				active = run = choreograph(
-					{ stage: dialog, source, frame, copy, target, index: i },
-					reverse,
-				);
+				active = choreograph(dialog, i, reverse, swap);
 				await active.finished;
 			} catch {
-				run?.clear();
+				if (key === generation && !dead) swap();
+			} finally {
+				if (key === generation) active?.clear();
 			}
 		}
 		async function ready() {
@@ -300,12 +309,6 @@ function Portal({ p, done }: { p: Project; done: () => void }) {
 			status("entering");
 			await play(false);
 			if (frame && !closing && !dead) {
-				child?.contentWindow?.postMessage(
-					{ type: "ash-deck", hidden: false },
-					new URL(url).origin,
-				);
-				frame.style.opacity = "1";
-				active?.clear();
 				status("open");
 			}
 		}
@@ -328,9 +331,10 @@ function Portal({ p, done }: { p: Project; done: () => void }) {
 				!r.every(Number.isFinite)
 			)
 				return;
-			target = [r[0], r[1], r[2], r[3]];
 			Promise.all([
-				copy instanceof HTMLImageElement ? copy.decode() : null,
+				...Array.from(source?.querySelectorAll("img") || [], (el) =>
+					el.decode(),
+				),
 				...Array.from(
 					dialog?.querySelectorAll<HTMLImageElement>(".piece img") || [],
 					(el) => el.decode(),
@@ -360,15 +364,24 @@ function Portal({ p, done }: { p: Project; done: () => void }) {
 			if (closing) return;
 			closing = true;
 			const finish = () => {
-				if (dead && !dialog.open) return;
+				if (!dialog.open) return;
+				show(false);
 				if (!byHistory)
 					history.replaceState(null, "", location.pathname + "#" + p.id);
+				dialog.close();
 				done();
 				source
 					.querySelector<HTMLAnchorElement>(".action")
 					?.focus({ preventScroll: true });
 			};
-			if (dead || !opened || !duration || !frame.animate) return finish();
+			if (
+				dead ||
+				!opened ||
+				reduced.matches ||
+				!frame.animate ||
+				frame.style.visibility !== "visible"
+			)
+				return finish();
 			status("leaving");
 			play(true).then(finish);
 		};
@@ -376,6 +389,7 @@ function Portal({ p, done }: { p: Project; done: () => void }) {
 			dead = true;
 			clearTimeout(timeout);
 			abort.abort();
+			generation++;
 			active?.clear();
 			removeEventListener("message", receive);
 			removeEventListener("ash-history-exit", back);
@@ -395,30 +409,35 @@ function Portal({ p, done }: { p: Project; done: () => void }) {
 			data-project={p.id}
 		>
 			<div className="piece" aria-hidden="true">
-				{i === 2 && <img src={art("l/garden-stage")} alt="" />}
+				{i === 2 && <img key={attempt} src={art("l/stories")} alt="" />}
 			</div>
-			<div className="piece" aria-hidden="true">
-				{i === 2 && <img src={art("l/garden-stage")} alt="" />}
-			</div>
-			<img className="bridge" src={art(p.art)} alt="" />
+			{i === 0 && <div className="piece" aria-hidden="true" />}
 			<div className="aperture" key={attempt}>
 				<iframe title={p.name} inert={state !== "open"} />
 			</div>
-			<div className="bar">
-				<button
-					className="return"
-					type="button"
-					onClick={() => close.current()}
-				>
-					<img src="/favicon.svg" alt="" />
-					Back to Ashwove
-				</button>
-				<span>
-					{state === "loading"
-						? "Opening " + p.name
-						: "Demo · Use fictional details"}
-				</span>
-			</div>
+			{state === "open" && (
+				<div className="bar">
+					<button
+						className="return"
+						type="button"
+						onClick={() => close.current()}
+					>
+						<img src="/favicon.svg" alt="" />
+						Back to Ashwove
+					</button>
+					<span>Demo · Use fictional details</span>
+				</div>
+			)}
+			{(state === "loading" || state === "error") && (
+				<div className="waiting">
+					<span role="status">
+						{state === "loading" ? "Opening " + p.name : "Preview unavailable"}
+					</span>
+					<button type="button" onClick={() => close.current()}>
+						Cancel
+					</button>
+				</div>
+			)}
 			{state === "error" && (
 				<div className="failure" role="alert">
 					The preview couldn’t open.{" "}

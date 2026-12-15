@@ -1,8 +1,24 @@
-import { Thread } from "./Thread";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { offers, price, care, money, terms } from "./catalog";
 export function Studio({ select }: { select: (id: string) => void }) {
 	const [phase, setPhase] = useState(0);
+	useEffect(() => {
+		const list = Array.from(document.querySelectorAll(".process>div"));
+		function update() {
+			let index = 0;
+			for (const [n, el] of list.entries())
+				if (el.getBoundingClientRect().top <= innerHeight * 0.52) index = n;
+			setPhase(index);
+		}
+		update();
+		addEventListener("scroll", update);
+		addEventListener("resize", update);
+		return () => {
+			removeEventListener("scroll", update);
+			removeEventListener("resize", update);
+		};
+	}, []);
+
 	return (
 		<>
 			<section className="paper" id="services">
@@ -28,6 +44,7 @@ export function Studio({ select }: { select: (id: string) => void }) {
 								className="line"
 								onClick={() => {
 									select(id);
+									window.dispatchEvent(new Event("choose-plan"));
 									location.hash = "start";
 									document.getElementById("start")?.scrollIntoView();
 								}}
@@ -70,7 +87,35 @@ export function Studio({ select }: { select: (id: string) => void }) {
 				</p>
 				<div className="method">
 					<div className="loom">
-						<Thread tension={-(phase + 1) * 9} />
+						<span aria-hidden="true">0{phase + 1} / 05</span>
+						<svg viewBox="0 0 420 250" aria-hidden="true">
+							{Array.from({ length: 56 }, (_, i) => {
+								const u = i / 55,
+									y = 25 + u * 200;
+								const stages = [
+									[
+										34 + 110 * Math.abs(Math.sin(i * 0.65)),
+										100 * Math.sin(i * 0.8),
+										y,
+										150 + 50 * Math.cos(i),
+									],
+									[y, y * 1.6, 60, 220 - y * 0.8],
+									[y, y, 248 - y, 248 - y],
+									[y, 40 + (i % 8) * 23, 215 - (i % 8) * 23, 248 - y],
+									[y, 30 + u * 20, 222 - u * 20, 125 + Math.sin(i * 0.6) * 5],
+								];
+								const [a, b, c, d] = stages[phase];
+								return (
+									<path
+										key={String(y)}
+										d={["M10", a, "C170", b, 250, c, 410, d].join(" ")}
+										fill="none"
+										stroke="currentColor"
+										strokeOpacity={i % 8 === 0 ? 1 : 0.52}
+									/>
+								);
+							})}
+						</svg>
 						<div>
 							{[
 								"Discover",
@@ -118,11 +163,7 @@ export function Studio({ select }: { select: (id: string) => void }) {
 								"With your approval we follow the agreed release and rollback plan, check the live journeys and hand over assets and editing instructions. Acceptance fixes and optional ongoing care are separate.",
 							],
 						].map(([title, text], n) => (
-							<div
-								key={title}
-								id={"phase" + n}
-								onPointerEnter={() => setPhase(n)}
-							>
+							<div key={title} id={"phase" + n} data-current={phase === n}>
 								<h3>{title}</h3>
 								<p>{text}</p>
 							</div>

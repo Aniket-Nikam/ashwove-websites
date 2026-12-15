@@ -64,7 +64,7 @@ await p.getByText("Playful", { exact: true }).click();
 for (const label of [
 	"Extra pages + quote",
 	"Optional Care · $59/month",
-	"Custom API or CRM + quote",
+	"Connect customer records or other tools + quote",
 ]) {
 	await p.getByText(label, { exact: true }).click();
 	await p.waitForTimeout(320);

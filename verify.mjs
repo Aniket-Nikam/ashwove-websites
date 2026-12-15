@@ -62,7 +62,7 @@ try {
 				await p.waitForSelector(
 					"dialog[data-state=entering],dialog[data-state=open]",
 				);
-				await wait(360);
+				await wait(60);
 				await shot(id + "-in");
 				await p.waitForSelector("dialog[data-state=open]");
 				await wait(660);
@@ -71,7 +71,7 @@ try {
 				console.log(id, f.url(), await f.title());
 				assert.ok((await f.locator("body").innerText()).length > 100);
 				await click("Back to Ashwove");
-				await wait(260);
+				await wait(35);
 				await shot(id + "-out");
 				await p.waitForSelector("dialog", { state: "detached" });
 				assert.equal(new URL(p.url()).hash, "#" + id);
@@ -104,7 +104,7 @@ try {
 			await p.fill("#url", "https://example.org");
 			await click("Continue →");
 			await click("Expressive");
-			await click("I need an editor");
+			await click("Our team will update the site");
 			await click("Extra pages + quote");
 			await click("Optional Care · $59/month");
 			await shot("features");
@@ -118,8 +118,25 @@ try {
 			const download = p.waitForEvent("download");
 			await click("Download brief ↓");
 			const text = await readFile(await (await download).path(), "utf8");
-			assert.match(text, /999 one-time · .59\/month/);
+			assert.match(text, /One-time design fee — .999/);
+			assert.match(text, /Monthly support — .59\/month/);
 			assert.match(text, /Quote separately — Extra pages\n/);
+			await p
+				.getByRole("button", { name: "Edit Details", exact: true })
+				.click();
+			assert.equal(await p.inputValue("#email"), "test@example.org");
+			assert.ok(
+				await p
+					.locator("form h3")
+					.evaluate(
+						(e) =>
+							e === document.activeElement &&
+							e.getBoundingClientRect().top > 78,
+					),
+			);
+			await p.fill("#time", "June");
+			await click("Update review →");
+			assert.match(await p.locator(".sheet").innerText(), /June/);
 			await click("Edit from the beginning");
 			await click("New website");
 			assert.equal(await p.locator("#url").count(), 0);

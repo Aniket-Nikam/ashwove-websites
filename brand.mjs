@@ -26,7 +26,7 @@ try {
 	await p.goto("http://127.0.0.1:4310");
 	await p.evaluate(() => document.fonts.ready);
 	await p.addStyleTag({
-		content: "header,.scroll,.tuner{display:none}.title{top:42%}",
+		content: "header,.scroll{display:none}.title{top:42%}",
 	});
 	await p.waitForTimeout(300);
 	await p.screenshot({ path: "public/share.png" });

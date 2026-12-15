@@ -4,7 +4,7 @@ import { Wordmark } from "./Brand";
 import "@fontsource-variable/dm-sans/index.css";
 import "./style.css";
 import { Thread } from "./Thread";
-import { useState, useEffect, useRef } from "react";
+import { useState, useLayoutEffect, useEffect, useRef } from "react";
 import { Work, Viewer, study } from "./Work";
 import { Studio } from "./Studio";
 import { Planner } from "./Planner";
@@ -111,20 +111,6 @@ function Opening() {
 				<a className="scroll" href="#work">
 					Selected work
 				</a>
-				<label className="tuner">
-					Wave tension
-					<input
-						type="range"
-						min="-50"
-						max="50"
-						defaultValue="0"
-						onChange={(e) =>
-							window.dispatchEvent(
-								new CustomEvent("tension", { detail: e.target.valueAsNumber }),
-							)
-						}
-					/>
-				</label>
 			</section>
 		</div>
 	);
@@ -142,7 +128,7 @@ function Home() {
 	);
 }
 function App() {
-	useEffect(() => {
+	useLayoutEffect(() => {
 		if (study) document.title = study.name + " — Ashwove Studio";
 		const target = document.getElementById(location.hash.slice(1));
 		if (target) target.scrollIntoView();

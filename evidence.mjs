@@ -27,9 +27,9 @@ const items = [
 	["brief", "Local brief"],
 ];
 let html =
-	'<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Ashwove review</title><style>body{font:16px system-ui;background:#f5f6f2;color:#11151e;margin:4vw}h1,h2{font:550 3em system-ui;color:#243dff}h2{font-size:2em;margin-top:2em}.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(255px,100%),1fr));gap:16px;margin:24px 0}a{color:inherit;text-decoration:none}a:hover{color:#243dff}img{width:100%;display:block;margin-bottom:10px}video{width:100%;max-width:1100px}</style><h1>Ashwove Studio</h1><p>Local production review in Chromium. Open a frame for the original resolution. Phone and tablet views are emulated.</p><video controls preload="none" poster="1440root.png" src="Refined.mp4"></video>';
+	'<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Ashwove review</title><style>body{font:16px system-ui;background:#f1f0eb;color:#19191d;margin:4vw}h1,h2{font:550 3em system-ui;color:#504363}h2{font-size:2em;margin-top:2em}.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(255px,100%),1fr));gap:16px;margin:24px 0}a{color:inherit;text-decoration:none}a:hover{color:#504363}img{width:100%;display:block;margin-bottom:10px}video{width:100%;max-width:1100px}</style><h1>Ashwove Studio</h1><p>Local production review in Chromium. Open a frame for the original resolution. Phone and tablet views are emulated.</p><video controls preload="none" poster="1440root.png" src="Gallery.mp4"></video><p><a href="Portrait.mp4">Watch the mobile walkthrough ↗</a></p>';
 html +=
-	"<h2>Wave tension and scroll</h2>" +
+	"<h2>From the first fold to Selected Work</h2>" +
 	row(1440, [
 		["-0", "Rest"],
 		["-300", "Unwinding"],
