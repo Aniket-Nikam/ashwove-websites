@@ -1,0 +1,576 @@
+.garden {
+	--base: #101966;
+	--gold: #ffcd71;
+	background: var(--base);
+	color: #fffaeb;
+}
+.garden main {
+	background: linear-gradient(
+		158deg,
+		#080d4a 0%,
+		#172797 26%,
+		#121e7b 46%,
+		#090e49 74%,
+		#0c1149
+	);
+}
+.garden header {
+	background: linear-gradient(#070d4b88, transparent);
+}
+.garden header a {
+	text-shadow: 0 1px 6px #070d4b;
+}
+.garden .signature {
+	font-family: Italiana, serif;
+	font-size: clamp(24px, 2.25vw, 54px);
+	letter-spacing: -0.065em;
+	gap: 0.36em;
+}
+.star {
+	width: 1.6em;
+	color: var(--gold);
+	transition: rotate 0.65s;
+}
+.signature .star {
+	width: 1em;
+}
+a:hover .star {
+	rotate: 45deg;
+}
+.garden .brief {
+	gap: 10px;
+}
+.garden .brief span,
+.toWork,
+.descend span {
+	color: var(--gold);
+}
+.habitat {
+	position: fixed;
+	pointer-events: none;
+	inset: 0;
+	z-index: -1;
+	opacity: calc(1 - var(--q) * 0.9);
+}
+.bloom,
+.stems,
+.dust,
+.dust i {
+	position: absolute;
+}
+.stems,
+.dust {
+	inset: 0;
+	width: 100%;
+	height: 100%;
+}
+.stems {
+	transform: translateY(calc(var(--p) * -29vh)) rotate(calc(var(--p) * 19deg));
+	opacity: calc(0.7 - var(--p) * 0.65);
+}
+.sun {
+	width: min(69vw, 106svh);
+	top: 23%;
+	left: 81%;
+	transform: translate(-50%, -50%)
+		translate(calc(-45vw * var(--p)), calc(63vh * var(--p)))
+		rotate(calc(var(--p) * -45deg)) scale(calc(1 - var(--p) * 0.43));
+}
+.moon {
+	width: min(62vw, 92svh);
+	top: 86%;
+	left: 12%;
+	transform: translate(-50%, -50%)
+		translate(calc(-16vw * var(--p)), calc(-60vh * var(--p)))
+		rotate(calc(53deg + var(--p) * 65deg)) scale(calc(1 - var(--p) * 0.48));
+}
+.north {
+	width: 33vw;
+	top: 21%;
+	left: -2%;
+	transform: translate(-50%, -50%) translateY(calc(-40svh * var(--p)))
+		rotate(61deg);
+	opacity: 0.62;
+}
+.south {
+	width: 32vw;
+	top: 92%;
+	left: 97%;
+	transform: translate(-50%, -50%)
+		translate(calc(9vw * var(--p)), calc(-73vh * var(--p)))
+		rotate(calc(-38deg + var(--p) * 90deg));
+	opacity: 0.83;
+}
+.dust {
+	translate: 0 calc(-21svh * var(--p));
+}
+.dust i {
+	aspect-ratio: 1;
+	border-radius: 50%;
+	background: #ffdb85;
+	opacity: 0.85;
+}
+.first {
+	display: grid;
+	place-items: center;
+	text-align: center;
+}
+.title {
+	translate: 0 calc(12svh * var(--p));
+	transform: scale(calc(1 + var(--p) * 0.25));
+	text-shadow: 0 1px 16px #09126777;
+}
+.eyebrow,
+.garden .index h2,
+.garden .story small {
+	text-transform: uppercase;
+	font-size: clamp(12px, 1vw, 20px);
+	letter-spacing: 0.135em;
+	font-weight: 550;
+}
+.title h1,
+.roots h2,
+.garden .index button {
+	font-family: Italiana, serif;
+}
+.title h1 {
+	font-size: min(23vw, 38svh);
+	letter-spacing: -0.095em;
+	padding-right: 0.105em;
+	line-height: 1.13;
+}
+.title p {
+	font-size: clamp(20px, 1.83vw, 42px);
+	letter-spacing: -0.046em;
+}
+.descend {
+	position: absolute;
+	bottom: 4.5svh;
+	gap: 13px;
+	font-size: clamp(16px, 1.22vw, 26px);
+	letter-spacing: -0.025em;
+}
+.descend span {
+	font-size: 1.5em;
+}
+.roots {
+	padding: 18svh 8vw;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 5vw;
+}
+.rootTitle {
+	width: 44vw;
+	align-self: flex-start;
+}
+.roots h2 {
+	font-size: min(8.2vw, 17svh);
+	line-height: 0.92;
+	letter-spacing: -0.076em;
+	margin: 4svh 0;
+}
+.rootTitle p {
+	max-width: 33ch;
+	font-size: clamp(18px, 1.55vw, 34px);
+	letter-spacing: -0.03em;
+	line-height: 1.38;
+}
+.specimens {
+	width: 36vw;
+	margin-top: 4svh;
+}
+.specimens button {
+	width: 100%;
+	text-align: left;
+	gap: 1.4vw;
+	padding: 2.4svh 0;
+	font:
+		clamp(32px, 3.4vw, 80px) / 1 Italiana,
+		serif;
+	letter-spacing: -0.04em;
+}
+.specimens button small {
+	font:
+		400 clamp(15px, 1.08vw, 28px) / 1.25 "DM Sans Variable",
+		sans-serif;
+	display: block;
+	letter-spacing: -0.015em;
+	margin-top: 9px;
+}
+.specimens button b {
+	font:
+		300 0.68em "DM Sans Variable",
+		sans-serif;
+	margin-left: auto;
+}
+.specimens button .star {
+	width: 1.25em;
+	flex-shrink: 0;
+	scale: 0.45;
+	color: #a2b8ff;
+	transition:
+		scale 0.5s,
+		rotate 0.65s;
+}
+.specimens button[aria-pressed="true"] .star {
+	scale: 1;
+	rotate: 36deg;
+	color: var(--gold);
+}
+.specimens button:hover .star {
+	rotate: 90deg;
+}
+.save {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 12px;
+	margin-top: 4svh;
+}
+.save a {
+	gap: 26px;
+	border-bottom: 1px solid;
+	color: var(--gold);
+	font-size: clamp(17px, 1.5vw, 32px);
+}
+.save > span {
+	font-size: 14px;
+}
+.toWork {
+	position: absolute;
+	bottom: 6svh;
+	left: 8vw;
+}
+.garden .index h2 {
+	margin-bottom: 22px;
+	color: var(--gold);
+}
+.garden .index button {
+	font-size: clamp(36px, 6vw, 134px);
+}
+.garden .index button:is([aria-pressed="true"], :hover) {
+	color: var(--gold);
+}
+.garden .folioVisual img {
+	animation: appear 0.75s ease-out;
+}
+.garden .folioVisual:not([data-id="frequency"]) img:first-of-type {
+	mask-image:
+		linear-gradient(68deg, transparent 3%, black 29% 75%, transparent 94%),
+		linear-gradient(90deg, transparent, black 15% 82%, transparent),
+		linear-gradient(transparent, #000 19% 76%, transparent);
+	mask-composite: intersect;
+	object-fit: cover;
+}
+.garden .folioVisual[data-id="frequency"] img {
+	rotate: -11deg;
+}
+@keyframes appear {
+	from {
+		scale: 0.88;
+		translate: 5% 6%;
+		opacity: 0.3;
+	}
+}
+@media (max-width: 740px) {
+	.garden .signature {
+		font-size: 22px;
+	}
+	.signature .star {
+		display: none;
+	}
+	.garden .brief {
+		gap: 3px;
+	}
+	.title h1 {
+		font-size: 25.5vw;
+	}
+	.title .eyebrow {
+		font-size: clamp(10px, 2.6vw, 14px);
+	}
+	.title p {
+		font-size: 18px;
+	}
+	.sun {
+		width: min(110vw, 62svh);
+		top: 20%;
+		left: 78%;
+		transform: translate(-50%, -50%)
+			translate(calc(38vw * var(--p)), calc(14vh * var(--p)))
+			rotate(calc(-60deg * var(--p)));
+	}
+	.moon {
+		width: min(108vw, 56svh);
+		top: 80%;
+		left: 14%;
+	}
+	.south {
+		width: 62vw;
+		left: 103%;
+	}
+	.north {
+		width: 67vw;
+		top: 17%;
+	}
+	.habitat {
+		opacity: calc(1 - var(--p) * 0.79 - var(--q) * 0.16);
+	}
+	.descend {
+		bottom: 3svh;
+	}
+	.roots {
+		flex-direction: column;
+		align-items: start;
+		justify-content: center;
+		gap: 22px;
+		padding: 90px 6vw 54px;
+	}
+	.rootTitle,
+	.specimens {
+		width: 100%;
+		margin: 0;
+	}
+	.rootTitle p {
+		font-size: 17px;
+	}
+	.roots h2 {
+		font-size: clamp(53px, 14.6vw, 86px);
+		margin: 20px 0;
+	}
+	.specimens button {
+		gap: 11px;
+		padding: 12px 0;
+		font-size: 32px;
+	}
+	.specimens button small {
+		font-size: 14px;
+	}
+	.specimens button .star {
+		flex: none;
+	}
+	.save {
+		margin-top: 10px;
+	}
+	.toWork {
+		position: static;
+	}
+	.garden .index button {
+		font-size: 10vw;
+	}
+}
+@media (max-width: 359px) {
+	.garden .signature {
+		font-size: 18px;
+	}
+	.save > span {
+		font-size: 12px;
+	}
+}
+
+.fern {
+	position: absolute;
+	width: min(23vw, 38svh);
+	opacity: 0.77;
+}
+.fern.north {
+	left: 0%;
+	top: 23%;
+	transform: translate(-48%, -32%) rotate(35deg)
+		translateY(calc(-72svh * var(--p)));
+}
+.fern.south {
+	left: 99%;
+	top: 79%;
+	transform: translate(-44%, -48%) rotate(-32deg)
+		translateY(calc(44svh * var(--p)));
+}
+.specimens {
+	position: relative;
+}
+.branches {
+	position: absolute;
+	right: 95%;
+	top: 6%;
+	height: 99%;
+	width: 54%;
+	z-index: -1;
+	overflow: visible;
+}
+.branches path {
+	fill: none;
+	stroke: #b4bfff55;
+	stroke-width: 1.2;
+	transition:
+		stroke 0.6s,
+		stroke-dashoffset 0.6s;
+	stroke-dasharray: 470;
+	stroke-dashoffset: 100;
+}
+.branches [data-live="true"] path {
+	stroke: var(--gold);
+	stroke-dashoffset: 0;
+}
+.garden .title h1 {
+	letter-spacing: -0.082em;
+}
+.garden .title {
+	filter: drop-shadow(0 2px 6px #0a155340);
+}
+.moon {
+	rotate: -8deg;
+}
+.garden .index button {
+	letter-spacing: -0.045em;
+}
+.garden .index button[aria-pressed="true"]:before {
+	content: "✳";
+	font:
+		0.4em "DM Sans Variable",
+		sans-serif;
+}
+@media (max-width: 740px) {
+	.fern {
+		width: 35vw;
+	}
+	.fern.south {
+		top: 75%;
+		left: 94%;
+	}
+	.fern.north {
+		top: 15%;
+	}
+	.garden .title h1 {
+		font-size: 24.8vw;
+	}
+	.branches {
+		display: none;
+	}
+	.garden .index button {
+		font-size: 9vw;
+	}
+}
+
+.garden header {
+	background: linear-gradient(#060837b8, transparent);
+}
+.garden .title h1 {
+	filter: drop-shadow(0 2px 4px #0c12524d);
+}
+.garden .index button[aria-pressed="true"]:before {
+	font-size: 0.32em;
+}
+.garden nav a[aria-current] {
+	color: var(--gold);
+}
+.garden .title .eyebrow {
+	position: relative;
+	z-index: 1;
+	text-shadow:
+		0 1px 4px #080d4a,
+		0 0 8px #080d4a;
+}
+.garden .folioVisual {
+	transform: translateY(calc(20svh * (1 - var(--q))))
+		rotate(calc(16deg * (1 - var(--q))));
+}
+.garden .folioVisual[data-id="vellum"] img {
+	animation: turnPetal 0.8s ease-out;
+}
+@keyframes turnPetal {
+	from {
+		transform: rotate(-14deg) scale(1.22);
+		opacity: 0.4;
+	}
+}
+@media (min-width: 741px) and (max-width: 1050px) {
+	.specimens {
+		width: 39vw;
+	}
+	.rootTitle {
+		width: 39vw;
+	}
+	.save {
+		flex-wrap: wrap;
+	}
+	.toWork {
+		bottom: 3svh;
+	}
+	.garden .folioVisual {
+		right: 3vw;
+		width: 44vw;
+	}
+	.garden .index button {
+		font-size: 5.6vw;
+	}
+}
+@media (max-width: 740px) {
+	.stems {
+		display: none;
+	}
+	.fern.north {
+		left: -4%;
+		top: 22%;
+		width: 47vw;
+		rotate: 14deg;
+	}
+	.fern.south {
+		left: 101%;
+		top: 83%;
+		width: 52vw;
+	}
+	.save {
+		margin-left: 1rem;
+	}
+	.roots .specimens {
+		padding-left: 1rem;
+	}
+	.specimens:before {
+		content: "";
+		position: absolute;
+		left: calc(1rem + 20px);
+		height: 65%;
+		top: 12%;
+		width: 1px;
+		background: #c0d8ff88;
+		z-index: -1;
+	}
+	.specimens .star {
+		background: var(--base);
+		border-radius: 50%;
+	}
+}
+
+.specimens button[aria-pressed="true"] b {
+	color: var(--gold);
+}
+.garden .index button[aria-pressed="true"]:before {
+	display: none;
+}
+.garden header a:hover {
+	text-decoration: none;
+	color: var(--gold);
+}
+.garden .return,
+.garden .descend {
+	text-shadow: 0 1px 5px var(--base);
+}
+@media (max-width: 740px) {
+	.garden .descend {
+		left: auto;
+		right: 10vw;
+	}
+	.garden .toWork {
+		position: static;
+	}
+}
+@media (max-height: 620px) and (min-width: 741px) {
+	.roots,
+	.garden .collection {
+		padding-top: 96px;
+		min-height: 600px;
+	}
+	.first {
+		min-height: 520px;
+	}
+}
