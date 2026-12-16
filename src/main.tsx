@@ -6,11 +6,12 @@ import "@fontsource-variable/dm-sans/index.css";
 import "./style.css";
 import { Folio } from "./Folio";
 import { useState, useLayoutEffect, useEffect, useRef } from "react";
-import { Work, Viewer, getStudy, projects } from "./Work";
+import { Work, Viewer, getStudy } from "./Work";
 import { Studio } from "./Studio";
 import { Planner } from "./Planner";
 import "./work.css";
 import "./studio.css";
+import "./edition.css";
 function Header() {
 	const study = getStudy();
 	const [active, set] = useState("");
@@ -172,17 +173,17 @@ function App() {
 				</main>
 			)}
 			<footer>
-				<div className="endpapers">
-					{projects.map((p, i) => (
-						<a href={"/#" + p.id} key={p.id}>
-							<img src={"/art/" + p.detail + ".webp"} loading="lazy" alt="" />
-							<span>
-								0{i + 1}　{p.name}
-							</span>
-						</a>
+				<p>
+					See your site <br />
+					<em>from another angle.</em>
+				</p>
+				<div className="signature" role="img" aria-label="Ashwove">
+					{[0, 1, 2].map((n) => (
+						<div key={n} aria-hidden="true">
+							<Wordmark />
+						</div>
 					))}
 				</div>
-				<Wordmark />
 				<a className="cta" href="/#start">
 					Plan a redesign
 				</a>

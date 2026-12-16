@@ -10,9 +10,11 @@
 		].includes(origin)
 	)
 		return;
-	const target = { 4313: ".lift img", 4312: ".mirror", 4314: ".paper-theatre" }[
-		location.port
-	];
+	const target = {
+		4313: ".lift img",
+		4312: ".mirror .lens",
+		4314: ".paper-theatre",
+	}[location.port];
 	const send = (type, rect) => parent.postMessage({ type, rect }, origin);
 	addEventListener("keydown", (event) => {
 		if (
@@ -65,14 +67,46 @@
 			await new Promise((resolve) =>
 				requestAnimationFrame(() => requestAnimationFrame(resolve)),
 			);
-			const { x, y, width, height } = anchor.getBoundingClientRect();
+			// The lens rotates about its centre. Its bounding box includes empty corners.
+			function measureArt() {
+				const b = anchor.getBoundingClientRect();
+				if (location.port !== "4312") return b;
+				const width = anchor.offsetWidth,
+					height = anchor.offsetHeight;
+				return {
+					x: b.x + (b.width - width) / 2,
+					y: b.y + (b.height - height) / 2,
+					width,
+					height,
+					bottom: b.bottom,
+					top: b.top,
+				};
+			}
+			const { x, y, width, height } = measureArt();
 			if (!width || !height) return send("ash-failed");
+			// Keep navigation in layout, outside the animated crop.
+			const chrome = document.createElement("style");
+			chrome.textContent = "header,nav{visibility:hidden!important}";
+			const copy = document.createElement("style");
+			copy.textContent =
+				".unbox .hero>h1,.unbox .hero>.base,.cover>.headline,.cover>.rack,.cover>.down,.cover>.art>.object{visibility:hidden!important}";
+			document.head.append(chrome, copy);
+			addEventListener("message", (event) => {
+				if (
+					event.source === parent &&
+					event.origin === origin &&
+					event.data?.type === "ash-chrome"
+				) {
+					chrome.disabled = event.data.show === true;
+					copy.disabled = chrome.disabled || event.data.copy === true;
+				}
+			});
 			send("ash-ready", [x, y, width, height]);
 			let timer;
 			const measure = () => {
 				clearTimeout(timer);
 				timer = setTimeout(() => {
-					const b = anchor.getBoundingClientRect();
+					const b = measureArt();
 					send(
 						"ash-bounds",
 						b.width && b.bottom > 0 && b.top < innerHeight

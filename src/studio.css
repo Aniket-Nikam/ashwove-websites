@@ -23,77 +23,6 @@
 	line-height: 1.34;
 	letter-spacing: -0.035em;
 }
-.paper details {
-	border-top: 1px solid #141a303d;
-}
-.paper summary {
-	list-style: none;
-	display: grid;
-	grid-template-columns: 31% 1fr 18% 44px;
-	align-items: center;
-	gap: 1.7vw;
-	padding: 1.9vw 0;
-	cursor: pointer;
-	transition: color 0.2s;
-}
-.paper summary::-webkit-details-marker {
-	display: none;
-}
-.paper summary:after {
-	content: "+";
-	font-size: 28px;
-	font-weight: 350;
-	text-align: center;
-	background: #d2f6e6;
-	border-radius: 4px 14px 4px 4px;
-	line-height: 44px;
-	transition: 0.38s var(--ease);
-}
-.paper :is(summary:hover, details[open] summary) {
-	color: var(--accent);
-}
-.paper details[open] summary:after {
-	transform: rotate(45deg);
-	color: white;
-	background: var(--accent);
-	border-radius: 4px;
-}
-.paper summary strong {
-	font-size: clamp(23px, 2.65vw, 66px);
-	letter-spacing: -0.055em;
-	line-height: 1.02;
-	font-weight: 520;
-}
-.paper summary b {
-	font-size: clamp(18px, 1.8vw, 46px);
-	text-align: right;
-	letter-spacing: -0.055em;
-	font-weight: 550;
-}
-.inside {
-	margin: 0 0 26px 32.7%;
-	padding: 26px;
-	background: #d2f6e6;
-	transform-origin: top;
-	animation: open 0.42s var(--ease);
-	border-radius: 2px 26px 2px 2px;
-}
-.inside p {
-	max-width: 62ch;
-}
-.inside .line {
-	margin-top: 20px;
-}
-@keyframes open {
-	from {
-		clip-path: polygon(0 0, 100% 0, 100% 10%, 0 0);
-		transform: perspective(650px) rotateX(-12deg);
-	}
-	to {
-		clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
-		transform: perspective(650px) rotateX(0);
-	}
-}
 .terms,
 .technology > div {
 	border-top: 1px solid;
@@ -146,7 +75,7 @@ aside {
 	border-top: 2px solid #101d4330;
 }
 .loom button[aria-pressed="true"] {
-	color: #09534b;
+	color: #932244;
 	border-color: currentColor;
 }
 .process > div {
@@ -251,7 +180,7 @@ textarea {
 	font: inherit;
 	font-weight: 410;
 	line-height: 1.4;
-	background: #eff8f7;
+	background: #fff1e8;
 	color: inherit;
 	border: 0;
 	border-bottom: 1px solid #adb4ca;
@@ -285,7 +214,7 @@ fieldset button:before {
 	transition: 0.3s var(--ease);
 }
 fieldset button:hover {
-	background: #e3f7ef;
+	background: #ffede4;
 }
 fieldset button[aria-pressed="true"] {
 	background: var(--accent);
@@ -298,20 +227,20 @@ fieldset button[aria-pressed="true"]:before {
 	transform: skew(-18deg) scaleY(1.2);
 }
 fieldset button:disabled {
-	background: #d2f6e6;
+	background: #ffd7bf;
 	border-color: transparent;
 	color: #474151;
 	cursor: default;
 }
 fieldset button:disabled:before {
-	background: #09534b;
+	background: #932244;
 }
 form .actions {
 	justify-content: space-between;
 }
 .scope {
 	padding: 16px 20px;
-	background: #e3f7ef;
+	background: #ffede4;
 	border-left: 3px solid var(--accent);
 }
 .sheet {
@@ -356,23 +285,6 @@ form .actions {
 		top: 0;
 		margin-bottom: 26px;
 	}
-
-	.paper summary {
-		grid-template-columns: 1fr auto 36px;
-		gap: 12px;
-		padding: 23px 0;
-	}
-	.paper summary:after {
-		line-height: 36px;
-	}
-	.paper summary span {
-		grid-row: 2;
-		grid-column: 1 / -1;
-	}
-	.inside {
-		margin-left: 0;
-		padding: 20px;
-	}
 	aside {
 		position: relative;
 		top: 0;
@@ -390,12 +302,6 @@ form .actions {
 	}
 }
 @media (max-width: 370px) {
-	.paper summary strong {
-		font-size: 20px;
-	}
-	.paper summary b {
-		font-size: 16px;
-	}
 	.rail button {
 		font-size: 11px;
 	}
@@ -461,7 +367,7 @@ form .actions .action {
 	background: var(--accent);
 }
 form .actions .action:hover {
-	background: #087363;
+	background: #932244;
 }
 form .actions button:not(.action):hover,
 .actions a:not(.action):hover {
@@ -509,7 +415,7 @@ footer {
 .technology {
 	padding: 6vw var(--pad);
 	margin-inline: calc(-1 * var(--pad));
-	background: #bde8d9;
+	background: #ffd0bc;
 	border-radius: 0 10vw 0 0;
 }
 #start {

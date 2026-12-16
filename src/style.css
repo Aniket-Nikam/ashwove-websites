@@ -2,10 +2,10 @@
 	box-sizing: border-box;
 }
 :root {
-	--ink: #062e2b;
-	--accent: #09534b;
+	--ink: #380f28;
+	--accent: #932244;
 	--wax: var(--accent);
-	--paper: #e3f7ef;
+	--paper: #ffede4;
 	--pad: 5.2vw;
 	--ease: cubic-bezier(0.19, 1, 0.22, 1);
 	font:
@@ -16,7 +16,7 @@
 	font-variant-numeric: tabular-nums;
 }
 ::selection {
-	background: #deff55;
+	background: #ffc55b;
 	color: #121728;
 }
 body {
@@ -179,7 +179,7 @@ form .actions .action,
 ):hover {
 	border-radius: 10px 2px 2px 2px;
 	transform: translateY(-2px);
-	background: #087363;
+	background: #932244;
 	color: white;
 }
 :is(.cta, .action, .line):hover:after {

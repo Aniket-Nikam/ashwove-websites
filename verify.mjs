@@ -48,6 +48,10 @@ try {
 				width + id,
 			);
 		}
+		await p.locator("footer").evaluate((el) => el.scrollIntoView());
+		await shot("footer");
+		await jump("phase2");
+		await shot("process");
 		if (width < 600) {
 			await click("Menu");
 			await p.locator("details nav a").first().click();
@@ -58,16 +62,46 @@ try {
 		if (width === 1440 || width === 390) {
 			for (const id of ids) {
 				await jump(id);
-				await p.locator("#" + id + " .action").click();
+				if (id === "little-rill") {
+					// Hold one document request to inspect the in-place loading control.
+					await p.route(
+						"http://127.0.0.1:4314/",
+						async (route) => {
+							await wait(650);
+							await route.continue();
+						},
+						{ times: 1 },
+					);
+				}
+				const action = p.locator("#" + id + " .action");
+				await action.click();
+				if (id === "little-rill") {
+					const area = await action.boundingBox(),
+						busy = await p.locator(".waiting").boundingBox();
+					assert.ok(
+						area &&
+							busy &&
+							Math.abs(area.x - busy.x) < 4 &&
+							Math.abs(area.y - busy.y) < 4,
+					);
+					await shot("loading");
+				}
 				await p.waitForSelector(
 					"dialog[data-state=entering],dialog[data-state=open]",
 				);
 				await wait(60);
+				if (id === "vellum")
+					assert.equal(
+						await p.frames()[1].locator("header").first().isVisible(),
+						false,
+					);
 				await shot(id + "-in");
 				await p.waitForSelector("dialog[data-state=open]");
 				await wait(660);
 				await shot(id + "-live");
 				const f = p.frames()[1];
+				if (id === "vellum")
+					assert.equal(await f.locator("header").first().isVisible(), true);
 				console.log(id, f.url(), await f.title());
 				assert.ok((await f.locator("body").innerText()).length > 100);
 				await click("Back to Ashwove");
@@ -90,13 +124,21 @@ try {
 				await wait(700);
 			}
 			await jump("services");
-			await p.locator("#services summary").nth(2).click();
+			for (const button of await p.locator(".rates button").all()) {
+				await button.click();
+				assert.equal(await button.getAttribute("aria-pressed"), "true");
+				assert.equal(
+					await p.locator("#scope h3").innerText(),
+					await button.locator("span").innerText(),
+				);
+			}
+			await p.locator(".rates button").nth(2).click();
 			await p
-				.locator("#services details")
-				.nth(2)
+				.locator("#scope")
 				.evaluate((e) => e.scrollIntoView({ block: "center" }));
+			await wait(450);
 			await shot("price");
-			await p.locator("#services .line").nth(2).click();
+			await p.locator("#services .line").click();
 			await click("Continue →");
 			assert.ok(await p.locator("#goal:invalid").count());
 			await p.fill("#goal", "Help families plan a visit");
@@ -107,7 +149,9 @@ try {
 			await p.locator(".needs summary").click();
 			await click("Our team will update the site");
 			await click("Extra pages + quote");
-			await click("Optional Care · $59/month");
+			await p
+				.getByRole("button", { name: "Optional Care · $59/month", exact: true })
+				.click();
 			await shot("features");
 			await click("Continue →");
 			await p.fill("#email", "example");

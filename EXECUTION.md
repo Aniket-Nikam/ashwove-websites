@@ -1,6 +1,28 @@
 # Ashwove Next
 
-## Current review · 15 December 2026 · The fold
+## Current candidate · 16 December 2026 · A change of perspective
+
+An owner can try the work, compare the extent of a redesign and leave with an editable brief. The three faces share projected edges. Scroll opens the first face into the player at its measured position. The same lettering that introduces the studio closes the page across three planes.
+
+### Evidence behind the choices
+
+The design engineering index led to two references. Reva’s material cues informed the numbered edges, divided arrows and the facing scope page. SYLVAIN’s grouping of display type with art informed the opening composition and the relationship between process text and active prints. These are interpretations of the visual evidence. The transforms and their timing were developed locally. Each mobile process step keeps its own example where there is too little space for the sticky print stack.
+
+I compared indigo with coral, mulberry with amber and light paper with oxide against the three original pictures. Mulberry kept the silver player legible, with warmer light around the portrait and garden. The amber action colour recurs in the open price list and the last wordmark. The flagship uses DM Sans with changes in weight and angle. The project lettering and standalone colour systems remain distinct. The folding mechanism replaces independent skewed links. The pricing index replaces the accordions, and the closing mark replaces the thumbnail strip.
+
+The existing Revenue-HQ service catalogue sets the introductory USD fees. Homepage refresh is $299, Starter $599, Professional $999 and Advanced starts at $1,299. Focused improvements require a quote. Optional Care is $59 per month. No live enquiry service is connected. Drafts stay in the current document through case navigation. A reload clears them. The review can be printed or downloaded.
+
+### Render and interaction review
+
+Local evidence in review/index.html links the desktop and emulated phone recordings, Turn.mp4 and Turn-mobile.mp4, and the original PNGs. The files stay outside Git. The local preview requires the standalone origins and the Little Rill WordPress containers.
+
+- first.mjs and folio.mjs cover the opening, intermediate scroll positions, the settled player, reverse movement, keyboard links, draft retention and reduced motion. verify.mjs covers 1440×900, 1024×768, 768×1024, 390×844 and 320×844. Desktop and phone runs include all three cases, each live preview in both directions, five pricing selections, invalid inputs, the separately quoted extras, Care, editing and download.
+- The preview adapter measures the VELLUM lens independently of its rotated bounding box. Its navigation stays out of the crop until arrival. The former crossfade could show two portraits. The new handoff uses an opaque live image. Inspection at 25 frames per second caught a missing frame on the first player entry. The original print now stays under the incoming image, and the repeat desktop capture retained the player. Little Rill uses the original button position for cancellation while waiting. A deliberately delayed request checks its alignment. Each returning article extends its own colour behind the moving page.
+- Applying the same delay to the mirror briefly exposed the original portrait behind the moving lens. VELLUM now switches the portrait and the live lens at the same point. The final desktop and phone recordings were inspected in both directions at 25 frames per second.
+- journeys.mjs sampled 12 cold and repeat entries and returns at 1280×800 with a 0.75 device scale factor. Each return restored its route and scroll position within three pixels. The recorded transforms yielded 19 to 45 distinct poses per direction. Cold entry median and 95th percentile frame intervals were 16.7 and 33.4 ms for FREQUENCY, 33.2 and 66.7 ms for VELLUM, and 16.7 and 16.8 ms for Little Rill. VELLUM remains the least smooth. Frame alignment is approximate across documents, especially after navigating inside a preview or resizing.
+- history.mjs, resilience.mjs and standalone.mjs exercised history, interruption, failed loads, retry, focus, playback, the consultation and synthetic WordPress form validation. The local Chromium runs do not establish real-device or cross-browser performance. The build, type check and six unit tests passed. Biome reported 69 warnings, mainly CSS selector ordering, and 50 informational diagnostics.
+
+## Prior review · 15 December 2026 · The fold
 
 An owner deciding whether to redesign an existing website can open three working studies before planning changes. A three-part folded print is both the index and the first exhibit. It carries the images from close crops into functional pages. Type pairs an italic editorial line with DM Sans. Deep green, yellow-green and sky blue distinguish navigation, action and working space. The three details return as indexed links at the end. The earlier canvas and manual controls have no role in the current bundle.
 

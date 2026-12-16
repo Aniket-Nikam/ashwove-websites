@@ -177,6 +177,9 @@ export function Work() {
 						["A day in paper", "Planning a visit", "Built for school staff"],
 					][index].map((title, i) => (
 						<div key={title}>
+							<small>
+								0{i + 1}　/　{["Perspective", "Experience", "Construction"][i]}
+							</small>
 							<h2>{title}</h2>
 							<p>{[study.decision, study.result, study.tech][i]}</p>
 						</div>
@@ -265,6 +268,16 @@ function Portal({ p, done }: { p: Project; done: () => void }) {
 		const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 		let active: ReturnType<typeof choreograph> | undefined;
 		let byHistory = false;
+		const place = () => {
+			const b = source.querySelector(".action")!.getBoundingClientRect();
+			dialog.style.setProperty("--button-x", Math.max(0, b.x) + "px");
+			dialog.style.setProperty(
+				"--button-y",
+				Math.max(0, Math.min(innerHeight - b.height, b.y)) + "px",
+			);
+			dialog.style.setProperty("--button-width", b.width + "px");
+			dialog.style.setProperty("--button-height", b.height + "px");
+		};
 		dialog.showModal();
 		document.body.style.overflow = "hidden";
 		let dead = false,
@@ -273,6 +286,8 @@ function Portal({ p, done }: { p: Project; done: () => void }) {
 			loaded = false,
 			ok = i === 2;
 		const abort = new AbortController();
+		place();
+		addEventListener("resize", place, { signal: abort.signal });
 		function restoreIfOutside() {
 			const action = source?.querySelector(".action")?.getBoundingClientRect();
 			if (action && (action.top < 80 || action.bottom > innerHeight))
@@ -305,6 +320,23 @@ function Portal({ p, done }: { p: Project; done: () => void }) {
 				if (!frame || !source) return;
 				show(true);
 				active = choreograph(frame, source, i, landmark, reverse);
+				// Release the destination copy once its full area has cleared the mirror crop.
+				if (i !== 2 && !reverse) {
+					const reveal = () => {
+						if (dead || closing || key !== generation || !active?.playing())
+							return;
+						const progress = frame
+							.getAnimations()[0]
+							?.effect?.getComputedTiming().progress;
+						if (progress != null && progress > 0.93)
+							child?.contentWindow?.postMessage(
+								{ type: "ash-chrome", copy: true },
+								new URL(url).origin,
+							);
+						else requestAnimationFrame(reveal);
+					};
+					requestAnimationFrame(reveal);
+				}
 				await active.finished;
 				if (key === generation && !dead) swap();
 			} catch {
@@ -320,6 +352,10 @@ function Portal({ p, done }: { p: Project; done: () => void }) {
 			status("entering");
 			await play(false);
 			if (frame && !closing && !dead) {
+				child?.contentWindow?.postMessage(
+					{ type: "ash-chrome", show: true },
+					new URL(url).origin,
+				);
 				status("open");
 			}
 		}
@@ -398,6 +434,10 @@ function Portal({ p, done }: { p: Project; done: () => void }) {
 				frame.style.visibility !== "visible"
 			)
 				return finish();
+			child.contentWindow?.postMessage(
+				{ type: "ash-chrome", show: false },
+				new URL(url).origin,
+			);
 			status("leaving");
 			if (active?.playing()) {
 				generation++;

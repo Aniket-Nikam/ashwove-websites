@@ -8,8 +8,9 @@ export function Wordmark() {
 			aria-label="Ashwove"
 		>
 			<title>Ashwove</title>
+			<path fill="var(--flash)" d="M0 82 31 5H45L14 82Z" />
 			<g fill="none" stroke="currentColor" strokeWidth="12">
-				<path d="M6 82 37 6M25 82 53 13 82 82M39 60H72" />
+				<path d="M25 82 53 13 82 82M39 60H72" />
 				<path d="M134 43C131 22 94 22 94 40C94 57 134 48 134 67C134 86 92 85 91 63M151 4V82M151 54C151 22 193 19 193 48V82" />
 				<path strokeLinejoin="bevel" d="M205 27 221 80 240 29 258 80 275 27" />
 				<circle cx="308" cy="54" r="26" />

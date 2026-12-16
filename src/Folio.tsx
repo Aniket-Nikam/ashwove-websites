@@ -14,8 +14,8 @@ export function Folio() {
 		let previous = "";
 		const draw = () => {
 			pending = 0;
-			const height = stage.offsetHeight;
-			const distance = lead.offsetHeight - height;
+			const stageHeight = stage.offsetHeight;
+			const distance = lead.offsetHeight - stageHeight;
 			const t =
 				scrollY >= distance - 1
 					? 1
@@ -25,7 +25,7 @@ export function Folio() {
 			const signature = [
 				p,
 				stage.offsetWidth,
-				height,
+				stageHeight,
 				art.offsetWidth,
 				art.offsetHeight,
 				art.offsetTop,
@@ -65,14 +65,42 @@ export function Folio() {
 				"px,0) rotate(" +
 				(-9 + 2 * q) +
 				"deg)";
-			sheet.style.setProperty(
-				"--width",
-				(sheet.offsetWidth / 3) * (1 - q) + art.offsetWidth * q + "px",
-			);
-			sheet.style.setProperty(
-				"--height",
-				sheet.offsetHeight * (1 - q) + art.offsetHeight * q + "px",
-			);
+
+			const open = 1 - q;
+			const width = (sheet.offsetWidth / 3) * open + art.offsetWidth * q;
+			const height = sheet.offsetHeight * open + art.offsetHeight * q;
+			const fold = Math.max(0.0001, 1 - q * 1.48);
+			sheet.style.setProperty("--width", width + "px");
+			sheet.style.setProperty("--height", height + "px");
+			// Adjacent panels share both endpoints of each crease. Project a unit
+			// rectangle onto the four corners with a homogeneous depth along x.
+			const edges = [0, 0.18, -0.075, 0.065].map((v) => v * height * open);
+			const lengths = [1.04, 0.84, 1.1, 0.9].map((v) => v * open + q);
+			sheet.querySelectorAll("a").forEach((panel, n) => {
+				const depth = lengths[n] / lengths[n + 1];
+				const x = n === 0 ? 0 : width * (n === 1 ? 1 : 1 + fold);
+				const matrix = [
+					(n ? fold : 1) * depth,
+					(edges[n + 1] * depth - edges[n]) / width,
+					0,
+					(depth - 1) / width,
+					0,
+					lengths[n],
+					0,
+					0,
+					0,
+					0,
+					1,
+					0,
+					0,
+					edges[n],
+					0,
+					1,
+				];
+				panel.style.visibility = n && fold <= 0.0001 ? "hidden" : "";
+				panel.style.transform =
+					"translateX(" + x + "px) matrix3d(" + matrix.join(",") + ")";
+			});
 		};
 		function update() {
 			if (!pending) pending = requestAnimationFrame(draw);

@@ -1,7 +1,7 @@
 :root {
-	--night: #062e2b;
-	--flash: #deff55;
-	--ice: #e3f7ef;
+	--night: #380f28;
+	--flash: #ffc55b;
+	--ice: #ffede4;
 }
 body header,
 body header.solid,
@@ -80,12 +80,27 @@ main:has(.lead) {
 	font-weight: 470;
 }
 .pitch em {
-	font:
-		italic 1.17em / 0.86 Georgia,
-		serif;
-	letter-spacing: -0.075em;
+	display: inline-block;
+	transform: skewX(-12deg);
+	font-style: normal;
+	font-weight: 690;
+	letter-spacing: -0.095em;
 	color: var(--flash);
 }
+.hero:before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	background: radial-gradient(
+		ellipse 55% 80% at 74% 39%,
+		#cd5254,
+		#862040 44%,
+		transparent 100%
+	);
+	opacity: calc(1 - var(--p));
+}
+
 .pitch p {
 	font-size: clamp(18px, 1.6vw, 32px);
 	line-height: 1.28;
@@ -111,21 +126,21 @@ main:has(.lead) {
 	display: flex;
 }
 .concertina a {
-	position: relative;
-	flex: none;
+	position: absolute;
+	inset: 0 auto auto 0;
 	width: var(--width);
 	height: var(--height);
-	transform: skewY(calc(18deg * (1 - var(--p))));
 	transform-origin: 0 0;
 }
-.concertina a:nth-child(2) {
-	transform: skewY(calc(-18deg * (1 - var(--p))));
-	transform-origin: 0 0;
-	translate: 0 calc(var(--width) * tan(18deg * (1 - var(--p))));
-}
-.concertina a:not(:first-child) {
-	opacity: clamp(0, 1 - var(--p) * 1.55, 1);
-	scale: max(0.001, 1 - var(--p) * 1.55) 1;
+
+.concertina:before {
+	content: "";
+	position: absolute;
+	inset: 90% 0 -15%;
+	background: #210519;
+	filter: blur(32px);
+	border-radius: 50%;
+	opacity: calc(0.64 - var(--p));
 }
 .concertina a:first-child {
 	z-index: 1;
@@ -136,7 +151,7 @@ main:has(.lead) {
 	inset: 0;
 	overflow: hidden;
 	background: var(--flash);
-	transition: translate 0.45s var(--ease);
+	transition: filter 0.45s var(--ease);
 }
 .print img {
 	position: absolute;
@@ -151,7 +166,7 @@ main:has(.lead) {
 	rotate: calc(-23deg * (1 - var(--p)));
 }
 .concertina a:first-child .print {
-	background: rgb(222 255 85 / clamp(0, 1 - var(--p) * 1.35, 1));
+	background: rgb(255 197 91 / clamp(0, 1 - var(--p) * 1.35, 1));
 }
 .concertina a:nth-child(2) img {
 	object-position: 53% 50%;
@@ -182,7 +197,7 @@ main:has(.lead) {
 	background: linear-gradient(90deg, #030a0866, #030a0811);
 }
 .concertina a:is(:hover, :focus-visible) .print {
-	translate: 0 calc(-3svh * (1 - var(--p)));
+	filter: brightness(1.14);
 }
 @media (max-width: 900px) {
 	.pitch {
@@ -220,9 +235,6 @@ main:has(.lead) {
 .lead[data-settled] .hero {
 	visibility: hidden;
 }
-.concertina a:nth-child(3) {
-	translate: calc(-1 * var(--width) * min(1, var(--p) * 1.55)) 0;
-}
 
 body .study {
 	background: var(--paper);
@@ -249,13 +261,12 @@ body .project .index {
 	height: 46px;
 	background: var(--flash);
 	color: var(--night);
-	font:
-		italic 24px Georgia,
-		serif;
+	font-size: 23px;
+	font-weight: 700;
 	clip-path: polygon(0 0, 70% 0, 100% 30%, 100% 100%, 0 100%);
 }
 body .vellum {
-	background: #b8dcfa;
+	background: #ffb499;
 	color: #57162a;
 }
 body .vellum .index b {
@@ -266,7 +277,8 @@ body .little-rill {
 	min-height: 93svh;
 	padding-block: 6vw;
 	align-items: center;
-	background: #e2f393;
+	background: #ffdb83;
+	color: var(--night);
 	flex-direction: row-reverse;
 	gap: 5vw;
 	justify-content: space-between;
@@ -279,7 +291,7 @@ body .little-rill .art {
 	height: 72svh;
 	overflow: hidden;
 	border-radius: 50% 50% 0 0 / 26% 26% 0 0;
-	box-shadow: 10px 12px #7baf64;
+	box-shadow: 10px 12px #ae483d;
 }
 body .little-rill .source {
 	object-position: 69% 50%;
@@ -291,34 +303,17 @@ body .little-rill .caption {
 	margin: 0;
 }
 body .little-rill .index b {
-	background: #153c2b;
+	background: #380f28;
 	color: white;
 }
-body .project .actions a,
-body .line,
-body form .actions :is(a, button) {
-	border-radius: 26px;
-}
 body #services {
-	background: #f0fff8;
-}
-body #services summary:after {
-	background: #bde8d9;
-	border-radius: 50%;
-}
-body #services details[open] summary:after {
-	background: var(--night);
-}
-body #services details[open] .inside {
-	background: #d2f6e6;
-	border-radius: 0;
-	clip-path: polygon(0 0, 96% 0, 100% 14%, 100% 100%, 0 100%);
+	background: var(--ice);
 }
 body :is(#services, #studio, #start) h2 i {
-	font:
-		italic 1.09em / 0.92 Georgia,
-		serif;
-	letter-spacing: -0.06em;
+	font-weight: 670;
+	letter-spacing: -0.09em;
+	font-style: normal;
+	transform: skew(-11deg);
 }
 body #studio {
 	background: var(--night);
@@ -330,7 +325,7 @@ body
 	color: var(--flash);
 }
 body #studio .loom button {
-	color: #b4dacf;
+	color: #ffd0bc;
 	border-color: currentColor;
 }
 body .proof {
@@ -349,7 +344,7 @@ body .proof {
 	font-size: 15px;
 }
 body .process > div {
-	border-top: 1px solid #d4ffee55;
+	border-top: 1px solid #ffd0bc55;
 }
 body .technology {
 	background: var(--flash);
@@ -358,16 +353,17 @@ body .technology {
 	padding-block: 5vw;
 }
 body #start {
-	background: #c4e7fc;
+	background: #ffddcc;
 }
 #start form {
 	border-radius: 0;
-	box-shadow: 7px 7px var(--night);
+	background: transparent;
+	box-shadow: none;
 }
 #start form input,
 #start textarea {
-	background: #eff8f7;
-	border-color: #91b3ad;
+	background: #fff1e8;
+	border-color: #995e6e;
 }
 #start fieldset {
 	margin-block: 16px;
@@ -382,7 +378,7 @@ body #start {
 }
 #start form details {
 	width: 100%;
-	border-block-start: 1px solid #a0c5bb;
+	border-block-start: 1px solid #995e6e;
 }
 #start .rail {
 	margin-bottom: 10px;
@@ -417,33 +413,6 @@ body footer .cta {
 	color: var(--night);
 	border-radius: 26px;
 }
-.endpapers {
-	width: 100%;
-	display: grid;
-	grid-template-columns: repeat(3, 1fr);
-	gap: 2px;
-	margin: 2vw 0 3vw;
-}
-.endpapers a {
-	min-width: 0;
-	overflow: hidden;
-}
-.endpapers img {
-	height: clamp(85px, 14vw, 360px);
-	object-fit: cover;
-	transition: transform 0.5s var(--ease);
-}
-.endpapers a:hover img {
-	transform: scale(1.07);
-}
-.endpapers span {
-	display: block;
-	position: relative;
-	padding: 12px 0;
-	font-size: clamp(10px, 1.3vw, 24px);
-	color: var(--ice);
-	background: var(--night);
-}
 @media (max-width: 900px) {
 	body .little-rill {
 		flex-direction: column;
@@ -454,7 +423,7 @@ body footer .cta {
 	body .little-rill .art {
 		width: min(100%, 510px);
 		height: 43svh;
-		box-shadow: 6px 6px #7baf64;
+		box-shadow: 6px 6px #ae483d;
 	}
 	body .caption :is(h1, h2) {
 		margin-block: 18px;
@@ -596,17 +565,6 @@ body header {
 	}
 }
 
-@media (prefers-reduced-motion: no-preference) {
-	.proof img {
-		animation: proof 0.35s var(--ease);
-	}
-	@keyframes proof {
-		from {
-			transform: perspective(700px) rotateY(-16deg);
-			transform-origin: left;
-		}
-	}
-}
 @media (max-width: 530px) {
 	.pitch h1 {
 		font-size: min(15.4vw, 9svh);

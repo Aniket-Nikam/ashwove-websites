@@ -1,13 +1,30 @@
 import { useState, useEffect } from "react";
 import { offers, price, care, money, terms } from "./catalog";
+const prints = [
+	"l/stories",
+	"v/15491629",
+	"f/f01",
+	"v/13020889",
+	"l/garden-desktop",
+];
+const examples = [
+	"Little Rill · What do parents look for?",
+	"VELLUM · Choosing the colour system",
+	"F–01 · Connecting playback to the reels",
+	"VELLUM · Checking the portrait crop",
+	"Little Rill · Pages staff can edit",
+];
 export function Studio({ select }: { select: (id: string) => void }) {
+	const [choice, choose] = useState("starter");
+	const offer = offers[choice];
 	const [phase, setPhase] = useState(0);
 	useEffect(() => {
 		const list = Array.from(document.querySelectorAll(".process>div"));
 		function update() {
 			let index = 0;
 			for (const [n, el] of list.entries())
-				if (el.getBoundingClientRect().top <= innerHeight * 0.52) index = n;
+				if (el.getBoundingClientRect().top <= Math.max(120, innerHeight * 0.31))
+					index = n;
 			setPhase(index);
 		}
 		update();
@@ -29,40 +46,50 @@ export function Studio({ select }: { select: (id: string) => void }) {
 					Choose how much of your existing website to redesign. We keep working
 					pages and links in place. Introductory fees are in USD.
 				</p>
-				{Object.entries(offers).map(([id, o]) => (
-					<details key={id}>
-						<summary>
-							<strong>{o.name}</strong>
-							<span>{o.description}</span>
-							<b>{price(o)}</b>
-						</summary>
-						<div className="inside">
-							<p>{o.terms}</p>
+				<div className="book">
+					<section className="rates" aria-label="Compare redesign options">
+						{Object.entries(offers).map(([id, o], n) => (
 							<button
+								key={id}
 								type="button"
-								className="line"
-								onClick={() => {
-									select(id);
-									window.dispatchEvent(new Event("choose-plan"));
-									location.hash = "start";
-									document.getElementById("start")?.scrollIntoView();
-								}}
+								aria-pressed={choice === id}
+								aria-controls="scope"
+								onClick={() => choose(id)}
 							>
-								Plan this project ↘
+								<small>0{n + 1}</small>
+								<span>{o.name}</span>
+								<b>{price(o)}</b>
 							</button>
+						))}
+					</section>
+					<div id="scope" aria-live="polite">
+						<div key={choice}>
+							<h3>{offer.name}</h3>
+							<p>{offer.description}</p>
+							<p>{offer.terms}</p>
 						</div>
-					</details>
-				))}
-				<details>
-					<summary>
-						<strong>{care.name}</strong>
-						<span>Ongoing checks and minor edits for one website.</span>
-						<b>{money(care.price)}/month</b>
-					</summary>
-					<div className="inside">
-						<p>{care.terms}</p>
+						<button
+							type="button"
+							className="line"
+							onClick={() => {
+								select(choice);
+								window.dispatchEvent(new Event("choose-plan"));
+								location.hash = "start";
+								document.getElementById("start")?.scrollIntoView();
+							}}
+						>
+							Plan this project
+						</button>
 					</div>
-				</details>
+				</div>
+				<div className="care">
+					<h3>
+						{care.name}
+						<br />
+						{money(care.price)}/month
+					</h3>
+					<p>{care.terms}</p>
+				</div>
 				<div className="terms">
 					{terms.map((t, n) => (
 						<p key={t}>
@@ -88,33 +115,18 @@ export function Studio({ select }: { select: (id: string) => void }) {
 					<div className="loom">
 						<span aria-hidden="true">0{phase + 1} / 05</span>
 						<figure className="proof">
-							<img
-								key={phase}
-								src={
-									"/art/" +
-									[
-										"l/stories",
-										"v/15491629",
-										"f/f01",
-										"v/13020889",
-										"l/garden-desktop",
-									][phase] +
-									".webp"
-								}
-								loading="lazy"
-								alt=""
-							/>
-							<figcaption>
-								{
-									[
-										"Little Rill · What do parents look for?",
-										"VELLUM · Choosing the colour system",
-										"F–01 · Connecting playback to the reels",
-										"VELLUM · Checking the portrait crop",
-										"Little Rill · Pages staff can edit",
-									][phase]
-								}
-							</figcaption>
+							<div className="sequence">
+								{prints.map((file, n) => (
+									<img
+										key={file}
+										data-position={Math.sign(n - phase)}
+										src={"/art/" + file + ".webp"}
+										loading="lazy"
+										alt=""
+									/>
+								))}
+							</div>
+							<figcaption>{examples[phase]}</figcaption>
 						</figure>
 						<div>
 							{[
@@ -132,7 +144,7 @@ export function Studio({ select }: { select: (id: string) => void }) {
 										setPhase(n);
 										document
 											.getElementById("phase" + n)
-											?.scrollIntoView({ block: "center" });
+											?.scrollIntoView({ block: "start" });
 									}}
 								>
 									{name}
@@ -164,8 +176,19 @@ export function Studio({ select }: { select: (id: string) => void }) {
 							],
 						].map(([title, text], n) => (
 							<div key={title} id={"phase" + n} data-current={phase === n}>
-								<h3>{title}</h3>
+								<h3>
+									<sup>0{n + 1}</sup>
+									{title}
+								</h3>
 								<p>{text}</p>
+								<figure className="example">
+									<img
+										loading="lazy"
+										src={"/art/" + prints[n] + ".webp"}
+										alt=""
+									/>
+									<figcaption>{examples[n]}</figcaption>
+								</figure>
 							</div>
 						))}
 					</div>

@@ -45,7 +45,7 @@ p {
 	margin-top: 35px;
 }
 .frequency {
-	background: #062e2b;
+	background: #380f28;
 	color: #211913;
 	flex-direction: row-reverse;
 }
@@ -86,7 +86,7 @@ p {
 	letter-spacing: -0.08em;
 }
 .vellum {
-	background: #b8dcfa;
+	background: #ffb499;
 	color: #5b1321;
 	gap: 9vw;
 }
@@ -114,7 +114,7 @@ p {
 }
 .little-rill {
 	background: #e5ebaf;
-	color: #143928;
+	color: #380f28;
 	align-items: flex-start;
 	min-height: max(800px, 65vw);
 }
@@ -199,7 +199,7 @@ dialog {
 	--floor: #f0ede6;
 }
 dialog[data-project="vellum"] {
-	--floor: #d3e3f5;
+	--floor: #ffb499;
 }
 dialog[data-project="little-rill"] {
 	--floor: #fff8e6;
@@ -401,7 +401,7 @@ a:hover .leaf {
 	font-family: Italiana, serif;
 }
 .little-rill .action {
-	--base: #153c2b;
+	--base: #380f28;
 }
 .caption .actions {
 	gap: 12px;
@@ -424,7 +424,7 @@ a:hover .leaf {
 	text-align: right;
 }
 .neighbors a:hover {
-	color: #bbccff;
+	color: #ffc55b;
 }
 @media (max-width: 530px) {
 	.caption .actions {
@@ -466,7 +466,7 @@ a:hover .leaf {
 	font-size: 11px;
 }
 .bar:has(.return:hover) span {
-	color: #b5c4ff;
+	color: #ffc55b;
 }
 
 @media (min-width: 761px) {
@@ -481,7 +481,7 @@ a:hover .leaf {
 		--floor: #f0ede6;
 	}
 	dialog[data-project="vellum"] {
-		--floor: #d3e3f5;
+		--floor: #ffb499;
 	}
 	dialog[data-project="little-rill"] {
 		--floor: #fff8e6;
@@ -525,7 +525,7 @@ a:hover .leaf {
 	--dock: #492432;
 }
 [data-project="little-rill"] {
-	--dock: #193d32;
+	--dock: #380f28;
 }
 dialog .bar {
 	background: var(--dock, #292a28);

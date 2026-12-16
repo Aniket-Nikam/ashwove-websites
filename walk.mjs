@@ -47,7 +47,7 @@ try {
 		await click("Back to Ashwove");
 		await p.waitForSelector("dialog", { state: "detached" });
 		await wait(400);
-		if (!mobile && id === "vellum") {
+		if (id === "vellum") {
 			await p.locator("#vellum .actions a").last().click();
 			await wait(1150);
 			await scroll(".notes");
@@ -57,12 +57,14 @@ try {
 		}
 	}
 	await scroll("#services");
-	if (!mobile) await scroll("#services details");
-	await p.locator("#services summary").nth(2).click();
-	await wait(mobile ? 600 : 1400);
+	await scroll(".book");
+	await p.locator(".rates button").nth(2).click();
+	if (mobile) await scroll("#scope");
+	await wait(1400);
 	if (!mobile) await scroll(".terms");
 	await scroll("#studio");
-	await scroll(".process>div:nth-child(4)", mobile ? 1350 : 2700);
+	await scroll(".process>div:nth-child(2)", 1450);
+	await scroll(".process>div:nth-child(4)", mobile ? 2150 : 2000);
 	await scroll(".technology");
 	await scroll("#start");
 	await p.fill("#business", "Juniper School");
@@ -80,7 +82,9 @@ try {
 	await scroll("form .needs fieldset:last-of-type", 700);
 	await click("Extra pages + quote");
 	await wait(520);
-	await click("Optional Care · $59/month");
+	await p
+		.getByRole("button", { name: "Optional Care · $59/month", exact: true })
+		.click();
 	await wait(950);
 	await click("Continue →");
 	await p.fill("#time", "Spring");
@@ -93,11 +97,15 @@ try {
 	const download = p.waitForEvent("download");
 	await click("Download brief ↓");
 	await download;
-	await scroll("footer", 700);
-	await wait(850);
+	await p.getByRole("button", { name: "Edit Details", exact: true }).click();
+	await p.fill("#time", "June");
+	await click("Update review →");
+	await wait(650);
+	await scroll("footer", 1450);
+	await wait(1700);
 } finally {
 	const file = await p.video().path();
 	await ctx.close();
 	await browser.close();
-	await rename(file, mobile ? "review/Fold-mobile.webm" : "review/Fold.webm");
+	await rename(file, mobile ? "review/Turn-mobile.webm" : "review/Turn.webm");
 }
