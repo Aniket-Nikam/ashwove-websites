@@ -105,7 +105,7 @@ function Portal({ p, done }: { p: Project; done: () => void }) {
 	const close = useRef(() => {});
 	useLayoutEffect(() => {
 		const dialog = ref.current;
-		const source = document.getElementById("work");
+		const source = document.getElementById(p.id);
 		if (!dialog || !source) return;
 		const img = source.querySelector('[data-id="' + p.id + '"] img');
 		if (!img) return;
@@ -283,7 +283,7 @@ function Portal({ p, done }: { p: Project; done: () => void }) {
 					history.replaceState(
 						{ ...history.state, work: p.id },
 						"",
-						location.pathname + (getStudy() ? "" : "#work"),
+						location.pathname + (getStudy() ? "" : "#" + p.id),
 					);
 				dialog.close();
 				done();

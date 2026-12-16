@@ -8,7 +8,7 @@ export function choreograph(
 	returning: boolean,
 ) {
 	const art = source.querySelector<HTMLElement>(
-		".folioVisual[aria-hidden=false]",
+		".anchorArt[aria-hidden=false]",
 	)!;
 	const print = art.querySelector<HTMLImageElement>(".source")!;
 	const b = art.getBoundingClientRect(),
@@ -77,7 +77,17 @@ export function choreograph(
 	move(layer, poses);
 	move(art, [{ visibility: "hidden" }, { visibility: "hidden" }]);
 	for (const el of [
-		...source.querySelectorAll(".index,.story"),
+		...document.querySelectorAll(
+			"main>section:not(#work),footer,.plate:not(#" +
+				source.id +
+				"),.catalogue,.plate#" +
+				source.id +
+				" .index,.plate#" +
+				source.id +
+				" .story,#" +
+				source.id +
+				" :is(.sleeves,.glints,.boat)",
+		),
 		document.querySelector("header")!,
 	]) {
 		move(el, [
@@ -108,13 +118,31 @@ export function choreograph(
 		]);
 	}
 	if (index === 2) {
-		const bird = art.querySelector(".bird")!.cloneNode() as HTMLImageElement;
+		// Keep the garden illustration in proportion when the landscape edge
+		// moves onto Little Rill's narrow theatre. Follow the school's crop.
+		proxy.style.transformOrigin = innerWidth <= 740 ? "72% 50%" : "50% 60%";
+		move(
+			proxy,
+			poses.map(({ offset }) => {
+				const t = Math.min(1, offset / 0.78);
+				const sx = 1 + (w / b.width - 1) * t,
+					sy = 1 + (h / b.height - 1) * t;
+				return {
+					offset,
+					transform:
+						"scale(" + Math.max(1, sy / sx) + "," + Math.max(1, sx / sy) + ")",
+				};
+			}),
+		);
+		const original = art.querySelector<HTMLImageElement>(".bird")!;
+		const spot = original.getBoundingClientRect();
+		const bird = original.cloneNode() as HTMLImageElement;
 		bird.className = "flight";
 		frame.after(bird);
 		Object.assign(bird.style, {
-			width: b.width * 0.24 + "px",
-			left: b.left + b.width * 0.05 + "px",
-			top: b.top - b.height * 0.1 + "px",
+			width: original.offsetWidth + "px",
+			left: spot.left + (spot.width - original.offsetWidth) / 2 + "px",
+			top: spot.top + (spot.height - original.offsetHeight) / 2 + "px",
 		});
 
 		move(bird, [

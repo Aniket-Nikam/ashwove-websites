@@ -13,7 +13,7 @@ try {
 			width,
 			height: { 1440: 900, 1024: 768, 768: 1024 }[width] || 844,
 		};
-		const path = "review/night-" + width + "-";
+		const path = "review/flow-" + width + "-";
 		const p = await browser.newPage({
 			viewport: size,
 			...(movie ? { recordVideo: { dir: "review", size } } : {}),
@@ -80,40 +80,39 @@ try {
 			);
 			await shot(key);
 		};
+		const center = async (id) => {
+			const h = await one("#" + id).evaluate((el) => el.offsetHeight);
+			await go("#" + id, 1500, Math.max(-110, (h - size.height) / 2 - 32));
+		};
 		const form = async () => {
 			await go("#start");
-			await inspect("brief1");
 			if (!movie) {
 				await one(".forward").click();
 				assert.equal(await p.locator("form :invalid").count(), 1);
 			}
 			await fill("Website address", "example.com");
+			await fill("What should visitors", "Book a first consultation");
 			assert.equal(
-				await p.locator("form .choices [aria-pressed=true]").count(),
+				await p.locator("form .carry [aria-pressed=true]").count(),
 				3,
 			);
-			await click(".forward");
-			if (width < 741) await go("form", 750, -95);
-			await fill("What should visitors", "Book a first consultation");
-			await click("form .choices button", 4);
-			await click("form .choices button", 8);
-			await inspect("brief2");
-			if (width < 741) await go(".advance", 800, -420);
+			await inspect("brief1");
 			await click(".forward");
 			assert.equal(await one("form select").inputValue(), "pro");
+			if (width < 741) await go(".functions", 750, -164);
+			await click("form .functions button", 4);
+			await click("form .functions button", 8);
+			await inspect("brief2");
+			await click("form .extra summary");
 			await fill("Existing booking", "Existing calendar");
-			await p.locator("form select").nth(1).selectOption({ index: 3 });
-			await p.locator("form select").nth(2).selectOption({ index: 2 });
+			await click(".forward");
+			await p.locator("form select").nth(0).selectOption({ index: 3 });
+			await p.locator("form select").nth(1).selectOption({ index: 2 });
 			await fill("Your name", "Sample Owner");
 			await fill("Contact email", "sample@example.com");
-			if (width < 741) await go(".pair", 650, -180);
 			await inspect("brief3");
-			if (width < 741) await go(".advance", 800, -490);
 			await click(".advance button");
-			assert.equal(
-				await one("form input").inputValue(),
-				"Book a first consultation",
-			);
+			assert.equal(await one(".extra input").inputValue(), "Existing calendar");
 			await click(".forward");
 			assert.equal(
 				await one("input[type=email]").inputValue(),
@@ -121,10 +120,11 @@ try {
 			);
 			await click(".forward");
 			await inspect("review");
-			await click(".edit", 1);
+			await click(".editors summary");
 			await fill("What should visitors", "Book a visit");
-			await click(".forward");
-			await go(".estimate", 1050, -165);
+			await inspect("edit");
+			await click(".editors summary");
+			await go(".estimate", 900, -220);
 			await inspect("estimate");
 			const draft = await download("form [download]");
 			for (const t of [
@@ -159,34 +159,25 @@ try {
 				await go("#roots", 1, Math.round(size.height * 0.5));
 				await shot("bridge");
 			}
-			await go("#work", 1640);
-			for (let i = 0; i < 3; i++) {
-				await click(".index button", i);
-				await delay(580);
-				await shot(ids[i]);
+			await go("#work", 1380);
+			for (const id of ids) {
+				await center(id);
+				await inspect(id);
 			}
 			if (!movie) {
-				await p.evaluate(() => {
-					const buttons = document.querySelectorAll(".index button");
-					for (const i of [1, 2, 1, 0, 2, 1]) buttons[i].click();
-				});
-				await delay(650);
-				assert.equal(
-					await one("[aria-hidden=false].folioVisual").getAttribute("data-id"),
-					"vellum",
-				);
+				for (const id of ids.slice().reverse()) await center(id);
 				await go("#top");
 				await shot("reverse");
 			}
-			await go("#studio", 1850);
-			for (let i = 0; i < 4; i++) {
-				if (i) await click(".phases button", i);
-				await pause(550);
-				if (i === 1) await shot("studio");
-			}
+			await go("#studio", 1800);
+			await shot("studio");
+			await go(".herbarium", 860, -95);
+			await click(".phase summary", 1);
+			await inspect("process");
+			if (width < 741) await go(".phase:last-child", 920, -320);
 			await go("#fees");
 			await shot("fees");
-			if (!movie)
+			if (!movie) {
 				for (const [i, label] of [
 					"$299",
 					"$599",
@@ -195,19 +186,23 @@ try {
 					"Custom quote",
 				].entries()) {
 					await click(".offers button", i);
-					assert.equal(await one(".scope h3").innerText(), label);
+					assert.ok(
+						(
+							await p.locator(".offers button span").nth(i).innerText()
+						).includes(label),
+					);
 				}
+			}
 			await click(".offers button", 2);
-			await click(".scope .option");
-			await pause();
-			await shot("care");
-			if (width < 741) await go(".scope", 800, -90);
-			await pause();
+			await go(".decisions", 1150, -145);
+			await click(".decisions .option");
+			await click(".decisions > div:last-child summary");
+			await inspect("care");
 			await form();
 			if (!movie) {
 				await p.emulateMedia({ reducedMotion: "reduce" });
 				await go("#work");
-				await one(".index button").focus();
+				await one(".action").focus();
 				await p.keyboard.press("Tab");
 				assert.ok(
 					await p.evaluate(() =>
@@ -241,11 +236,41 @@ try {
 					await go("#work");
 					if (movie) continue;
 				} else {
-					await click(".index button", i);
+					await center(id);
 					await delay(700);
 				}
+				if (cases) await center(id);
 				const y = await p.evaluate(() => scrollY);
-				await one(".action").click();
+				if (!movie && !cases)
+					await p.evaluate(() => {
+						const animate = Element.prototype.animate;
+						Element.prototype.animate = function (...args) {
+							const a = animate.apply(this, args);
+							if (
+								document.querySelector("dialog[open]") &&
+								a.effect.getTiming().fill === "both"
+							)
+								a.pause();
+							return a;
+						};
+						window.restore = () => {
+							Element.prototype.animate = animate;
+						};
+					});
+				const pose = async (t) => {
+					await p.evaluate((t) => {
+						for (const a of document.getAnimations())
+							if (
+								a.playState === "paused" &&
+								a.effect.getTiming().fill === "both"
+							) {
+								if (t === null) a.play();
+								else a.currentTime = t * a.effect.getTiming().duration;
+							}
+					}, t);
+					await delay(80);
+				};
+				await one("#" + id + " .action").click();
 				const now = Date.now();
 				await p.waitForSelector(
 					"dialog:is([data-state=entering],[data-state=open],[data-state=error])",
@@ -256,10 +281,11 @@ try {
 					"error",
 				);
 				if (!cases && !movie) {
-					await delay(224);
+					await pose(0.33);
 					await shot(id + "-enter");
-					await delay(115);
+					await pose(0.72);
 					await shot(id + "-arrival");
+					await pose(null);
 				}
 				await p.waitForSelector("[data-state=open]");
 				if (i === 2)
@@ -274,22 +300,28 @@ try {
 				if (!cases) await shot(id + "-open");
 				await one(".bar button").click();
 				if (!cases && !movie) {
-					await delay(280);
+					await pose(0.32);
 					await shot(id + "-leave");
-					await delay(95);
+					await pose(0.7);
 					await shot(id + "-return");
+					await pose(null);
+					await p.evaluate(() => window.restore());
 				}
 				await p.waitForSelector("dialog", { state: "detached" });
 				await pause();
 				assert.ok(Math.abs((await p.evaluate(() => scrollY)) - y) < 2);
 				assert.equal(
-					await one(".folioVisual[aria-hidden=false]").getAttribute("data-id"),
+					await one("#" + id + " .anchorArt").getAttribute("data-id"),
 					id,
 				);
 				assert.equal(await p.locator(".crossing,.flight,iframe").count(), 0);
 				console.log(width, id, ms, "ms to enter", p.url());
 				if (cases) await shot("case-back-" + id);
 			}
+		}
+		if (mode === "film-projects") {
+			await go("#work", 4200);
+			await pause(450);
 		}
 		const video = p.video();
 		await p.close();

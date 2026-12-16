@@ -1,0 +1,1185 @@
+.garden main {
+	background: linear-gradient(
+		160deg,
+		#080d4a,
+		#172797 10%,
+		#101968 21%,
+		#090f45 30%,
+		#16237d 49%,
+		#09104d 63%,
+		#12207c 85%,
+		#080e42
+	);
+}
+.garden main section:not(.first) {
+	min-height: 0;
+}
+.garden .roots {
+	padding-block: clamp(96px, 10vw, 150px) clamp(90px, 9vw, 160px);
+}
+.garden .roots .specimens {
+	margin-top: 0;
+}
+.garden .toWork {
+	background: none;
+	padding: 0;
+}
+.garden .exhibit {
+	padding-inline: var(--pad);
+	isolation: isolate;
+	padding-top: clamp(84px, 7vw, 126px);
+}
+.catalogue {
+	display: flex;
+	align-items: center;
+	gap: 1.6em;
+	margin-bottom: 2vw;
+	color: var(--gold);
+}
+.catalogue h2,
+.catalogue span {
+	font-size: clamp(14px, 1.15vw, 22px);
+	letter-spacing: 0.09em;
+	text-transform: uppercase;
+}
+.catalogue:after {
+	content: "";
+	flex: 1;
+	height: 1px;
+	background: linear-gradient(90deg, #ffcd7177, transparent);
+}
+.catalogue span {
+	order: 3;
+	color: #ccd8ff;
+}
+.plate {
+	position: relative;
+	isolation: isolate;
+	display: grid;
+	align-content: center;
+	grid-template-columns: 46% 54%;
+	padding: 5vw 0;
+	min-height: min(51vw, 83svh);
+	scroll-margin: 95px 0 24px;
+	--traverse: 0;
+}
+.plate .index,
+.plate .story {
+	position: relative;
+	z-index: 2;
+	grid-column: 1;
+}
+.plate :is(h1, h3) {
+	font:
+		400 10.4vw / 0.98 Italiana,
+		serif;
+	letter-spacing: -0.075em;
+	margin: 0.12em 0;
+}
+.plate .index .eyebrow {
+	color: var(--gold);
+}
+.plate .story {
+	width: min(38vw, 38ch);
+}
+.plate .story p {
+	font-size: clamp(19px, 1.58vw, 32px);
+	margin: 0.7em 0 1.1em;
+	max-width: 36ch;
+}
+.plate .choices {
+	margin: 0;
+	gap: 8px 1.5em;
+}
+.plate .story a {
+	margin: 0;
+	gap: 0.43em;
+	border: none;
+	color: #fbf8e7;
+	font-size: clamp(16px, 1.31vw, 24px);
+	letter-spacing: -0.03em;
+}
+.plate .story .action {
+	color: var(--gold);
+	border-bottom: 1px solid #ffcd7190;
+}
+.plate .action:hover svg {
+	rotate: 60deg;
+}
+.plate .story a:not(.action):hover {
+	text-decoration: underline;
+}
+.plate .scene {
+	position: absolute;
+	right: 1%;
+	top: 50%;
+	translate: 0 -50%;
+	width: 43vw;
+	height: 36vw;
+}
+.garden .plate .anchorArt {
+	inset: 0;
+	translate: none;
+	width: 100%;
+	height: 100%;
+	transform: none;
+	position: absolute;
+}
+.garden .plate .anchorArt img.source {
+	height: 100%;
+	width: 100%;
+	max-height: none;
+	animation: none;
+	mask: none;
+}
+.garden .plate .anchorArt img.bird {
+	height: auto;
+	width: 24%;
+	max-height: none;
+	animation: none;
+}
+.frequency h3,
+.frequency h1 {
+	font-size: 9.6vw;
+}
+.frequency .index span {
+	display: block;
+	font-size: 0.58em;
+	letter-spacing: -0.06em;
+}
+.frequency .scene {
+	width: 38vw;
+	height: 31vw;
+	right: 0;
+	top: 55%;
+}
+.sleeves {
+	position: absolute;
+	inset: 0;
+	transform: translateY(calc(var(--traverse) * 7vw));
+}
+.sleeves img {
+	width: 44%;
+	position: absolute;
+	left: -14%;
+	top: -6%;
+	rotate: -24deg;
+	filter: drop-shadow(0 7px 10px #080b4b88);
+}
+.sleeves img:nth-child(2) {
+	left: -13%;
+	top: -14%;
+	rotate: -20deg;
+}
+.sleeves img:nth-child(3) {
+	left: -8%;
+	top: -20%;
+	rotate: -8deg;
+}
+.sleeves img {
+	transform-origin: bottom right;
+	transform: rotate(calc(var(--traverse) * 24deg));
+	transition: rotate 0.6s;
+}
+.frequency:has(.action:is(:hover, :focus-visible)) .sleeves img:first-child {
+	rotate: -48deg;
+}
+.plate.vellum {
+	grid-template-columns: 48% 52%;
+	min-height: 54vw;
+}
+.vellum .scene {
+	right: auto;
+	left: 6%;
+	width: 31vw;
+	height: 39vw;
+}
+.vellum .index,
+.vellum .story {
+	grid-column: 2;
+}
+.vellum :is(h3, h1) {
+	font-size: 10.8vw;
+	margin-left: -0.52em;
+	letter-spacing: -0.07em;
+}
+.glints {
+	position: absolute;
+	inset: -6%;
+	transform: rotate(calc(-12deg + var(--traverse) * 28deg));
+}
+.glints i {
+	position: absolute;
+	inset: 0;
+	border: 1px solid #ffcd71a3;
+	border-radius: 50%;
+	rotate: 18deg;
+}
+.glints i + i {
+	rotate: -18deg;
+	inset: 3%;
+	border-color: #a6bfff8a;
+}
+.glints .star {
+	position: absolute;
+	right: 2%;
+	top: 16%;
+	width: 12%;
+	rotate: 22deg;
+}
+.glints img {
+	position: absolute;
+	left: -12%;
+	bottom: 5%;
+	width: 38%;
+	height: 32%;
+	object-fit: cover;
+	border-radius: 50%;
+	border: 1px solid var(--gold);
+	rotate: -14deg;
+}
+.plate.little-rill {
+	padding-top: 4vw;
+	padding-bottom: 5vw;
+	display: block;
+	min-height: 0;
+}
+.little-rill .index {
+	position: absolute;
+	left: 3%;
+	top: 4vw;
+	z-index: 1;
+}
+.little-rill :is(h1, h3) {
+	font-size: 10.8vw;
+	white-space: nowrap;
+}
+.little-rill .scene {
+	position: relative;
+	top: auto;
+	right: auto;
+	translate: var(--still, none);
+	margin: 2vw 0 0 auto;
+	width: 58vw;
+	height: 39vw;
+}
+.little-rill .story {
+	position: absolute;
+	left: 3%;
+	top: 43%;
+	width: 29vw;
+}
+.little-rill .boat {
+	position: absolute;
+	width: 15%;
+	left: 8%;
+	bottom: 7%;
+	transform: translateX(calc(var(--traverse) * 9vw)) rotate(-12deg);
+}
+.garden .little-rill .anchorArt img.bird {
+	left: 69%;
+	top: -8%;
+	transform: translate(
+			calc(var(--traverse) * -14vw),
+			calc(var(--traverse) * -6vw)
+		)
+		rotate(-14deg);
+	width: 18%;
+}
+.garden .single .caseReturn {
+	margin-top: 1.3em;
+	color: #d2dbff;
+}
+.garden .notes {
+	padding-block: 7vw;
+}
+.garden .single .little-rill .story {
+	top: 41%;
+}
+@media (max-width: 1050px) {
+	.plate {
+		padding: 6vw 0;
+	}
+	.plate .choices {
+		gap: 3px 12px;
+	}
+	.plate .story a {
+		font-size: 16px;
+	}
+	.plate.little-rill {
+		display: grid;
+		grid-template-columns: 42% 58%;
+	}
+	.little-rill .scene {
+		grid-column: 2;
+		grid-row: 1 / 3;
+		width: 54vw;
+		align-self: center;
+		margin: 0;
+	}
+	.little-rill .index,
+	.little-rill .story,
+	.garden .single .little-rill .story {
+		position: relative;
+		inset: auto;
+		grid-column: 1;
+		width: 100%;
+	}
+	.little-rill .story p {
+		max-width: 33vw;
+	}
+	.little-rill :is(h3, h1) {
+		font-size: 9.6vw;
+	}
+}
+@media (max-width: 740px) {
+	.garden .roots {
+		padding: 86px 6vw 20px;
+	}
+	.garden .exhibit {
+		padding: 82px 6vw 0;
+	}
+	.catalogue {
+		gap: 0.65em;
+		margin: 0;
+	}
+	.catalogue :is(h2, span) {
+		font-size: clamp(11px, 3vw, 16px);
+	}
+	.garden .plate {
+		display: flex;
+		flex-direction: column;
+		padding: clamp(48px, 11vw, 70px) 0 20px;
+		min-height: 0;
+		gap: 10px;
+	}
+	.garden .plate .scene {
+		position: relative;
+		inset: auto;
+		translate: none;
+		align-self: center;
+	}
+	.frequency .scene {
+		width: min(64vw, 380px);
+		height: min(52vw, 310px);
+		margin: 12vw 0 5vw 14vw;
+	}
+	.plate :is(h1, h3) {
+		font-size: 15vw;
+		margin: 6px 0;
+		line-height: 1.04;
+	}
+	.frequency .index span {
+		display: inline;
+		font-size: 0.66em;
+	}
+	.garden .plate .story {
+		width: 100%;
+		order: initial;
+	}
+	.plate .story p {
+		max-width: 37ch;
+		margin: 0.45em 0;
+	}
+	.plate .story a {
+		font-size: clamp(15px, 4vw, 18px);
+	}
+	.vellum .scene {
+		width: min(56vw, 290px);
+		height: min(67vw, 350px);
+		margin: 5vw 0 6vw 3vw;
+	}
+	.vellum .index {
+		align-self: end;
+		align-items: end;
+	}
+	.vellum :is(h1, h3) {
+		font-size: 19vw;
+	}
+	.little-rill :is(h1, h3) {
+		font-size: 19vw;
+	}
+	.little-rill .scene {
+		width: 95vw;
+		height: min(70vw, 430px);
+		margin: 0;
+	}
+	.garden .little-rill .anchorArt img.bird {
+		top: -15%;
+		left: 82%;
+	}
+	.plate .eyebrow {
+		font-size: 13px;
+	}
+	.garden .single {
+		padding-top: 54px;
+	}
+	.garden .notes {
+		padding-block: 80px 38px;
+	}
+}
+
+.garden :is(.cultivate, .compare, .briefing) {
+	padding: clamp(100px, 8vw, 170px) 7vw 3vw;
+	position: relative;
+}
+.garden :is(.cultivate, .compare, .briefing, .harvest) h2 {
+	font:
+		400 clamp(55px, 7.6vw, 168px) / 1 Italiana,
+		serif;
+	letter-spacing: -0.065em;
+	margin: 0.23em 0;
+}
+.cultivate h3,
+.decisions h3 {
+	font:
+		400 clamp(33px, 4vw, 88px) / 1.1 Italiana,
+		serif;
+	letter-spacing: -0.05em;
+	margin: 0 0 0.32em;
+}
+.cultivate > .eyebrow,
+.compare > .eyebrow,
+.briefing > .eyebrow,
+.harvest .eyebrow,
+.cultivate small,
+summary:hover {
+	color: var(--gold);
+}
+.cultivate {
+	text-align: center;
+	--growth: 1;
+}
+.cultivate > p {
+	max-width: 50ch;
+	margin: auto;
+}
+.herbarium {
+	display: grid;
+	grid-template-columns: 33% 34% 33%;
+	grid-template-rows: auto auto;
+	position: relative;
+	text-align: left;
+	padding: 6vw 0 0;
+	row-gap: 2vw;
+}
+.phase:nth-child(odd) {
+	grid-column: 3;
+	transform: translateY(2vw);
+}
+.phase:nth-child(even) {
+	grid-column: 1;
+}
+.phase h3 {
+	display: flex;
+	align-items: baseline;
+	gap: 1vw;
+}
+.phase small {
+	font:
+		500 16px "DM Sans Variable",
+		sans-serif;
+	letter-spacing: 0;
+}
+.phase p {
+	max-width: 35ch;
+}
+.phase details,
+.decisions details,
+.briefing details {
+	font-size: clamp(16px, 1.19vw, 22px);
+	color: #e0e7ff;
+}
+.garden summary {
+	color: var(--gold);
+	cursor: pointer;
+	list-style: none;
+}
+summary::-webkit-details-marker {
+	display: none;
+}
+summary:before {
+	content: "＋";
+	margin-right: 0.44em;
+	display: inline-block;
+	transition: rotate 0.25s;
+}
+details[open] > summary:before {
+	rotate: 45deg;
+}
+.growing {
+	position: absolute;
+	inset: 0 33% -6%;
+	pointer-events: none;
+}
+.specimen {
+	height: 100%;
+	width: 100%;
+}
+.sap {
+	stroke: #ffcd71;
+	stroke-width: 2;
+	stroke-dasharray: 1;
+	stroke-dashoffset: calc(1 - var(--growth));
+}
+.growing img {
+	position: absolute;
+	left: 50%;
+	top: 16%;
+	width: 96%;
+	translate: -50% -50%;
+	transform: rotate(calc(var(--growth) * 54deg))
+		scale(calc(0.15 + var(--growth) * 0.82));
+	opacity: var(--growth);
+}
+.garden .compare {
+	padding-top: clamp(120px, 13vw, 270px);
+}
+.compare > p {
+	margin: 1.5em 0;
+}
+.garden .compare .offers {
+	padding: 0;
+	position: relative;
+}
+.compare .offers button {
+	display: grid;
+	grid-template-columns: 4% 24% 17% 34% 17%;
+	gap: 1%;
+	align-items: center;
+	padding: 0.9em 0;
+	letter-spacing: -0.025em;
+	font-size: clamp(17px, 1.42vw, 32px);
+}
+.compare .offers button strong,
+.compare .offers button span {
+	font:
+		400 2.5vw / 1 Italiana,
+		serif;
+	letter-spacing: -0.048em;
+}
+.compare .offers button small,
+.compare .offers button em {
+	font:
+		400 clamp(16px, 1.24vw, 26px) / 1.35 "DM Sans Variable",
+		sans-serif;
+}
+.compare .offers button em {
+	color: #d7dfff;
+	padding-right: 1.3vw;
+}
+.compare .offers button:hover,
+.compare .offers button[aria-pressed="true"] {
+	color: var(--gold);
+}
+.compare .offers button[aria-pressed="true"] strong {
+	transform: translateX(0.35em);
+}
+.compare .offers strong {
+	transition: transform 0.38s;
+}
+.compare .offers button .star {
+	width: 2.3vw;
+}
+.compare .offers:before {
+	left: 1.15vw;
+}
+.decisions,
+.requirements,
+.summary {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 1.3em 6vw;
+}
+.decisions {
+	margin: 3vw 0 0;
+	grid-template-columns: 1.3fr 1fr;
+}
+.decisions > div + div {
+	align-self: start;
+}
+.decisions h3 {
+	font-size: clamp(32px, 3vw, 62px);
+}
+.decisions a,
+.harvest a,
+.briefing a {
+	gap: 0.6em;
+	color: var(--gold);
+}
+.decisions a {
+	font-size: 1.12em;
+	margin-top: 0.7em;
+}
+.decisions details p {
+	margin: 0.5em 0;
+}
+.decisions .option,
+.briefing .option {
+	gap: 6px;
+	letter-spacing: -0.02em;
+}
+.garden .option[aria-pressed="true"],
+.option:hover {
+	color: var(--gold);
+}
+.garden .briefing {
+	padding-inline: 10vw;
+}
+.briefing h2:focus {
+	outline: none;
+}
+.buds {
+	display: flex;
+	align-items: center;
+	list-style: none;
+	margin: 2.3em 0;
+	gap: 1em;
+	padding: 0;
+	font-size: clamp(16px, 1.2vw, 20px);
+}
+.buds li {
+	display: flex;
+	gap: 0.7em;
+	align-items: center;
+	flex: 1;
+	white-space: nowrap;
+	color: #c0d2ff;
+}
+.buds li:not(:last-child):after {
+	content: "";
+	height: 1px;
+	background: currentColor;
+	flex: 1;
+	opacity: 0.6;
+}
+.buds .star {
+	width: 2em;
+	color: inherit;
+	scale: 0.48;
+	transition:
+		scale 0.5s,
+		rotate 0.6s;
+}
+.buds li[data-grown="true"] {
+	color: var(--gold);
+}
+.buds li[data-grown="true"] svg {
+	scale: 1;
+	rotate: 48deg;
+}
+.buds [aria-current] {
+	font-weight: 700;
+}
+.briefing .pair {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 0 5vw;
+}
+.briefing label {
+	color: #fffaeb;
+}
+.briefing .choices {
+	margin: 0;
+}
+.briefing .functions {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 0.2em 1em;
+}
+.briefing .functions button {
+	font-size: clamp(16px, 1.25vw, 24px);
+}
+.briefing .requirements {
+	grid-template-columns: 38% 56%;
+	column-gap: 6%;
+}
+.carry {
+	display: flex;
+	gap: 1em;
+	align-items: baseline;
+	flex-wrap: wrap;
+	margin-bottom: 0.8em;
+}
+.carry em {
+	font-style: normal;
+	color: #e5ecff;
+}
+.briefing small {
+	color: #dce5ff;
+	font-size: clamp(15px, 1.15vw, 22px);
+}
+.briefing .advance {
+	position: sticky;
+	bottom: 0;
+	z-index: 3;
+	gap: 0.45em;
+	padding: 1.3em 0 max(0.8em, env(safe-area-inset-bottom));
+	background: linear-gradient(transparent, #101c70 23%, #101c70);
+	margin-top: 1em;
+}
+.briefing .advance:after {
+	content: "";
+	position: absolute;
+	inset: 0 -10vw;
+	background: inherit;
+	z-index: -1;
+}
+.briefing .advance a {
+	margin-left: 0;
+}
+.briefing .advance button:not(.forward):hover {
+	text-decoration: underline;
+}
+.briefing .estimate {
+	margin: 0;
+}
+.estimate div {
+	display: flex;
+	justify-content: space-between;
+	gap: 1em;
+	align-items: baseline;
+	margin: 1em 0;
+}
+.estimate dd {
+	text-align: right;
+	max-width: 60%;
+	margin: 0;
+}
+.estimate div:first-child dd {
+	font:
+		400 clamp(32px, 3vw, 66px) Italiana,
+		serif;
+	color: var(--gold);
+}
+.summary > div {
+	min-width: 0;
+}
+.summary summary span {
+	float: right;
+	max-width: 46%;
+	overflow-wrap: anywhere;
+	color: #fffaeb;
+}
+.summary summary {
+	display: flow-root;
+}
+.editors details {
+	font-size: inherit;
+}
+.editors p {
+	color: #d7e2ff;
+	margin: 0.32em 0 1em;
+}
+.summary .delivery {
+	grid-column: 1 / -1;
+	font-size: 0.92em;
+	color: #e1e7ff;
+}
+.garden .harvest {
+	display: grid;
+	grid-template-columns: 47% 53%;
+	align-items: center;
+	min-height: 0;
+	text-align: left;
+	padding: 6vw 6vw 3vw;
+	gap: 3vw 0;
+}
+.garden .harvest h2 {
+	font-size: 6.8vw;
+	max-width: 11ch;
+}
+.harvest p {
+	margin: 1em 0;
+	font-size: 1em;
+}
+.harvest .signoff {
+	grid-column: 1 / -1;
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+}
+footer.harvest .logo {
+	font-size: clamp(23px, 2.3vw, 55px);
+}
+footer.harvest a {
+	margin: 0;
+}
+footer.harvest .signoff a {
+	border: 0;
+}
+.bouquet {
+	position: relative;
+	isolation: isolate;
+	margin: 3vw 5vw 0 0;
+}
+.bouquet > svg {
+	width: 100%;
+}
+.head {
+	position: absolute;
+	width: 50%;
+	translate: -50% -50%;
+	left: 16%;
+	top: 37%;
+	rotate: -25deg;
+	transform: translateY(calc(3vw * var(--traverse)));
+}
+.head:nth-child(3) {
+	left: 54%;
+	top: 17%;
+	width: 68%;
+	rotate: 25deg;
+}
+.head:nth-child(4) {
+	left: 86%;
+	top: 60%;
+	width: 41%;
+	rotate: 85deg;
+}
+.head img {
+	width: 100%;
+	animation: appear 0.55s;
+}
+.head .star {
+	display: block;
+	margin: auto;
+	width: 22%;
+	color: #9abadf;
+}
+@media (max-width: 1040px) {
+	.compare .offers button {
+		grid-template-columns: 4% 25% 15% 32% 20%;
+	}
+	.compare .offers button strong,
+	.compare .offers button span {
+		font-size: 2.8vw;
+	}
+	.buds li {
+		gap: 0.3em;
+	}
+	.garden .briefing {
+		padding-inline: 7vw;
+	}
+	.herbarium {
+		grid-template-columns: 35% 30% 35%;
+	}
+}
+@media (max-width: 740px) {
+	.garden :is(.cultivate, .compare, .briefing) {
+		padding: 86px 6vw 12px;
+		text-align: left;
+	}
+	.garden :is(.cultivate, .compare, .briefing, .harvest) h2 {
+		font-size: clamp(46px, 12.8vw, 74px);
+		margin: 0.32em 0;
+	}
+	.cultivate > p {
+		margin: 0;
+	}
+	.herbarium {
+		display: flex;
+		flex-direction: column;
+		gap: 1.3em;
+		padding: 32px 0 0 18%;
+	}
+	.phase:nth-child(odd) {
+		transform: none;
+	}
+	.phase h3 {
+		gap: 0.5em;
+	}
+	.growing {
+		inset: 2em 82% 0 -6%;
+	}
+	.growing img {
+		width: 170%;
+		top: 8%;
+	}
+	.compare .offers button {
+		grid-template-columns: 7% 1fr auto;
+		gap: 5px 10px;
+		padding: 0.8em 0;
+	}
+	.compare .offers button em {
+		grid-row: 3;
+		grid-column: 2 / -1;
+		padding: 0;
+	}
+	.compare .offers button small {
+		grid-row: 2;
+		grid-column: 2 / -1;
+		color: #c6d7ff;
+	}
+	.compare .offers button span {
+		grid-column: 3;
+		grid-row: 1;
+	}
+	.compare .offers button strong,
+	.compare .offers button span {
+		font-size: clamp(22px, 6.3vw, 36px);
+	}
+	.compare .offers button .star {
+		width: 100%;
+	}
+	.compare .offers:before {
+		left: 3%;
+	}
+	.decisions,
+	.requirements,
+	.summary,
+	.briefing .requirements,
+	.briefing .pair {
+		grid-template-columns: 100%;
+	}
+	.decisions {
+		margin-top: 2em;
+	}
+	.buds {
+		gap: 5px;
+		justify-content: space-between;
+		margin: 1.5em 0;
+	}
+	.buds li {
+		gap: 4px;
+		flex: 0;
+	}
+	.buds li:not([aria-current]) {
+		font-size: 0;
+	}
+	.buds li svg {
+		width: 27px;
+	}
+	.buds li:not(:last-child):after {
+		display: none;
+	}
+	.briefing .functions {
+		gap: 4px 0.8em;
+	}
+	.briefing .advance {
+		font-size: 16px;
+	}
+	.briefing .advance a {
+		font-size: 16px;
+	}
+	.carry {
+		display: block;
+	}
+	.garden .harvest {
+		display: flex;
+		flex-direction: column;
+		gap: 1em;
+		padding: 60px 7vw 30px;
+		align-items: stretch;
+	}
+	.bouquet {
+		width: 76%;
+		align-self: center;
+		margin: 1.5em auto -2em;
+	}
+	.garden .harvest h2 {
+		max-width: 100%;
+	}
+	.harvest .signoff {
+		margin-top: 1.6em;
+	}
+}
+@media (max-width: 360px) {
+	.briefing .advance,
+	.briefing .advance a {
+		font-size: 14px;
+	}
+}
+
+.anchorArt {
+	isolation: isolate;
+}
+.anchorArt .source {
+	display: block;
+	object-fit: cover;
+}
+.frequency .anchorArt .source {
+	object-fit: contain;
+	rotate: -11deg;
+}
+.anchorArt .bird {
+	position: absolute;
+}
+.garden .plate .anchorArt img.bird {
+	width: 18%;
+}
+.garden .little-rill .scene {
+	translate: var(--still, none);
+}
+.growing .specimen {
+	position: absolute;
+	inset: 0;
+}
+.growing img {
+	z-index: 1;
+}
+.briefing .advance {
+	background: none;
+}
+.briefing .advance:after {
+	background: linear-gradient(transparent, #101c70 30%, #101c70);
+	mask-image: linear-gradient(to right, transparent, #000 9% 92%, transparent);
+}
+.briefing :is(input, button, select, summary) {
+	scroll-margin-block: 130px 110px;
+}
+@media (max-width: 740px) {
+	.buds li:not([aria-current]) .star {
+		font-size: 16px;
+		width: 26px;
+		height: 26px;
+	}
+	.growing img {
+		top: 16%;
+		width: 150%;
+	}
+	.growing {
+		inset: 0 82% 0 -5%;
+	}
+	.plate .scene {
+		translate: var(--still, none);
+	}
+}
+
+@media (min-width: 741px) {
+	.garden .little-rill.plate {
+		display: grid;
+		grid-template-columns: 1fr;
+		grid-template-rows: auto auto;
+		gap: 0;
+		min-height: 0;
+		padding: 4vw 0;
+	}
+	.garden .little-rill .index {
+		position: absolute;
+		left: 3vw;
+		top: 6vw;
+		grid-column: auto;
+		max-width: 29vw;
+	}
+	.little-rill :is(h1, h3) {
+		white-space: normal;
+		font-size: 12.5vw;
+		line-height: 0.81;
+		margin-top: 0.22em;
+	}
+	.garden .little-rill .scene {
+		width: 66vw;
+		height: 37vw;
+		grid-column: 1;
+		grid-row: 1;
+		margin: 0 0 0 auto;
+	}
+	.garden .little-rill .story {
+		position: relative;
+		inset: auto;
+		width: 94%;
+		margin: auto;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 2vw;
+	}
+	.garden .little-rill .story p {
+		max-width: 42ch;
+		margin: 0.5em 0;
+	}
+	.garden .little-rill .story .choices {
+		flex-shrink: 0;
+	}
+	.garden .little-rill .story .caseReturn {
+		position: absolute;
+		top: 80%;
+	}
+	.garden .single .little-rill .story p {
+		max-width: 43vw;
+	}
+	.garden .little-rill .anchorArt img.bird {
+		left: 42%;
+		top: -9%;
+		width: 16%;
+	}
+	.garden .little-rill .boat {
+		left: 13%;
+		bottom: 13%;
+	}
+	.garden .exhibit:not(.single) .plate.frequency {
+		margin-top: 0;
+	}
+	.garden .plate.vellum {
+		min-height: max(550px, 51vw);
+	}
+	.garden .frequency .sleeves img {
+		transform: rotate(calc(var(--traverse) * 12deg));
+	}
+}
+@media (min-width: 741px) and (max-width: 960px) {
+	.garden .little-rill .story .choices {
+		flex-shrink: 1;
+		flex-direction: column;
+		align-items: start;
+	}
+	.garden .little-rill .story p {
+		max-width: 51vw;
+	}
+}
+
+@media (max-width: 740px) {
+	.growing {
+		inset: 0 85% 0 -5%;
+	}
+	.growing img {
+		width: 132%;
+	}
+	.harvest .bouquet {
+		margin-bottom: 1.2rem;
+	}
+	.garden .briefing .advance {
+		padding-top: 22px;
+	}
+	.briefing .functions button {
+		align-items: center;
+		min-height: 48px;
+	}
+}
+.briefing input,
+.briefing select {
+	margin-top: 8px;
+}
+.briefing :is(select, input):focus-visible {
+	outline-offset: 1px;
+	box-shadow: none;
+}
+.compare .offers button span {
+	letter-spacing: -0.045em;
+}
+.compare .offers button[aria-pressed="true"] strong {
+	transform: none;
+}
+.compare .offers button span {
+	position: relative;
+}
+.compare .offers button[aria-pressed="true"] span:before {
+	content: "✓";
+	position: absolute;
+	right: 108%;
+	font:
+		normal 0.58em "DM Sans Variable",
+		sans-serif;
+	top: 12%;
+}
+@media (max-width: 740px) {
+	.compare .offers button[aria-pressed="true"] span:before {
+		display: none;
+	}
+}
+@media (min-width: 741px) {
+	.garden .briefing {
+		padding-top: max(98px, 7vw);
+	}
+}

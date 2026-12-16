@@ -1,0 +1,121 @@
+import { useState } from "react";
+import { projects, type Project } from "./Viewer";
+import { Star } from "./Garden";
+
+function Plate({ p, study }: { p: Project; study: boolean }) {
+	const [broken, fail] = useState(false);
+	const i = projects.indexOf(p);
+	const Title = study ? "h1" : "h3";
+	return (
+		<article
+			className={"plate " + p.id}
+			id={p.id}
+			aria-labelledby={p.id + "-title"}
+		>
+			<div className="index">
+				<div className="eyebrow">
+					0{i + 1}　/　{p.type}
+				</div>
+				<Title id={p.id + "-title"}>
+					{i === 0 ? (
+						<>
+							<span>F–01 </span>Frequency
+						</>
+					) : (
+						p.name
+					)}
+				</Title>
+			</div>
+			<div className="scene">
+				{i === 0 && (
+					<div className="sleeves" aria-hidden="true">
+						{[2, 1, 0].map((n) => (
+							<img key={n} src={"/art/f/print" + n + ".webp"} alt="" />
+						))}
+					</div>
+				)}
+				{i === 1 && (
+					<div className="glints" aria-hidden="true">
+						<i />
+						<i />
+						<Star points={16} />
+						<img alt="" src="/art/v/15491629.webp" />
+					</div>
+				)}
+				<div className="anchorArt" data-id={p.id} aria-hidden="false">
+					<img
+						className="source"
+						src={"/art/" + p.art + ".webp"}
+						alt={p.alt}
+						onError={() => fail(true)}
+						onLoad={() => fail(false)}
+					/>
+					{i === 2 && (
+						<img alt="" className="bird" src="/art/l/paper-bird.webp" />
+					)}
+				</div>
+				{i === 2 && (
+					<img className="boat" src="/art/l/paper-boat.webp" alt="" />
+				)}
+			</div>
+			<div className="story">
+				<p>{study ? p.goal : p.intro}</p>
+				{broken && (
+					<button
+						type="button"
+						onClick={() => {
+							const img = document.querySelector<HTMLImageElement>(
+								"#" + p.id + " .source",
+							);
+							if (img) img.src = "/art/" + p.art + ".webp?r=" + Date.now();
+						}}
+					>
+						Retry image ↻
+					</button>
+				)}
+				<div className="choices">
+					<a className="action" href={"#explore-" + p.id}>
+						<Star points={12} />
+						Explore website ↗
+					</a>
+					<a
+						href={study ? "#notes" : "/work/" + p.id}
+						onClick={() => {
+							if (!study)
+								history.replaceState(
+									{ ...history.state, caseOrigin: scrollY },
+									"",
+								);
+						}}
+					>
+						{study ? "Design notes ↓" : "View case study"}
+					</a>
+				</div>
+				{study && (
+					<a className="caseReturn" href={"/#" + p.id}>
+						← Selected work
+					</a>
+				)}
+			</div>
+		</article>
+	);
+}
+export function Exhibition({ study }: { study?: Project }) {
+	return (
+		<section
+			id="work"
+			className={study ? "exhibit single" : "exhibit"}
+			aria-label="Selected work"
+		>
+			{!study && (
+				<div className="catalogue">
+					<h2>Selected work</h2>
+					<span>Three studio concepts</span>
+				</div>
+			)}
+			{(study ? [study] : projects).map((p) => (
+				<Plate key={p.id} p={p} study={!!study} />
+			))}
+		</section>
+	);
+}

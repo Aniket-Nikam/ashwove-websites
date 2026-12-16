@@ -11,7 +11,8 @@ const closed = async () => {
 	await p.waitForSelector("dialog", { state: "detached" });
 	assert.equal(await p.locator(".flight,.crossing,iframe,.viewing").count(), 0);
 };
-const enter = () => p.locator(".action").click();
+let active = 0;
+const enter = () => p.locator(".action").nth(active).click();
 const back = () => p.locator(".bar button").click();
 const original = () => p.evaluate(() => scrollY);
 try {
@@ -26,7 +27,7 @@ try {
 				const start = performance.now(),
 					samples = [];
 				let t = start;
-				const y = document.querySelector("#work").offsetTop;
+				const y = document.querySelector("#start").offsetTop;
 				while (t - start < 6000) {
 					const now = await new Promise(requestAnimationFrame);
 					samples.push(now - t);
@@ -70,7 +71,13 @@ try {
 			requestAnimationFrame(draw);
 		});
 		for (let i = 0; i < 3; i++) {
-			await p.locator(".index button").nth(i).click();
+			active = i;
+			await p
+				.locator(".plate")
+				.nth(i)
+				.evaluate((el) =>
+					el.scrollIntoView({ block: "center", behavior: "instant" }),
+				);
 			await wait(500);
 			for (let j = 0; j < 2; j++) {
 				await enter();
@@ -124,7 +131,7 @@ try {
 		await p.route("**/ready/0*", (r) => r.abort());
 		await enter();
 		await p.waitForSelector("[data-state=error]");
-		await p.screenshot({ path: "review/night-1440-failure.png" });
+		await p.screenshot({ path: "review/flow-1440-failure.png" });
 		await p.unroute("**/ready/0*");
 		await p.locator(".failure button").click();
 		await opened();
@@ -133,7 +140,13 @@ try {
 		console.log("failed and retried pass");
 		await p.emulateMedia({ reducedMotion: "reduce" });
 		for (let i = 0; i < 3; i++) {
-			await p.locator(".index button").nth(i).click();
+			active = i;
+			await p
+				.locator(".plate")
+				.nth(i)
+				.evaluate((el) =>
+					el.scrollIntoView({ block: "center", behavior: "instant" }),
+				);
 			await wait(120);
 			await enter();
 			await opened();
@@ -144,7 +157,7 @@ try {
 		await p.goto(base + "#start");
 		await p.locator("form input").first().fill("example.com");
 		await p.locator(".forward").click();
-		await p.locator("form input").first().fill("A new enquiry flow");
+		await p.locator(".functions button").first().click();
 		await p.goBack();
 		await wait(350);
 		assert.equal(
@@ -154,8 +167,8 @@ try {
 		await p.goForward();
 		await wait(350);
 		assert.equal(
-			await p.locator("form input").first().inputValue(),
-			"A new enquiry flow",
+			await p.locator(".functions button").first().getAttribute("aria-pressed"),
+			"true",
 		);
 		console.log("reduced motion and form browser history pass");
 	}

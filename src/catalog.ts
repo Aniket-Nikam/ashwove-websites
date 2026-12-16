@@ -51,7 +51,7 @@ export const offers: Record<string, Offer> = {
 		model: "fixed",
 		description: "Up to eight pages for teams managing content and bookings.",
 		terms:
-			"Applicable Starter features, editable CMS, bounded custom interactions, a standard supported booking integration, preservation of existing search settings, basic keyword and competitor review, and an authorised conversion event where applicable.",
+			"Applicable Starter features, editable CMS, bounded custom interactions, a standard supported booking integration, preservation of existing search settings, basic keyword and competitor review to guide page structure, and one conversion event only where applicable and authorised. These apply to the redesign only.",
 		includes: professional,
 	},
 	advanced: {
@@ -61,7 +61,7 @@ export const offers: Record<string, Offer> = {
 		model: "from",
 		description: "Up to twelve pages for a more involved visitor journey.",
 		terms:
-			"Applicable Professional features, individually scoped advanced interactions, CMS or API review, enhanced search preservation and research, integration documentation and tested deployment with rollback. Feasibility review and a written quote required.",
+			"Applicable Professional features, individually scoped advanced interactions, CMS or API review, enhanced search preservation and page research, integration documentation and tested deployment with rollback. Feasibility review and a written quote required.",
 		includes: professional,
 	},
 	repair: {

@@ -1,3 +1,4 @@
+import { Closing } from "./Cultivation";
 import { createRoot } from "react-dom/client";
 import { useLayoutEffect, useState, useRef, useEffect } from "react";
 import "@fontsource-variable/dm-sans/index.css";
@@ -5,6 +6,8 @@ import "@fontsource/italiana/latin.css";
 import "../../studies/duet/shared.css";
 import "../../studies/duet/garden.css";
 import "./night.css";
+import "./flow.css";
+import { Exhibition } from "./Exhibition";
 import { Logo } from "./Logo";
 import { Garden, Star } from "./Garden";
 import { projects, Viewer, getStudy, type Project } from "./Viewer";
@@ -71,141 +74,12 @@ function Header({ study }: { study?: Project }) {
 		</header>
 	);
 }
-function initial() {
-	return (
-		getStudy() ||
-		projects.find((p) => location.hash.endsWith(p.id)) ||
-		projects.find((p) => history.state?.work === p.id) ||
-		projects[0]
-	);
-}
 function Portfolio({ study }: { study?: Project }) {
-	const [p, set] = useState(initial);
-	const [missing, error] = useState("");
-	const [pending, wait] = useState("");
-	const seq = useRef(0);
+	const p = study!;
 	const index = projects.indexOf(p);
-	async function choose(next: Project) {
-		const id = ++seq.current;
-		error("");
-		wait(next.id);
-		try {
-			const img = document.querySelector<HTMLImageElement>(
-				'[data-id="' + next.id + '"] .source',
-			)!;
-			if (img.complete && !img.naturalWidth)
-				img.src = "/art/" + next.art + ".webp?retry=" + id;
-			await img.decode();
-		} catch {
-			if (id === seq.current) {
-				error("Artwork unavailable. Choose again to retry.");
-				wait("");
-			}
-			return;
-		}
-		if (id !== seq.current) return;
-		set(next);
-		wait("");
-		history.replaceState({ ...history.state, work: next.id }, "");
-	}
-	useEffect(() => {
-		function sync() {
-			if (
-				location.hash.startsWith("#explore-") ||
-				projects.some((item) => location.hash === "#" + item.id)
-			)
-				set(initial());
-		}
-		addEventListener("hashchange", sync);
-		return () => removeEventListener("hashchange", sync);
-	}, []);
-	const Heading = study ? "h1" : "h2";
 	return (
 		<>
-			<section
-				className={"collection " + (study ? "case" : "")}
-				id="work"
-				aria-label="Selected work"
-			>
-				<div className="illustrations">
-					{(study ? [study] : projects).map((item) => (
-						<div
-							className="folioVisual"
-							aria-hidden={p !== item}
-							key={item.id}
-							data-id={item.id}
-						>
-							<img
-								className="source"
-								src={"/art/" + item.art + ".webp"}
-								alt={item.alt}
-								onError={() => {
-									if (item === p)
-										error("Artwork unavailable. Choose again to retry.");
-								}}
-							/>
-							{item === projects[2] && (
-								<img className="bird" src="/art/l/paper-bird.webp" alt="" />
-							)}
-						</div>
-					))}
-				</div>
-				<div className="index">
-					<Heading>{study ? study.name : "Selected work"}</Heading>
-					{study ? (
-						<a href={"/#" + p.id}>← Selected work</a>
-					) : (
-						projects.map((piece, i) => (
-							<button
-								type="button"
-								key={piece.id}
-								aria-pressed={p === piece}
-								aria-busy={pending === piece.id}
-								onClick={() => choose(piece)}
-							>
-								<small>0{i + 1}</small>
-								{i ? piece.name : "F–01 Frequency"}
-							</button>
-						))
-					)}
-				</div>
-				<div className="story" aria-live="polite">
-					<small>{p.type} · Studio concept</small>
-					<p>{study ? p.goal : p.intro}</p>
-					{missing && <span role="alert">{missing}</span>}
-					<a
-						className="action"
-						href={"#explore-" + p.id}
-						onClick={() => {
-							seq.current++;
-							wait("");
-							history.replaceState(
-								{
-									...history.state,
-									work: p.id,
-									from: location.pathname + location.hash,
-									y: scrollY,
-								},
-								"",
-							);
-						}}
-					>
-						Explore website ↗
-					</a>
-					<a
-						onClick={() => {
-							if (!study)
-								history.replaceState(
-									{ ...history.state, work: p.id, caseOrigin: scrollY },
-									"",
-								);
-						}}
-						href={study ? "#notes" : "/work/" + p.id}
-					>
-						{study ? "Design notes ↓" : "Case study ↗"}
-					</a>
-				</div>
-			</section>
+			<Exhibition study={study} />
 			{study && (
 				<section className="notes spread" id="notes">
 					<div>
@@ -252,6 +126,9 @@ function App() {
 		const work = document.getElementById("work")!;
 		const bloom = garden?.querySelector<HTMLElement>(".sun");
 		const branches = document.querySelector(".branches");
+		const tracks = document.querySelectorAll<HTMLElement>(
+			".plate,#studio,footer",
+		);
 		let raf = 0;
 		function draw() {
 			raf = 0;
@@ -272,6 +149,20 @@ function App() {
 				return String(reduce.matches ? Math.round(f) : f);
 			};
 			const q = depth(work);
+			for (const piece of tracks) {
+				const b = piece.getBoundingClientRect();
+				const t = (height - b.top) / (height + b.height);
+				if (t < -0.1 || t > 1.1) continue;
+				piece.style.setProperty(
+					"--traverse",
+					String(reduce.matches ? 0 : Math.max(-1, Math.min(1, (t - 0.5) * 2))),
+				);
+				if (piece.id === "studio")
+					piece.style.setProperty(
+						"--growth",
+						String(reduce.matches ? 1 : Math.min(1, Math.max(0, t * 1.9))),
+					);
+			}
 			if (garden) {
 				const p = depth(all[1]);
 				if (bloom && branches && innerWidth > 740) {
@@ -305,7 +196,7 @@ function App() {
 				garden.style.setProperty("--p", p);
 				garden.style.setProperty("--q", q);
 				all[0].style.setProperty("--p", p);
-				garden.hidden = work.getBoundingClientRect().bottom < 0;
+				garden.hidden = work.getBoundingClientRect().top < -height * 0.3;
 			}
 			work.style.setProperty("--q", q);
 			document.body.classList.toggle("away", scrollY > 85);
@@ -326,7 +217,9 @@ function App() {
 			)
 				scrollTo({ top: history.state.caseOrigin, behavior: "instant" });
 			else if (projects.some((p) => p.id === key || key === "explore-" + p.id))
-				work.scrollIntoView({ behavior: "instant" });
+				document
+					.getElementById(key.replace("explore-", ""))
+					?.scrollIntoView({ behavior: "instant", block: "center" });
 			else
 				document.getElementById(key)?.scrollIntoView({ behavior: "instant" });
 			draw();
@@ -364,16 +257,7 @@ function App() {
 				{!study && <Garden kept={kept} set={set} />}
 				<Portfolio study={study} />
 				{!study && <Business kept={kept} set={set} />}
-				<footer>
-					<img className="last" src="/night/moon.webp" alt="" />
-					<div className="eyebrow">Independent website redesign studio</div>
-					<a href={study ? "/#top" : "#top"}>
-						<Logo />
-					</a>
-					<p>A new life for an existing site.</p>
-					<a href={study ? "/#start" : "#start"}>Start a project ↗</a>　
-					<a href={study ? "#work" : "#top"}>Back to top ↑</a>
-				</footer>
+				<Closing study={!!study} kept={study ? [0, 1, 2] : kept} />
 			</main>
 			<Viewer />
 		</>

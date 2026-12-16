@@ -14,7 +14,7 @@ try {
 		p.on("pageerror", (e) => errors.push(e.message));
 		await p.goto(url + "#" + id);
 		await p.waitForTimeout(500);
-		const act = p.locator("#work .action");
+		const act = p.locator("#" + id + " .action");
 		for (const mode of ["cold", "warm"]) {
 			const y = await p.evaluate(() => scrollY);
 			for (const direction of ["in", "out"]) {
@@ -77,11 +77,9 @@ try {
 				} else {
 					await p.waitForSelector("dialog", { state: "detached" });
 					assert.ok(Math.abs(y - (await p.evaluate(() => scrollY))) < 3);
-					assert.equal(new URL(p.url()).hash, "#work");
+					assert.equal(new URL(p.url()).hash, "#" + id);
 					assert.equal(
-						await p
-							.locator(".folioVisual[aria-hidden=false]")
-							.getAttribute("data-id"),
+						await p.locator("#" + id + " .anchorArt").getAttribute("data-id"),
 						id,
 					);
 				}

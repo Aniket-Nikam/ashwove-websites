@@ -1,25 +1,8 @@
+import { Studio } from "./Cultivation";
 import { useState, useRef, useEffect } from "react";
 import { roots, Star } from "./Garden";
 import { care, calculate, offers, price, terms } from "../catalog";
-const phases = [
-	[
-		"Listen",
-		"We walk through your current website together. Which pages bring enquiries? Which links, forms and tools do people rely on? We map what has to survive.",
-	],
-	[
-		"Design",
-		"We rebuild a key page around a visitor’s decision. You see the proposed typography, imagery and movement on a phone and a larger screen before the design spreads.",
-	],
-	[
-		"Build",
-		"We develop the agreed pages on a staging site. Your current site stays available. We check navigation, content editing and connections to existing tools.",
-	],
-	[
-		"Release",
-		"We test forms, old addresses, keyboard access and performance. After approval we coordinate the release, check the live pages and show you how to make updates.",
-	],
-];
-const steps = ["Existing site", "Improvements", "Scope & contact", "Review"];
+const steps = ["Your site", "Requirements", "Timing & contact", "Review"];
 const labels = {
 	url: "Website address",
 	goal: "What should visitors find easier?",
@@ -54,13 +37,11 @@ const options = [
 	"Something else",
 ];
 export function Business({ kept, set }: Props) {
-	const [phase, turn] = useState(0),
-		[id, choose] = useState(""),
+	const [id, choose] = useState(""),
 		[support, toggle] = useState(false);
 	const [extras, pick] = useState<number[]>([]),
 		[data, update] = useState<Partial<Record<Field, string>>>({}),
 		[step, move] = useState(0),
-		[editing, edit] = useState(false),
 		[message, say] = useState("");
 	const title = useRef<HTMLHeadingElement>(null);
 	const offer = offers[id],
@@ -101,8 +82,8 @@ export function Business({ kept, set }: Props) {
 			.filter((k) => data[k]?.trim())
 			.map((k) => labels[k] + " — " + data[k]?.trim());
 	const groups = [
-		[...fields("url"), "Preserve — " + keep],
-		[...fields("goal"), ...extras.map((n) => options[n]), ...fields("notes")],
+		[...fields("url", "goal"), "Preserve — " + keep],
+		[...extras.map((n) => options[n]), ...fields("notes")],
 		[
 			scopes[ids.indexOf(id)] + (offer ? " · " + offer.name : ""),
 			...(tools ? fields("tools") : []),
@@ -135,7 +116,7 @@ export function Business({ kept, set }: Props) {
 				Number.isInteger(history.state?.stage)
 			) {
 				move(history.state.stage);
-				edit(false);
+
 				say("");
 				document
 					.getElementById("start")
@@ -145,13 +126,13 @@ export function Business({ kept, set }: Props) {
 		addEventListener("popstate", back);
 		return () => removeEventListener("popstate", back);
 	}, []);
-	function go(n: number, editing = false) {
+	function go(n: number) {
 		if (n !== step) {
 			history.replaceState({ ...history.state, stage: step }, "", "#start");
 			history.pushState({ ...history.state, stage: n }, "", "#start");
 		}
 		move(n);
-		edit(editing);
+
 		say("");
 		requestAnimationFrame(() => {
 			document.getElementById("start")?.scrollIntoView({ behavior: "instant" });
@@ -201,281 +182,372 @@ export function Business({ kept, set }: Props) {
 			</label>
 		);
 	}
+
+	const sizes = [
+		"One homepage",
+		"Up to 4 pages",
+		"Up to 8 pages",
+		"Up to 12 pages",
+		"One workflow",
+	];
+	const highlights = [
+		"New layout and design for your existing homepage",
+		"Responsive pages, enquiry form and booking links",
+		"Editable content, custom interactions and supported booking",
+		"Advanced interactions, integration review and release testing",
+		"A specific change to an existing visitor journey",
+	];
+	const preserve = (
+		<div className="choices">
+			{roots.map(([name], i) => (
+				<button
+					key={name}
+					className="option"
+					type="button"
+					aria-pressed={kept.includes(i)}
+					onClick={() =>
+						set(kept.includes(i) ? kept.filter((n) => i !== n) : [...kept, i])
+					}
+				>
+					{kept.includes(i) ? "✓" : "＋"} {name}
+				</button>
+			))}
+		</div>
+	);
+	const needs = (
+		<div className="choices functions">
+			{options.map((name, i) => (
+				<button
+					key={name}
+					type="button"
+					className="option"
+					aria-pressed={extras.includes(i)}
+					onClick={() =>
+						pick(
+							extras.includes(i)
+								? extras.filter((n) => i !== n)
+								: [...extras, i],
+						)
+					}
+				>
+					{extras.includes(i) ? "✓" : "＋"} {name}
+				</button>
+			))}
+		</div>
+	);
+	const personal = (
+		<div className="pair">
+			{input("budget", "", [
+				"Under $500",
+				"$500–999",
+				"$1,000–1,499",
+				"$1,500+",
+			])}
+			{input("time", "", ["Within a month", "1–3 months", "Flexible"])}
+			{input("name")}
+			{input("email")}
+		</div>
+	);
+	const extra = (
+		<>
+			{tools && input("tools", "Provider name, if known")}
+			{input("notes", "Other features or creative preferences")}
+		</>
+	);
+	const supportInfo = (
+		<details>
+			<summary>What Care covers</summary>
+			<p>{care.terms}</p>
+		</details>
+	);
+	const totals = (
+		<dl className="estimate" aria-live="polite">
+			<div>
+				<dt>One-time fee</dt>
+				<dd>{id ? cost.once : "To confirm"}</dd>
+			</div>
+			<div>
+				<dt>Monthly Care</dt>
+				<dd>{support ? cost.monthly : "None"}</dd>
+			</div>
+			<div>
+				<dt>Quoted separately</dt>
+				<dd>
+					{[
+						...cost.quote,
+						...(data.notes?.trim() ? ["Additional requests"] : []),
+						...(tools && data.tools?.trim()
+							? ["Provider compatibility review"]
+							: []),
+					].join(", ") || "No extras selected"}
+				</dd>
+			</div>
+		</dl>
+	);
+	function validReview() {
+		const invalid = document.querySelector<HTMLInputElement>(
+			"#start input:invalid",
+		);
+		if (!invalid) return true;
+		const group = invalid.closest("details");
+		if (group) group.open = true;
+		invalid.scrollIntoView({ block: "center", behavior: "instant" });
+		invalid.reportValidity();
+		return false;
+	}
+	const headings = [
+		"What stays?",
+		"What should change?",
+		"When would you like it?",
+		"Your redesign brief",
+	];
 	return (
 		<>
-			<section id="studio" className="spread studio">
-				<div>
-					<div className="eyebrow">The studio　 /　 How we work</div>
-					<h2>
-						A redesign <br />
-						with roots.
-					</h2>
-					<p>
-						A familiar address, a useful booking tool, a voice your customers
-						recognise. We design around the parts of your site that already earn
-						trust.
-					</p>
+			<Studio />
+			<section id="fees" className="compare">
+				<div className="eyebrow">Services & pricing　 /　 USD</div>
+				<h2>How much needs work?</h2>
+				<p>Select a service to see its scope and use it in your brief.</p>
+				<div className="offers">
+					{Object.entries(offers).map(([key, o], i) => (
+						<button
+							key={key}
+							type="button"
+							aria-pressed={key === id}
+							onClick={() => choose(key === id ? "" : key)}
+						>
+							<Star points={6 + i * 3} />
+							<strong>{o.name}</strong>
+							<small>{sizes[i]}</small>
+							<em>{highlights[i]}</em>
+							<span>{price(o)}</span>
+						</button>
+					))}
 				</div>
-				<div className="process">
-					<img src="/night/sun.webp" alt="" />
-					<div className="phases">
-						{phases.map(([name], i) => (
-							<button
-								type="button"
-								key={name}
-								onClick={() => turn(i)}
-								aria-pressed={phase === i}
-							>
-								<Star points={7 + i * 4} />
-								{name}
-							</button>
-						))}
+				<div className="decisions">
+					<div className="scope" aria-live="polite">
+						{offer ? (
+							<>
+								<h3>{offer.name}</h3>
+								<p>{offer.terms}</p>
+							</>
+						) : (
+							<>
+								<h3>Unsure about scope?</h3>
+								<p>
+									Start with your existing site. We can identify which pages
+									need attention together.
+								</p>
+							</>
+						)}
+						<details>
+							<summary>Pages, revisions & delivery</summary>
+							{terms.map((t) => (
+								<p key={t}>{t}</p>
+							))}
+						</details>
 					</div>
-					<div aria-live="polite">
-						<span className="eyebrow">0{phase + 1} / 04</span>
-						<p>{phases[phase][1]}</p>
+					<div>
+						{check}
+						{supportInfo}
+						<a href="#start">
+							Plan your redesign <Star points={14} /> ↓
+						</a>
 					</div>
-					<a href="#fees">Compare services ↓</a>
 				</div>
 			</section>
-			<section id="fees" className="spread fees">
-				<div>
-					<div className="eyebrow">Services & pricing　 /　 USD</div>
-					<h2>
-						Room to <br />
-						grow.
-					</h2>
-					<div className="offers">
-						{Object.entries(offers).map(([key, o]) => (
-							<button
-								key={key}
-								type="button"
-								aria-pressed={id === key}
-								onClick={() => {
-									choose(key);
-									if (innerWidth <= 740)
-										requestAnimationFrame(() =>
-											document
-												.querySelector<HTMLElement>(".scope")
-												?.scrollIntoView({ block: "nearest" }),
-										);
-								}}
-							>
-								<Star points={7 + ids.indexOf(key) * 2} />
-								{o.name}
-								<span>{price(o)}</span>
-							</button>
-						))}
-					</div>
-				</div>
-				<div className="scope">
-					<img
-						src="/night/moon.webp"
-						style={{ transform: "rotate(" + ids.indexOf(id) * 24 + "deg)" }}
-						alt=""
-					/>
-					<div aria-live="polite">
-						<div className="eyebrow">
-							{offer?.name || "Choosing your scope"}
-						</div>
-						<h3>{offer ? price(offer) : "Not sure?"}</h3>
-						<p>
-							{offer?.description ||
-								"Start with the pages your visitors use most. Choose a service to see what it covers, or bring us your site and we’ll help you decide."}
-						</p>
-						<p>{offer?.terms}</p>
-					</div>
-					{check}
-					<details open={support}>
-						<summary>What Care covers</summary>
-						<p>{care.terms}</p>
-					</details>
-					<details>
-						<summary>Pages, revisions & delivery</summary>
-						{terms.map((t) => (
-							<p key={t}>{t}</p>
-						))}
-					</details>
-					<a href="#start">Plan your redesign ↘</a>
-				</div>
-			</section>
-			<section id="start" className="spread plan">
-				<div className="intro">
-					<div className="eyebrow">Start a project　 /　 0{step + 1} of 04</div>
-					<h2 ref={title} tabIndex={-1}>
-						{
-							[
-								"Your website",
-								"What could work better?",
-								"A few details",
-								"Your brief",
-							][step]
-						}
-					</h2>
-					<div className="growth" aria-hidden="true">
-						{steps
-							.map((s, i) => <Star key={s} points={6 + i * 4} />)
-							.slice(0, step + 1)}
-					</div>
-					<p>
-						{
-							[
-								"Only the website address is required. Your discovery choices are here to edit.",
-								"Choose any that apply. It’s fine to leave these open.",
-								"Choose a scope or leave it open. Contact details are optional.",
-								"Check the details and save a copy. Share it with the studio through your existing conversation.",
-							][step]
-						}
-					</p>
-					<small>
-						This draft stays on this page. Nothing is sent. Reloading clears
-						your form.
-					</small>
-					<img src="/night/sun.webp" alt="" />
-				</div>
+			<section id="start" className="briefing">
+				<div className="eyebrow">Start a project　 /　 0{step + 1} of 04</div>
+				<h2 tabIndex={-1} ref={title}>
+					{headings[step]}
+				</h2>
+				<ol className="buds">
+					{steps.map((name, i) => (
+						<li
+							key={name}
+							aria-current={step === i ? "step" : undefined}
+							data-grown={i <= step}
+						>
+							<Star points={6 + 4 * i} />
+							{name}
+						</li>
+					))}
+				</ol>
 				<form
 					onSubmit={(e) => {
 						e.preventDefault();
-						if (step < 3) go(editing ? 3 : step + 1);
+						if (step < 3) go(step + 1);
 					}}
 				>
 					{step === 0 && (
 						<>
-							{input("url", "example.com")}
-							<p>Keep from my current site</p>
-							<div className="choices">
-								{roots.map(([name], i) => (
-									<button
-										key={name}
-										type="button"
-										className="option"
-										aria-pressed={kept.includes(i)}
-										onClick={() =>
-											set(
-												kept.includes(i)
-													? kept.filter((n) => i !== n)
-													: [...kept, i],
-											)
-										}
-									>
-										{kept.includes(i) ? "✓" : "＋"} {name}
-									</button>
-								))}
+							<div className="pair">
+								{input("url", "example.com")}
+								{input("goal", "For example, booking a visit")}
 							</div>
+							<div className="carry">
+								<span>
+									From Discovery　<em>{keep}</em>
+								</span>
+								<details>
+									<summary>Change what stays</summary>
+									{preserve}
+								</details>
+							</div>
+							<small>
+								Only your current website address is required. This draft stays
+								on the page until you leave or reload.
+							</small>
 						</>
 					)}
 					{step === 1 && (
 						<>
-							{input("goal", "For example, book a first appointment")}
-							<div className="choices">
-								{options.map((name, i) => (
-									<button
-										type="button"
-										className="option"
-										key={name}
-										aria-pressed={extras.includes(i)}
-										onClick={() =>
-											pick(
-												extras.includes(i)
-													? extras.filter((n) => i !== n)
-													: [...extras, i],
-											)
-										}
-									>
-										{extras.includes(i) ? "✓" : "＋"} {name}
-									</button>
-								))}
+							<div className="requirements">
+								<div>
+									{scope()}
+									{offer && (
+										<details>
+											<summary>{offer.name} scope</summary>
+											<p>{offer.terms}</p>
+										</details>
+									)}
+									{check}
+									{supportInfo}
+								</div>
+								<div>
+									<p>What do visitors or staff need to do?</p>
+									{needs}
+								</div>
 							</div>
-							{input("notes")}
+							<details className="extra">
+								<summary>Existing tools & other needs</summary>
+								{extra}
+							</details>
 						</>
 					)}
 					{step === 2 && (
 						<>
-							{scope()}
-							{tools && input("tools", "Provider name, if known")}
-							{check}
-							{support && <p>{care.terms}</p>}
-							<div className="pair">
-								{input("budget", "", [
-									"Under $500",
-									"$500–999",
-									"$1,000–1,499",
-									"$1,500+",
-								])}
-								{input("time", "", [
-									"Within a month",
-									"1–3 months",
-									"Flexible",
-								])}
-								{input("name")}
-								{input("email")}
-							</div>
-							<p aria-live="polite">
-								{fee} · USD{review ? " · Subject to quote" : ""}
-							</p>
+							{personal}
+							<small>
+								Contact details are optional. Your preferred timing helps us
+								discuss a schedule. Dates depend on scope and availability.
+							</small>
 						</>
 					)}
 					{step === 3 && (
-						<>
-							{groups.map((group, i) => (
-								<div key={steps[i]}>
-									<button
-										className="edit"
-										type="button"
-										onClick={() => go(i, true)}
-									>
-										Edit {steps[i].toLowerCase()} ↗
-									</button>
-									<p>{group.join(" · ") || "Open for discussion"}</p>
-								</div>
-							))}
-							<div className="estimate">
-								{detail.map((t) => (
-									<p key={t}>{t}</p>
-								))}
+						<div className="summary">
+							<div className="editors">
+								<details>
+									<summary>
+										Current website <span>{data.url}</span>
+									</summary>
+									{input("url")}
+									{input("goal")}
+									{preserve}
+								</details>
+								<p>{[data.goal, "Keep " + keep].filter(Boolean).join(" · ")}</p>
+								<details>
+									<summary>
+										Requirements{" "}
+										<span>
+											{extras.length
+												? extras.length + " selected"
+												: "To discuss"}
+										</span>
+									</summary>
+									{needs}
+									{extra}
+								</details>
+								<p>
+									{[
+										...extras.map((n) => options[n]),
+										tools && data.tools,
+										data.notes,
+									]
+										.filter(Boolean)
+										.join(" · ") || "Open for discussion"}
+								</p>
+								<details>
+									<summary>
+										Timing & contact <span>{data.time || "Flexible"}</span>
+									</summary>
+									{personal}
+								</details>
+								<p>
+									{[data.name, data.email, data.budget]
+										.filter(Boolean)
+										.join(" · ") || "Details optional"}
+								</p>
 							</div>
-							<p>Online delivery is unavailable in this preview.</p>
-							<a
-								download="Ashwove-brief.txt"
-								href={
-									"data:text/plain;charset=utf-8," + encodeURIComponent(text)
-								}
-								onClick={() => say("Download requested. Check your downloads.")}
-							>
-								Download brief ↓
-							</a>
-							　
-							<button
-								type="button"
-								onClick={async () => {
-									try {
-										await navigator.clipboard.writeText(text);
-										say("Brief copied.");
-									} catch {
-										say("Clipboard unavailable. Download the brief instead.");
-									}
-								}}
-							>
-								Copy text
-							</button>
-							<p role="status">{message}</p>
-						</>
+							<div>
+								{scope()}
+								{check}
+								{totals}
+								<small>
+									USD ·{" "}
+									{review
+										? "Written quote needed. Unpriced work is excluded."
+										: "Subject to written scope."}
+								</small>
+								<details>
+									<summary>Scope & terms</summary>
+									<p>{offer?.terms}</p>
+									{support && <p>{care.terms}</p>}
+									{terms.map((t) => (
+										<p key={t}>{t}</p>
+									))}
+								</details>
+							</div>
+							<p className="delivery">
+								Online delivery is unavailable. Save the brief and share it
+								through your existing conversation with the studio.
+							</p>
+							<span role="status">{message}</span>
+						</div>
 					)}
 					<div className="advance">
 						{step > 0 && (
-							<button type="button" onClick={() => go(step - 1, editing)}>
+							<button type="button" onClick={() => go(step - 1)}>
 								← Back
 							</button>
 						)}
-						{step < 3 && (
+						{step < 3 ? (
 							<button className="forward" type="submit">
-								{editing
-									? "Update review"
-									: step === 2
-										? "Review brief"
-										: "Continue"}{" "}
-								<Star points={12} />
+								{step === 2 ? "Review brief" : "Continue"} <Star points={12} />
 							</button>
+						) : (
+							<>
+								<button
+									type="button"
+									onClick={async () => {
+										if (!validReview()) return;
+										try {
+											await navigator.clipboard.writeText(text);
+											say("Brief copied.");
+										} catch {
+											say("Clipboard unavailable. Download the brief instead.");
+										}
+									}}
+								>
+									Copy text
+								</button>
+								<a
+									className="forward"
+									download="Ashwove-brief.txt"
+									href={
+										"data:text/plain;charset=utf-8," + encodeURIComponent(text)
+									}
+									onClick={(e) => {
+										if (!validReview()) {
+											e.preventDefault();
+											return;
+										}
+										say("Download requested. Check your downloads.");
+									}}
+								>
+									Download brief ↓
+								</a>
+							</>
 						)}
 					</div>
 				</form>
