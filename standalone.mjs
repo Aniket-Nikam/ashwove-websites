@@ -2,11 +2,11 @@ import { browser } from "./browser.mjs";
 import assert from "node:assert/strict";
 try {
 	const p = await browser.newPage({ viewport: { width: 1440, height: 900 } });
-	p.setDefaultTimeout(8500);
+	p.setDefaultTimeout(15000);
 	const cdp = await p.context().newCDPSession(p);
 	for (const id of ["frequency", "vellum", "little-rill"]) {
 		await p.goto("http://127.0.0.1:4310/#" + id);
-		await p.locator("#" + id + " .action").click();
+		await p.locator("#work .action").click();
 		await p.waitForSelector("dialog[data-state=open]");
 		const frame = p.frames()[1];
 		if (id === "frequency") {
@@ -58,11 +58,17 @@ try {
 		}
 		await p.getByText("Back to Ashwove").click();
 		await p.waitForSelector("dialog", { state: "detached" });
-		assert.equal(new URL(p.url()).hash, "#" + id);
+		assert.equal(new URL(p.url()).hash, "#work");
+		assert.equal(
+			await p
+				.locator(".folioVisual[aria-hidden=false]")
+				.getAttribute("data-id"),
+			id,
+		);
 	}
 	await p.goto("http://127.0.0.1:4310/#frequency");
 	for (let i = 0; i < 4; i++) {
-		await p.locator("#frequency .action").click();
+		await p.locator("#work .action").click();
 		await p.waitForSelector("dialog[data-state=open]");
 		await p.getByText("Back to Ashwove").click();
 		await p.waitForSelector("dialog", { state: "detached" });

@@ -16,13 +16,16 @@ const l =
 	process.env.RILL_IMAGES ||
 	"../ashwove-websites/apps/little-rill/theme/little-rill/assets/images";
 const v = process.env.VELLUM_DIST || "../vellum/dist";
-const child = spawn(process.execPath, ["server.cjs", "4311"], {
-	cwd: f,
-	stdio: "inherit",
-	windowsHide: true,
-});
-child.on("error", () => console.warn("Check FREQUENCY_DIR"));
-process.on("exit", () => child.kill());
+const rillOnly = process.argv.includes("--night-rill");
+if (!rillOnly) {
+	const child = spawn(process.execPath, ["server.cjs", "4311"], {
+		cwd: f,
+		stdio: "inherit",
+		windowsHide: true,
+	});
+	child.on("error", () => console.warn("Check FREQUENCY_DIR"));
+	process.on("exit", () => child.kill());
+}
 const mime = {
 	".css": "text/css",
 	".js": "text/javascript",
@@ -36,10 +39,12 @@ const mime = {
 	".png": "image/png",
 	".webmanifest": "application/manifest+json",
 };
-for (const [port, root] of [
-	[4310, "dist"],
-	[4312, v],
-]) {
+for (const [port, root] of rillOnly
+	? []
+	: [
+			[4310, "dist"],
+			[4312, v],
+		]) {
 	createServer(async (req, res) => {
 		const path = req.url.split("?")[0];
 		function fail() {
@@ -99,10 +104,13 @@ console.log("Review http://127.0.0.1:4310");
 
 // Local document adapters for nested Chromium. Native links, CMS rendering,
 // ordinary scripts, range requests and media remain on the original applications.
-for (const [port, upstream] of [
-	[4313, 4311],
-	[4314, 8091],
-]) {
+for (const [port, upstream] of rillOnly
+	? [[4315, 8091]]
+	: [
+			[4315, 8091],
+			[4313, 4311],
+			[4314, 8091],
+		]) {
 	createServer(async (req, res) => {
 		const origin = "http://127.0.0.1:" + upstream;
 		const path = req.url.split("?")[0];
@@ -111,7 +119,7 @@ for (const [port, upstream] of [
 		if (school && path === "/sample-visit" && req.method === "POST") {
 			// Relay only the existing preset-only WordPress demo. Never forward a cookie or a free-text field.
 			if (
-				req.headers.origin !== "http://127.0.0.1:4314" ||
+				req.headers.origin !== "http://127.0.0.1:" + port ||
 				!(Number(req.headers["content-length"]) <= 8192)
 			)
 				return res.writeHead(403).end();
@@ -141,7 +149,7 @@ for (const [port, upstream] of [
 		const theme =
 			school &&
 			path.startsWith(assets) &&
-			/^(site\.css|fonts\/(atkinson|fraunces)\.woff2|images\/[\w-]+\.(webp|svg|png))$/.test(
+			/^(garden-scene\.js|site\.css|fonts\/(atkinson|fraunces)\.woff2|images\/[\w-]+\.(webp|svg|png))$/.test(
 				path.slice(assets.length),
 			);
 		const allowed = school
@@ -194,6 +202,11 @@ for (const [port, upstream] of [
 						if (school)
 							body = body
 								.replaceAll(origin + assets + "site.css", assets + "site.css")
+								.replaceAll(
+									origin + assets + "garden-scene.js",
+									assets + "garden-scene.js",
+								)
+								.replaceAll(origin + assets + "images/", assets + "images/")
 								.replaceAll(
 									origin + "/wp-admin/admin-ajax.php",
 									"/sample-visit",

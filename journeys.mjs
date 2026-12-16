@@ -14,7 +14,7 @@ try {
 		p.on("pageerror", (e) => errors.push(e.message));
 		await p.goto(url + "#" + id);
 		await p.waitForTimeout(500);
-		const act = p.locator("#" + id + " .action");
+		const act = p.locator("#work .action");
 		for (const mode of ["cold", "warm"]) {
 			const y = await p.evaluate(() => scrollY);
 			for (const direction of ["in", "out"]) {
@@ -52,7 +52,8 @@ try {
 							if (sequence.at(-1) !== phase) sequence.push(phase);
 							if (d.querySelector(".bar")) throw new Error("Premature dock");
 						}
-						clips.add(getComputedStyle(a).transform);
+						const proxy = d.querySelector(".crossing");
+						if (proxy) clips.add(getComputedStyle(proxy).transform);
 					}
 					times.sort((a, b) => a - b);
 					return {
@@ -76,7 +77,13 @@ try {
 				} else {
 					await p.waitForSelector("dialog", { state: "detached" });
 					assert.ok(Math.abs(y - (await p.evaluate(() => scrollY))) < 3);
-					assert.equal(new URL(p.url()).hash, "#" + id);
+					assert.equal(new URL(p.url()).hash, "#work");
+					assert.equal(
+						await p
+							.locator(".folioVisual[aria-hidden=false]")
+							.getAttribute("data-id"),
+						id,
+					);
 				}
 				results.push({ id, mode, direction, ...frames });
 			}
@@ -87,12 +94,12 @@ try {
 		await p.waitForSelector("dialog[data-state=open]");
 		await p.frames()[1].locator("body").press("Escape");
 		await p.waitForSelector("dialog", { state: "detached" });
-		assert.equal(p.url(), url + "work/" + id + "#" + id);
+		assert.equal(p.url(), url + "work/" + id);
 		console.log(id, "cold warm case and frame escape", errors);
 		assert.equal(errors.length, 0);
 		await p.close();
 	}
-	writeFileSync("review/journeys.json", JSON.stringify(results, null, 2));
+	writeFileSync("review/night-journeys.json", JSON.stringify(results, null, 2));
 	console.table(results);
 } finally {
 	await browser.close();

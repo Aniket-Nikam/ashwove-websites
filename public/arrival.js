@@ -14,6 +14,7 @@
 		4313: ".lift img",
 		4312: ".mirror .lens",
 		4314: ".paper-theatre",
+		4315: ".paper-theatre",
 	}[location.port];
 	const send = (type, rect) => parent.postMessage({ type, rect }, origin);
 	addEventListener("keydown", (event) => {
@@ -30,7 +31,7 @@
 		const anchor = document.querySelector(target);
 		if (location.pathname !== "/" || !anchor) return;
 		try {
-			if (location.port === "4314" && !anchor.dataset.ready)
+			if (target === ".paper-theatre" && !anchor.dataset.ready)
 				await new Promise((resolve) =>
 					document.addEventListener("gardenready", resolve, { once: true }),
 				);
