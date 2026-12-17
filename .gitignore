@@ -4,3 +4,6 @@ review/
 .env*
 *.log
 *.sqlite*
+.wrangler/
+.dev.vars*
+candidate/

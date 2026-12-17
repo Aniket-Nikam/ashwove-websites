@@ -64,22 +64,25 @@ export function Business({ kept, set }: Props) {
 		try {
 			if (attempt.current.key !== key)
 				attempt.current = { key, requestId: crypto.randomUUID() };
-			const response = await fetch("/", {
-				method: "POST",
-				headers: { "Content-Type": "application/json" },
-				credentials: "omit",
-				redirect: "error",
-				signal: AbortSignal.timeout(12000),
-				body: JSON.stringify({
-					data,
-					id,
-					extras,
-					support,
-					kept,
-					requestId: attempt.current.requestId,
-					website2: trap.current?.value || "",
-				}),
-			});
+			const response = await fetch(
+				import.meta.env.VITE_SITE_ORIGIN ? "/api/enquiry" : "/",
+				{
+					method: "POST",
+					headers: { "Content-Type": "application/json" },
+					credentials: "same-origin",
+					redirect: "error",
+					signal: AbortSignal.timeout(12000),
+					body: JSON.stringify({
+						data,
+						id,
+						extras,
+						support,
+						kept,
+						requestId: attempt.current.requestId,
+						website2: trap.current?.value || "",
+					}),
+				},
+			);
 			if (response.status === 422 || response.status === 429) {
 				setResult({
 					key,
@@ -585,10 +588,13 @@ export function Business({ kept, set }: Props) {
 								</details>
 							</div>
 							<p className="delivery">
-								Ashwove uses your details to assess the project and reply.
-								Enquiries are stored privately for 30 days.{" "}
-								{location.hostname === "127.0.0.1" &&
-									"Local test only. Use fictional details. "}
+								Ashwove uses your details to assess the project and reply.{" "}
+								{import.meta.env.VITE_SITE_ORIGIN &&
+									import.meta.env.VITE_PUBLIC_LAUNCH !== "yes" &&
+									"Private preview. Use fictional details only. "}
+								{import.meta.env.VITE_SITE_ORIGIN
+									? "Cloudflare stores the brief for 30 days and processes network details to limit spam. A separate copy goes to Google Mail. Ask us to access or delete your details at ashwovestudio@gmail.com. "
+									: "Local test only. Use fictional details. Records expire after 30 days. "}
 								<a
 									download="Ashwove-brief.txt"
 									href={

@@ -6,6 +6,7 @@ function Plate({ p, study }: { p: Project; study: boolean }) {
 	const [broken, fail] = useState(false);
 	const i = projects.indexOf(p);
 	const Title = study ? "h1" : "h3";
+	const loading = study ? "eager" : "lazy";
 	return (
 		<article
 			className={"plate " + p.id}
@@ -32,7 +33,12 @@ function Plate({ p, study }: { p: Project; study: boolean }) {
 				{i === 0 && (
 					<div className="sleeves" aria-hidden="true">
 						{[2, 1, 0].map((n) => (
-							<img key={n} src={"/art/f/print" + n + ".webp"} alt="" />
+							<img
+								key={n}
+								loading={loading}
+								src={"/art/f/print" + n + ".webp"}
+								alt=""
+							/>
 						))}
 					</div>
 				)}
@@ -41,23 +47,34 @@ function Plate({ p, study }: { p: Project; study: boolean }) {
 						<i />
 						<i />
 						<Star points={16} />
-						<img alt="" src="/art/v/15491629.webp" />
+						<img alt="" loading={loading} src="/art/v/15491629.webp" />
 					</div>
 				)}
 				<div className="anchorArt" data-id={p.id} aria-hidden="false">
 					<img
 						className="source"
+						loading={loading}
 						src={"/art/" + p.art + ".webp"}
 						alt={p.alt}
 						onError={() => fail(true)}
 						onLoad={() => fail(false)}
 					/>
 					{i === 2 && (
-						<img alt="" className="bird" src="/art/l/paper-bird.webp" />
+						<img
+							alt=""
+							loading={loading}
+							className="bird"
+							src="/art/l/paper-bird.webp"
+						/>
 					)}
 				</div>
 				{i === 2 && (
-					<img className="boat" src="/art/l/paper-boat.webp" alt="" />
+					<img
+						loading={loading}
+						className="boat"
+						src="/art/l/paper-boat.webp"
+						alt=""
+					/>
 				)}
 			</div>
 			<div className="story">

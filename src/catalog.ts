@@ -79,7 +79,7 @@ export const care = {
 	name: "Optional Care",
 	price: 59,
 	terms:
-		"One site. Up to 30 minutes total per month for agreed checks and minor edits. Frequency and scope must fit the signed allowance. Compatible, backed-up updates only by agreement within that time. No rollover, emergency cover, new pages or integrations.",
+		"One site, month to month. Up to 30 minutes total per month for one scheduled functional check and minor approved edits. Compatible, backed-up updates only by agreement within that time. No rollover, emergency cover, new pages or integrations.",
 };
 export const terms = [
 	"A page is one designed public URL. We inventory existing paths and preserve access to remaining content. Templates, content entry, migration, languages, extra pages, copywriting and branding need separate scope.",
