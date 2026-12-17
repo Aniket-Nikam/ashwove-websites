@@ -164,6 +164,29 @@ function Portal({ p, done }: { p: Project; done: () => void }) {
 		addEventListener("resize", () => active?.finish(), {
 			signal: abort.signal,
 		});
+		// Move the selected scene from the first paint, even on a cold CMS load.
+		const scene = source.querySelector<HTMLElement>(".scene");
+		const lift =
+			!reduced.matches && scene?.animate
+				? scene.animate(
+						[
+							{ scale: "1" },
+							{ scale: "1.065", offset: 0.48 },
+							{ scale: "1.095" },
+						],
+						{
+							duration: 3200,
+							easing: "cubic-bezier(.18,.58,.33,1)",
+							fill: "forwards",
+						},
+					)
+				: null;
+		abort.signal.addEventListener("abort", () => lift?.cancel(), {
+			once: true,
+		});
+		reduced.addEventListener("change", () => lift?.cancel(), {
+			signal: abort.signal,
+		});
 		const timeout = setTimeout(fail, 8500);
 		function fail() {
 			if (!dead && !closing && !opened) {
@@ -196,15 +219,13 @@ function Portal({ p, done }: { p: Project; done: () => void }) {
 				if (!frame || !source) return;
 				show(true);
 				active = choreograph(frame, source, i, landmark, reverse);
+				lift?.pause();
 				// Release the destination copy once its full area has cleared the mirror crop.
-				if (!reverse && i !== 2) {
+				if (!reverse) {
 					const reveal = () => {
 						if (dead || closing || key !== generation || !active?.playing())
 							return;
-						const progress = frame
-							.getAnimations()[0]
-							?.effect?.getComputedTiming().progress;
-						if (progress != null && progress > 0.82)
+						if (active.isLive())
 							child?.contentWindow?.postMessage(
 								{ type: "ash-chrome", copy: true },
 								new URL(url).origin,
@@ -218,6 +239,7 @@ function Portal({ p, done }: { p: Project; done: () => void }) {
 			} catch {
 				if (key === generation && !dead) swap();
 			} finally {
+				lift?.cancel();
 				if (key === generation) active?.clear();
 			}
 		}
@@ -225,6 +247,7 @@ function Portal({ p, done }: { p: Project; done: () => void }) {
 			if (!ok || !loaded || dead || closing || opened) return;
 			opened = true;
 			clearTimeout(timeout);
+			if (reduced.matches) lift?.cancel();
 			status("entering");
 			await play(false);
 			if (frame && !closing && !dead) {
@@ -399,7 +422,8 @@ function Portal({ p, done }: { p: Project; done: () => void }) {
 							<img src="/night/retain.svg" alt="" />
 						</span>
 						<span className="label">
-							Back to Ashwove<small>Demo · Use fictional details</small>
+							<span>Back to</span>{" "}
+							<img className="returnWord" src="/night/word.svg" alt="Ashwove" />
 						</span>
 						<svg
 							width="26"
@@ -418,9 +442,7 @@ function Portal({ p, done }: { p: Project; done: () => void }) {
 			{(state === "loading" || state === "error") && (
 				<div className="waiting">
 					<span role="status">
-						{state === "loading"
-							? "Preparing " + p.name
-							: "Preview unavailable"}
+						{state === "loading" ? "Opening " + p.name : "Preview unavailable"}
 					</span>
 					<button type="button" onClick={() => close.current()}>
 						Cancel

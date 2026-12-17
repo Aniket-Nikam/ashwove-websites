@@ -66,6 +66,32 @@
 				for (const motion of anchor.getAnimations({ subtree: true }))
 					if (motion.animationName === "develop") motion.finish();
 			}
+			// The poster and theatre depict different scenes. Carry the exact
+			// poster through the cut, then lift its paper edge to uncover the stage.
+			let paper;
+			if (project === "little-rill") {
+				const background = anchor.querySelector(".theatre-background");
+				if (background) {
+					paper = new Image();
+					paper.alt = "";
+					paper.src = new URL("garden-desktop.webp", background.src).href;
+					Object.assign(paper.style, {
+						position: "absolute",
+						inset: "0",
+						width: "100%",
+						height: "100%",
+						maxWidth: "none",
+						objectFit: "cover",
+						zIndex: "90",
+						pointerEvents: "none",
+						objectPosition: matchMedia("(max-width:650px)").matches
+							? "72% 50%"
+							: "50% 60%",
+					});
+					await paper.decode();
+					anchor.append(paper);
+				}
+			}
 			const critical = Array.from(document.images).filter((img) => {
 				const b = img.getBoundingClientRect();
 				return (
@@ -87,7 +113,7 @@
 			// The lens rotates about its centre. Its bounding box includes empty corners.
 			function measureArt() {
 				const b = anchor.getBoundingClientRect();
-				if (project !== "vellum") return b;
+				if (project === "little-rill") return b;
 				const width = anchor.offsetWidth,
 					height = anchor.offsetHeight;
 				return {
@@ -106,9 +132,44 @@
 			chrome.textContent =
 				"header,nav{visibility:hidden!important} *,*::after,*::before{animation-play-state:paused!important}";
 			const copy = document.createElement("style");
+			const surrounds =
+				".unbox .hero>h1,.unbox .hero>.base,.package .lid,.cover>.headline,.cover>.rack,.cover>.down,.cover>.art>.object,.hero-copy,.paper-theatre .actor-play-bank,.paper-theatre .actor-bird-one";
 			copy.textContent =
-				".unbox .hero>h1,.unbox .hero>.base,.cover>.headline,.cover>.rack,.cover>.down,.cover>.art>.object{visibility:hidden!important}";
-			document.head.append(chrome, copy);
+				surrounds + "{opacity:0!important;pointer-events:none!important}";
+			const ease = document.createElement("style");
+			ease.textContent =
+				"@media(prefers-reduced-motion:no-preference){" +
+				surrounds +
+				"{transition:opacity 235ms ease-out!important}}";
+			document.head.append(chrome, copy, ease);
+			let sheet;
+			const folded =
+				"polygon(0% -30%,100% -30%,100% -25%,80% -18%,55% -8%,34% -12%,20% -9%,0% -2%)";
+			const flat =
+				"polygon(0% -30%,100% -30%,100% 102%,80% 109%,55% 119%,34% 115%,20% 118%,0% 125%)";
+			function turnPaper(open, instant) {
+				if (!paper) return;
+				paper.style.objectPosition = matchMedia("(max-width:650px)").matches
+					? "72% 50%"
+					: "50% 60%";
+				sheet?.cancel();
+				if (
+					instant ||
+					!paper.animate ||
+					matchMedia("(prefers-reduced-motion: reduce)").matches
+				) {
+					paper.style.visibility = open ? "hidden" : "visible";
+					return;
+				}
+				paper.style.visibility = "visible";
+				sheet = paper.animate([{ clipPath: flat }, { clipPath: folded }], {
+					duration: open ? 435 : 415,
+					easing: "cubic-bezier(.35,.09,.57,1)",
+					fill: "both",
+					direction: open ? "normal" : "reverse",
+				});
+			}
+
 			addEventListener("message", (event) => {
 				if (
 					event.source === parent &&
@@ -117,6 +178,8 @@
 				) {
 					chrome.disabled = event.data.show === true;
 					copy.disabled = chrome.disabled || event.data.copy === true;
+					ease.disabled = chrome.disabled;
+					turnPaper(copy.disabled, chrome.disabled);
 				}
 			});
 			send("ash-ready", [x, y, width, height]);

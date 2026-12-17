@@ -13,7 +13,7 @@ try {
 			width,
 			height: { 1440: 900, 1024: 768, 768: 1024 }[width] || 844,
 		};
-		const path = "review/rc-" + width + "-";
+		const path = "review/final-" + width + "-";
 		const p = await browser.newPage({
 			viewport: size,
 			...(movie ? { recordVideo: { dir: "review", size } } : {}),
@@ -82,7 +82,11 @@ try {
 		};
 		const center = async (id) => {
 			const h = await one("#" + id).evaluate((el) => el.offsetHeight);
-			await go("#" + id, 1500, Math.max(-110, (h - size.height) / 2 - 32));
+			await go(
+				"#" + id,
+				1500,
+				width < 741 ? -44 : Math.max(-110, (h - size.height) / 2 - 32),
+			);
 		};
 		const form = async () => {
 			await go("#start");
@@ -159,10 +163,11 @@ try {
 			assert.ok((await download(".save a")).includes("Systems"));
 			await inspect("keep");
 			if (!movie) {
-				await go("#roots", 1, Math.round(size.height * 0.5));
+				await go("#work", 1, -Math.round(size.height * 0.34));
 				await shot("bridge");
 			}
 			await go("#work", 1380);
+			await inspect("catalogue");
 			for (const id of ids) {
 				await center(id);
 				await inspect(id);
@@ -284,7 +289,9 @@ try {
 				if (!cases && !movie) {
 					await pose(0.33);
 					await shot(id + "-enter");
-					await pose(0.72);
+					await pose(i === 2 ? 0.515 : 0.57);
+					await shot(id + "-register");
+					await pose(0.68);
 					await shot(id + "-arrival");
 					await pose(null);
 				}
@@ -311,8 +318,10 @@ try {
 				}
 				await control.click({ delay: 145 });
 				if (!cases && !movie) {
-					await pose(0.32);
+					await pose(0.34);
 					await shot(id + "-leave");
+					await pose(i === 2 ? 0.49 : 0.44);
+					await shot(id + "-release");
 					await pose(0.7);
 					await shot(id + "-return");
 					await pose(null);

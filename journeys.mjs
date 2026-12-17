@@ -49,6 +49,17 @@ try {
 								Number(visible) > 0.5
 									? "visible"
 									: "hidden";
+							const travelling = d.querySelector(".crossing");
+							if (travelling) {
+								const coverage =
+									Number(getComputedStyle(travelling).opacity) +
+									Number(visible);
+								if (
+									coverage !== 1 ||
+									(Number(visible) !== 0 && Number(visible) !== 1)
+								)
+									throw new Error("Duplicate or missing artwork owner");
+							}
 							if (sequence.at(-1) !== phase) sequence.push(phase);
 							if (d.querySelector(".bar")) throw new Error("Premature dock");
 						}

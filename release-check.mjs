@@ -103,7 +103,7 @@ try {
 		assert.equal(page.url(), path);
 		assert.equal(await page.locator(".action:focus").count(), 1);
 		assert.equal(
-			await page.locator(".flight,.crossing,.viewing,iframe").count(),
+			await page.locator(".flight,.crossing,.daylight,.viewing,iframe").count(),
 			0,
 		);
 		console.log(

@@ -128,8 +128,12 @@ function App() {
 		const bloom = garden?.querySelector<HTMLElement>(".sun");
 		const branches = document.querySelector(".branches");
 		const tracks = document.querySelectorAll<HTMLElement>(
-			".plate,#studio,footer",
+			".plate,#studio,#fees,#start,#roots,footer",
 		);
+		const smooth = (x: number) => {
+			const v = Math.min(1, Math.max(0, x));
+			return v * v * (3 - 2 * v);
+		};
 		let raf = 0;
 		function draw() {
 			raf = 0;
@@ -153,15 +157,23 @@ function App() {
 			for (const piece of tracks) {
 				const b = piece.getBoundingClientRect();
 				const t = (height - b.top) / (height + b.height);
-				if (t < -0.1 || t > 1.1) continue;
+				// Stage motion at the outer edges. Reading and interaction stay still in the centre.
+				const entry = smooth((height - b.top) / (0.48 * height));
+				const exit = smooth(b.bottom / (0.33 * height));
+				const settled = reduce.matches ? 1 : Math.min(entry, exit);
+				piece.style.setProperty("--edge", String(1 - settled));
 				piece.style.setProperty(
 					"--traverse",
-					String(reduce.matches ? 0 : Math.max(-1, Math.min(1, (t - 0.5) * 2))),
+					String(
+						reduce.matches
+							? 0
+							: smooth((t - 0.61) / 0.37) - smooth((0.4 - t) / 0.38),
+					),
 				);
 				if (piece.id === "studio")
 					piece.style.setProperty(
 						"--growth",
-						String(reduce.matches ? 1 : Math.min(1, Math.max(0, t * 1.9))),
+						String(reduce.matches ? 1 : smooth((t - 0.12) / 0.39)),
 					);
 			}
 			if (garden) {

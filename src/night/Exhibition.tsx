@@ -92,6 +92,9 @@ function Plate({ p, study }: { p: Project; study: boolean }) {
 					</a>
 				</div>
 				{study && (
+					<small className="demoNote">Demo · Use fictional details</small>
+				)}
+				{study && (
 					<a className="caseReturn" href={"/#" + p.id}>
 						← Selected work
 					</a>
@@ -110,7 +113,7 @@ export function Exhibition({ study }: { study?: Project }) {
 			{!study && (
 				<div className="catalogue">
 					<h2>Selected work</h2>
-					<span>Three studio concepts</span>
+					<span>Three demos · Use fictional details</span>
 				</div>
 			)}
 			{(study ? [study] : projects).map((p) => (

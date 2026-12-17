@@ -56,7 +56,7 @@ try {
 			);
 			console.log("visit", await frame.locator("h1").first().innerText());
 		}
-		await p.getByText("Back to Ashwove").click();
+		await p.getByRole("button",{name:"Back to Ashwove"}).click();
 		await p.waitForSelector("dialog", { state: "detached" });
 		assert.equal(new URL(p.url()).hash, "#" + id);
 		assert.equal(
@@ -68,7 +68,7 @@ try {
 	for (let i = 0; i < 4; i++) {
 		await p.locator("#frequency .action").click();
 		await p.waitForSelector("dialog[data-state=open]");
-		await p.getByText("Back to Ashwove").click();
+		await p.getByRole("button",{name:"Back to Ashwove"}).click();
 		await p.waitForSelector("dialog", { state: "detached" });
 		await cdp.send("HeapProfiler.collectGarbage");
 		console.log((await cdp.send("Runtime.getHeapUsage")).usedSize);

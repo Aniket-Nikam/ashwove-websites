@@ -1,6 +1,9 @@
 import { browser } from "./browser.mjs";
 import assert from "node:assert/strict";
-const p = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+const viewport = process.argv.includes("--phone")
+	? { width: 390, height: 844 }
+	: { width: 1440, height: 900 };
+const p = await browser.newPage({ viewport });
 p.setDefaultTimeout(14000);
 const base = "http://127.0.0.1:4320/";
 const errors = [];
@@ -9,7 +12,10 @@ const wait = (ms) => p.waitForTimeout(ms);
 const opened = () => p.waitForSelector("[data-state=open]");
 const closed = async () => {
 	await p.waitForSelector("dialog", { state: "detached" });
-	assert.equal(await p.locator(".flight,.crossing,iframe,.viewing").count(), 0);
+	assert.equal(
+		await p.locator(".flight,.crossing,.daylight,iframe,.viewing").count(),
+		0,
+	);
 };
 let active = 0;
 const enter = () => p.locator(".action").nth(active).click();
@@ -46,7 +52,7 @@ try {
 					samples.filter((v) => v > 50).length,
 				];
 			});
-		console.log("scroll count median p95 max >50", await measure());
+		console.log(viewport, "scroll count median p95 max >50", await measure());
 		await p.evaluate(() =>
 			scrollTo({
 				top: document.querySelector("#work").offsetTop,
@@ -124,14 +130,25 @@ try {
 		await p.waitForSelector("[data-state=entering]");
 		await p.keyboard.press("Escape");
 		await closed();
+		// Hold readiness until cancellation so a warm cache cannot win the race.
+		let release;
+		const pending = new Promise((resolve) => {
+			release = resolve;
+		});
+		await p.route("**/ready/0*", async (route) => {
+			await pending;
+			await route.abort().catch(() => {});
+		});
 		await enter();
 		await p.locator(".waiting button").click();
+		release();
+		await p.unroute("**/ready/0*");
 		await closed();
 		console.log("interrupted and cancelled pass");
 		await p.route("**/ready/0*", (r) => r.abort());
 		await enter();
 		await p.waitForSelector("[data-state=error]");
-		await p.screenshot({ path: "review/rc-1440-failure.png" });
+		await p.screenshot({ path: "review/final-1440-failure.png" });
 		await p.unroute("**/ready/0*");
 		await p.locator(".failure button").click();
 		await opened();
