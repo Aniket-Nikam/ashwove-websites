@@ -1191,8 +1191,8 @@ footer.harvest .signoff a {
 .garden {
 	--unit: clamp(8px, 0.72vw, 14px);
 	--group: calc(var(--unit) * 3);
-	--chapter: clamp(104px, 10.5vw, 198px);
-	--pause: clamp(78px, 8vw, 166px);
+	--chapter: clamp(98px, 9.25vw, 176px);
+	--pause: clamp(62px, 6vw, 124px);
 }
 .garden main {
 	background: linear-gradient(
@@ -1304,7 +1304,7 @@ footer.harvest .signoff a {
 @media (max-width: 740px) {
 	.garden {
 		--chapter: clamp(96px, 22vw, 130px);
-		--pause: clamp(88px, 13svh, 126px);
+		--pause: clamp(68px, 10svh, 96px);
 	}
 	.garden .catalogue {
 		flex-direction: column-reverse;

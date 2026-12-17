@@ -1,22 +1,10 @@
-.garden .save a {
-	border: 0;
-}
 .garden
-	:is(
-		header a,
-		.save a,
-		.story a,
-		.advance button,
-		.advance a,
-		.forward,
-		.toWork
-	) {
+	:is(header a, .story a, .advance button, .advance a, .forward, .toWork) {
 	transition:
 		color 0.2s,
 		translate 0.25s;
 }
-.garden
-	:is(.save a, .story a, .advance button, .advance a, .forward, .toWork):hover {
+.garden :is(.story a, .advance button, .advance a, .forward, .toWork):hover {
 	color: #fff;
 	translate: 3px 0;
 	text-decoration: none;

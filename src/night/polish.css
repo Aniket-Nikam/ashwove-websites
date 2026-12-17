@@ -1,0 +1,168 @@
+@media (min-width: 961px) {
+	.garden .title h1 {
+		font-size: min(21.6vw, 35.7svh);
+	}
+	.garden .sun {
+		width: min(64.9vw, 99.6svh);
+	}
+	.garden .moon {
+		width: min(58.3vw, 86svh);
+	}
+	.garden .roots h2 {
+		font-size: min(7.7vw, 16svh);
+	}
+	.garden .specimens button {
+		font-size: clamp(32px, 3.2vw, 75px);
+	}
+	.garden .frequency .scene {
+		width: 35.7vw;
+		height: 29.14vw;
+	}
+	.garden .frequency :is(h1, h3) {
+		font-size: 9vw;
+	}
+	.garden .vellum .scene {
+		width: 29.1vw;
+		height: 36.66vw;
+	}
+	.garden .vellum :is(h1, h3) {
+		font-size: 10.1vw;
+	}
+	.garden .little-rill .scene {
+		width: 62vw;
+		height: 34.8vw;
+	}
+	.garden .little-rill :is(h1, h3) {
+		font-size: 11.75vw;
+	}
+	.garden :is(#studio, #fees) {
+		padding-inline: 8.8vw;
+	}
+	.garden #start {
+		padding-inline: 11vw;
+	}
+	.garden :is(#studio, #fees, #start, .harvest) h2 {
+		font-size: 7.14vw;
+	}
+	.garden .offers button :is(strong, span) {
+		font-size: 2.35vw;
+	}
+}
+@media (max-width: 740px) {
+	.garden .title h1 {
+		font-size: 23.6vw;
+	}
+	.garden :is(#studio, #fees, #start) h2 {
+		font-size: clamp(42px, 12vw, 76px);
+	}
+}
+.garden .delivery a {
+	color: var(--gold);
+	text-decoration: underline;
+	text-underline-offset: 0.25em;
+	white-space: nowrap;
+}
+.garden .receipt {
+	overflow-wrap: anywhere;
+	color: var(--gold);
+	text-align: right;
+}
+.garden .advance button:disabled {
+	cursor: default;
+}
+.garden .summary [hidden] {
+	display: none;
+}
+.garden .editors {
+	overflow-wrap: anywhere;
+}
+@media (prefers-reduced-motion: no-preference) {
+	.garden #studio .specimen {
+		transition:
+			rotate 0.65s cubic-bezier(0.2, 0.7, 0.2, 1),
+			filter 0.5s;
+		transform-origin: 50% 85%;
+	}
+	.garden #studio:has(details:focus-within) .specimen {
+		rotate: 2deg;
+		filter: brightness(1.2);
+	}
+	.garden #studio details[open] p,
+	.garden .scope h3,
+	.garden .briefing form {
+		animation: unfurl 0.38s cubic-bezier(0.16, 0.78, 0.28, 1);
+	}
+	.garden .harvest .head[data-lit="true"] {
+		translate: -50% calc(-50% + 22px * var(--edge, 0));
+		rotate: calc(-25deg - 12deg * var(--edge, 0));
+	}
+	.garden .harvest .head:nth-child(4) {
+		rotate: calc(85deg + 7deg * var(--edge, 0));
+	}
+	.garden .harvest .head:nth-child(3) {
+		rotate: calc(25deg + 9deg * var(--edge, 0));
+	}
+	.garden #roots .specimens button .star {
+		transition:
+			rotate 0.55s,
+			color 0.4s;
+	}
+	.garden #roots button[aria-pressed="true"] .star {
+		rotate: 28deg;
+		color: var(--gold);
+	}
+	.garden .offers button[aria-pressed="true"] .star {
+		rotate: 22deg;
+	}
+	.garden .offers button .star {
+		transition: rotate 0.5s;
+	}
+	@keyframes unfurl {
+		from {
+			opacity: 0.65;
+			translate: 0 9px;
+		}
+	}
+}
+
+@media (min-width: 741px) {
+	.garden #roots {
+		padding-bottom: clamp(84px, 6.8vw, 140px);
+	}
+	.garden #roots .toWork {
+		bottom: var(--group);
+	}
+	.garden #roots + #work {
+		padding-top: calc(var(--chapter) * 0.7);
+	}
+}
+.garden #start .advance {
+	position: relative;
+	background: none;
+	padding-bottom: 1rem;
+}
+.garden #start .advance:after {
+	display: none;
+}
+.garden .receipt {
+	margin: 0;
+	scroll-margin: 110px 0 40px;
+}
+.garden .receipt:not(:empty) {
+	padding-block: 1em;
+}
+.garden .summary .delivery {
+	margin: 0;
+	line-height: 1.5;
+}
+@media (prefers-reduced-motion: no-preference) {
+	.garden .plate .sleeves img:first-child {
+		translate: 0 calc(-2vw * var(--traverse, 0));
+	}
+	.garden .plate .glints {
+		translate: 0 calc(-1.5vw * var(--traverse, 0));
+	}
+	.garden .plate .boat {
+		translate: calc(2vw * var(--traverse, 0)) 0;
+	}
+}

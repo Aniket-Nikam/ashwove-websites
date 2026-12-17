@@ -1,7 +1,7 @@
 import { browser } from "./browser.mjs";
 import { rename, readFile } from "node:fs/promises";
 import assert from "node:assert/strict";
-const base = "http://127.0.0.1:4320/";
+const base = "http://127.0.0.1:4330/";
 const widths = process.argv.slice(3).map(Number);
 const mode = process.argv[2];
 const movie = mode.startsWith("film");
@@ -13,7 +13,7 @@ try {
 			width,
 			height: { 1440: 900, 1024: 768, 768: 1024 }[width] || 844,
 		};
-		const path = "review/final-" + width + "-";
+		const path = "review/freeze-" + width + "-";
 		const p = await browser.newPage({
 			viewport: size,
 			...(movie ? { recordVideo: { dir: "review", size } } : {}),
@@ -92,7 +92,7 @@ try {
 			await go("#start");
 			if (!movie) {
 				await one(".forward").click();
-				assert.equal(await p.locator("form :invalid").count(), 1);
+				assert.equal(await p.locator("form :invalid").count(), 2);
 			}
 			await fill("Website address", "example.com");
 			await fill("What should visitors", "Book a first consultation");
@@ -112,6 +112,8 @@ try {
 			await click(".forward");
 			await p.locator("form select").nth(0).selectOption({ index: 3 });
 			await p.locator("form select").nth(1).selectOption({ index: 2 });
+			await fill("Business name", "Sample Studio");
+			await fill("Country", "Canada");
 			await fill("Your name", "Sample Owner");
 			await fill("Contact email", "sample@example.com");
 			await inspect("brief3");
@@ -143,7 +145,7 @@ try {
 				"14 days",
 				"$999",
 				"$59/month",
-				"No enquiry sent",
+				"This copy does not confirm delivery.",
 			])
 				assert.ok(draft.includes(t), t);
 			await pause();
@@ -160,7 +162,10 @@ try {
 			await go("#roots", 1950);
 			await shot("discovery");
 			for (const i of [1, 2]) await click(".specimens button", i);
-			assert.ok((await download(".save a")).includes("Systems"));
+			assert.equal(
+				await p.locator("#roots [download], #roots .save").count(),
+				0,
+			);
 			await inspect("keep");
 			if (!movie) {
 				await go("#work", 1, -Math.round(size.height * 0.34));

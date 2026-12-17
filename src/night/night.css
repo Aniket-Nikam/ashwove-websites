@@ -84,8 +84,7 @@ header button span {
 .garden .title h1 {
 	text-shadow: 0 2px 8px #0c1252a1;
 }
-.garden .specimens button small,
-.garden .save > span {
+.garden .specimens button small {
 	font-size: clamp(16px, 1.25vw, 22px);
 }
 .specimens button[aria-pressed="true"] span {
@@ -94,12 +93,7 @@ header button span {
 .specimens small {
 	color: #fffaeb;
 }
-.specimens .save {
-	flex-wrap: wrap;
-}
-.save a {
-	gap: 0.45em;
-}
+
 .specimens .star {
 	transition-duration: 0.33s;
 }
@@ -617,13 +611,7 @@ iframe {
 	.garden .specimens button small {
 		font-size: 15px;
 	}
-	.roots .save {
-		margin: 10px 0;
-		gap: 4px 12px;
-	}
-	.specimens .save > span {
-		font-size: 14px;
-	}
+
 	.garden .collection {
 		padding: 88px 6vw 44px;
 		gap: 3.5svh;

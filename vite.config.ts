@@ -21,8 +21,8 @@ export default defineConfig(({ mode }) => {
 	return {
 		server: {
 			proxy: {
-				"/art": "http://127.0.0.1:4320",
-				"/ready": "http://127.0.0.1:4320",
+				"/art": "http://127.0.0.1:4330",
+				"/ready": "http://127.0.0.1:4330",
 			},
 		},
 		plugins: [

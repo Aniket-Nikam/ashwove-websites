@@ -8,6 +8,7 @@ import "../../studies/duet/garden.css";
 import "./night.css";
 import "./flow.css";
 import "./finish.css";
+import "./polish.css";
 import { Exhibition } from "./Exhibition";
 import { Logo } from "./Logo";
 import { Garden } from "./Garden";
@@ -70,7 +71,7 @@ function Header({ study }: { study?: Project }) {
 				))}
 			</nav>
 			<a className="brief" href={home + "#start"} onClick={() => toggle(false)}>
-				Start a project <span>↗</span>
+				Contact us <span>↗</span>
 			</a>
 		</header>
 	);
@@ -114,6 +115,13 @@ function Portfolio({ study }: { study?: Project }) {
 }
 function App() {
 	const study = getStudy();
+	useLayoutEffect(() => {
+		if (!study) return;
+		document.title = study.name + " — Ashwove Studio";
+		document
+			.querySelector('meta[name="description"]')
+			?.setAttribute("content", study.intro);
+	}, [study]);
 	const [kept, set] = useState<number[]>(() => history.state?.kept ?? [0]);
 	useLayoutEffect(() => {
 		history.replaceState({ ...history.state, kept }, "");
@@ -139,6 +147,15 @@ function App() {
 			raf = 0;
 			let current = "top";
 			const height = innerHeight;
+			// Read geometry together before changing inherited properties or navigation state.
+			const workTop = work.getBoundingClientRect().top;
+			const rootTop = garden ? all[1].getBoundingClientRect().top : 0;
+			const branch = branches?.getBoundingClientRect();
+			const bounds = Array.from(tracks, (piece) => ({
+				piece,
+				b: piece.getBoundingClientRect(),
+			}));
+			const away = scrollY > 85;
 			for (const s of all)
 				if (s.getBoundingClientRect().top < height * 0.4) current = s.id;
 			for (const a of document.querySelectorAll("header a")) {
@@ -146,16 +163,12 @@ function App() {
 					a.setAttribute("aria-current", "location");
 				else a.removeAttribute("aria-current");
 			}
-			const depth = (s: Element) => {
-				const f = Math.max(
-					0,
-					Math.min(1, 1 - s.getBoundingClientRect().top / height),
-				);
+			const depth = (top: number) => {
+				const f = Math.max(0, Math.min(1, 1 - top / height));
 				return String(reduce.matches ? Math.round(f) : f);
 			};
-			const q = depth(work);
-			for (const piece of tracks) {
-				const b = piece.getBoundingClientRect();
+			const q = depth(workTop);
+			for (const { piece, b } of bounds) {
 				const t = (height - b.top) / (height + b.height);
 				// Stage motion at the outer edges. Reading and interaction stay still in the centre.
 				const entry = smooth((height - b.top) / (0.48 * height));
@@ -177,18 +190,14 @@ function App() {
 					);
 			}
 			if (garden) {
-				const p = depth(all[1]);
-				if (bloom && branches && innerWidth > 740) {
-					const branch = branches.getBoundingClientRect();
+				const p = depth(rootTop);
+				if (bloom && branch && innerWidth > 740) {
 					const progress = Number(p);
 					const ease = progress * progress * (3 - 2 * progress);
 					const drop = 1 - (1 - progress) ** 3;
-					const destination =
-						branch.bottom - all[1].getBoundingClientRect().top;
+					const destination = branch.bottom - rootTop;
 					const x = (branch.left - innerWidth * 0.81) * ease;
-					const y =
-						(destination - height * 0.23) * drop +
-						Math.min(0, all[1].getBoundingClientRect().top);
+					const y = (destination - height * 0.23) * drop + Math.min(0, rootTop);
 					bloom.style.transform =
 						"translate(-50%,-50%) translate(" +
 						x +
@@ -209,10 +218,10 @@ function App() {
 				garden.style.setProperty("--p", p);
 				garden.style.setProperty("--q", q);
 				all[0].style.setProperty("--p", p);
-				garden.hidden = work.getBoundingClientRect().top < -height * 0.3;
+				garden.hidden = workTop < -height * 0.3;
 			}
 			work.style.setProperty("--q", q);
-			document.body.classList.toggle("away", scrollY > 85);
+			document.body.classList.toggle("away", away);
 		}
 		const update = () => {
 			if (!raf) raf = requestAnimationFrame(draw);

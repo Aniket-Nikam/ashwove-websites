@@ -4,6 +4,12 @@ import { createReadStream, statSync, readFileSync } from "node:fs";
 import { extname, resolve, join } from "node:path";
 import { homedir } from "node:os";
 import { spawn } from "node:child_process";
+import { openInbox, receive } from "./inbox.mjs";
+const adaptersOnly = process.argv.includes("--adapters-only");
+const submit =
+	adaptersOnly || process.argv.includes("--night-rill")
+		? null
+		: receive(openInbox(), "http://127.0.0.1:4330");
 const arrival = () =>
 	"<script>" + readFileSync("public/arrival.js", "utf8") + "</script>";
 const f =
@@ -43,13 +49,16 @@ const mime = {
 };
 for (const [port, root] of rillOnly
 	? []
-	: [[4320, "dist"], ...(shellOnly ? [] : [[4312, v]])]) {
+	: [
+			...(adaptersOnly ? [] : [[4330, "dist"]]),
+			...(shellOnly ? [] : [[4312, v]]),
+		]) {
 	createServer(async (req, res) => {
 		const path = req.url.split("?")[0];
 		res.setHeader("X-Content-Type-Options", "nosniff");
 		res.setHeader("X-Robots-Tag", "noindex");
 		res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
-		if (port === 4320) {
+		if (port === 4330) {
 			res.setHeader(
 				"Permissions-Policy",
 				"camera=(), microphone=(), geolocation=()",
@@ -59,15 +68,18 @@ for (const [port, root] of rillOnly
 				"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-src http://127.0.0.1:4313 http://127.0.0.1:4312 http://127.0.0.1:4315; frame-ancestors 'none'; object-src 'none'; base-uri 'none'; form-action 'none'",
 			);
 		}
+		if (port === 4330 && path === "/" && req.method === "POST")
+			return submit(req, res);
+		if (!["GET", "HEAD"].includes(req.method)) return res.writeHead(405).end();
 		function fail() {
 			res.writeHead(404, { "Content-Type": "text/html; charset=utf-8" });
 			res.end(
-				port === 4320 ? readFileSync("public/404.html") : "Preview unavailable",
+				port === 4330 ? readFileSync("public/404.html") : "Preview unavailable",
 			);
 		}
 		if (!/^\/[a-zA-Z0-9/_.-]*$/.test(path) || path.includes(".."))
 			return fail();
-		if (port === 4320 && /^\/ready\/[012]$/.test(path)) {
+		if (port === 4330 && /^\/ready\/[012]$/.test(path)) {
 			try {
 				const r = await fetch(
 					"http://127.0.0.1:" + ["4313", "4312", "4314"][+path.at(-1)] + "/",
@@ -82,13 +94,13 @@ for (const [port, root] of rillOnly
 			return;
 		}
 		if (
-			port === 4320 &&
+			port === 4330 &&
 			!extname(path) &&
 			!/^\/(?:work\/(frequency|vellum|little-rill))?$/.test(path)
 		)
 			return fail();
 		const img =
-			port === 4320 && path.match(/^\/art\/([fvl])\/([a-z0-9-]+\.webp)$/);
+			port === 4330 && path.match(/^\/art\/([fvl])\/([a-z0-9-]+\.webp)$/);
 		if (
 			img &&
 			!/^(f\/(f01|print[012])|v\/(13020889|15491629)|l\/(garden-desktop|stories|paper-bird|paper-boat))\.webp$/.test(
@@ -127,7 +139,7 @@ for (const [port, root] of rillOnly
 			.pipe(res);
 	}).listen(port, "127.0.0.1");
 }
-console.log("Review http://127.0.0.1:4320");
+console.log("Review http://127.0.0.1:4330");
 
 // Local document adapters for nested Chromium. Native links, CMS rendering,
 // ordinary scripts, range requests and media remain on the original applications.

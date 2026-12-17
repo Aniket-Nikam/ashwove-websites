@@ -1,5 +1,3 @@
-import { useState } from "react";
-
 function Flower({ name }: { name: string }) {
 	return (
 		<img className={"bloom " + name} src={"/night/" + name + ".webp"} alt="" />
@@ -87,14 +85,6 @@ export function Garden({
 	kept: number[];
 	set: (v: number[]) => void;
 }) {
-	const [saved, save] = useState(false);
-	const brief =
-		"ASHWOVE / Redesign discovery notes\n\nPlease assess what can be preserved from my current website.\n" +
-		roots
-			.filter((_, i) => kept.includes(i))
-			.map(([name, detail]) => name + " — " + detail)
-			.join("\n") +
-		"\n\nTo discuss: current URL, visitor goals, access, dependencies and scope.\nLocal draft only. Nothing sent.";
 	return (
 		<>
 			<div className="habitat" aria-hidden="true">
@@ -151,8 +141,8 @@ export function Garden({
 						we keep?
 					</h2>
 					<p>
-						Select what works today. Your choices carry into your brief. Save a
-						copy on your device anytime.
+						Choose what you’d like to keep. You can change these choices when
+						you contact us.
 					</p>
 				</div>
 				<div className="specimens">
@@ -181,7 +171,6 @@ export function Garden({
 							key={name}
 							aria-pressed={kept.includes(i)}
 							onClick={() => {
-								save(false);
 								set(
 									kept.includes(i) ? kept.filter((n) => i !== n) : [...kept, i],
 								);
@@ -195,21 +184,6 @@ export function Garden({
 							<b>{kept.includes(i) ? "✓" : "+"}</b>
 						</button>
 					))}
-					<div className="save">
-						<a
-							onClick={() => save(true)}
-							download="Ashwove-discovery.txt"
-							href={
-								"data:text/plain;charset=utf-8," + encodeURIComponent(brief)
-							}
-						>
-							Save notes (.txt) <span>↓</span>
-						</a>
-						<span aria-live="polite">
-							{kept.length} selected ·{" "}
-							{saved ? "Download requested" : "In your brief"}
-						</span>
-					</div>
 				</div>
 				<a className="toWork" href="#work">
 					Explore selected work　↘

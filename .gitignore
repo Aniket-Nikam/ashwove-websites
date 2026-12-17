@@ -3,3 +3,4 @@ dist/
 review/
 .env*
 *.log
+*.sqlite*

@@ -4,6 +4,8 @@ import { roots, Star } from "./Garden";
 import { care, calculate, offers, price, terms } from "../catalog";
 const steps = ["Your site", "Requirements", "Timing & contact", "Review"];
 const labels = {
+	business: "Business name",
+	country: "Country",
 	url: "Website address",
 	goal: "What should visitors find easier?",
 	tools: "Existing booking or customer tools",
@@ -42,7 +44,76 @@ export function Business({ kept, set }: Props) {
 	const [extras, pick] = useState<number[]>([]),
 		[data, update] = useState<Partial<Record<Field, string>>>({}),
 		[step, move] = useState(0),
-		[message, say] = useState("");
+		[busy, setBusy] = useState(false),
+		[result, setResult] = useState({ key: "", receipt: "", error: "" });
+	const pending = useRef(false),
+		attempt = useRef({ key: "", requestId: "" }),
+		trap = useRef<HTMLInputElement>(null);
+	const key = JSON.stringify({ data, id, extras, support, kept });
+	const receipt = result.key === key ? result.receipt : "";
+	const error = result.key === key ? result.error : "";
+	const status = useRef<HTMLParagraphElement>(null);
+	useEffect(() => {
+		if (!busy && (receipt || error))
+			status.current?.scrollIntoView({ block: "nearest", behavior: "instant" });
+	}, [busy, receipt, error]);
+	async function send() {
+		if (pending.current || receipt || !validReview()) return;
+		pending.current = true;
+		setBusy(true);
+		try {
+			if (attempt.current.key !== key)
+				attempt.current = { key, requestId: crypto.randomUUID() };
+			const response = await fetch("/", {
+				method: "POST",
+				headers: { "Content-Type": "application/json" },
+				credentials: "omit",
+				redirect: "error",
+				signal: AbortSignal.timeout(12000),
+				body: JSON.stringify({
+					data,
+					id,
+					extras,
+					support,
+					kept,
+					requestId: attempt.current.requestId,
+					website2: trap.current?.value || "",
+				}),
+			});
+			if (response.status === 422 || response.status === 429) {
+				setResult({
+					key,
+					receipt: "",
+					error:
+						response.status === 429
+							? "Too many attempts. Please retry in ten minutes."
+							: "Check your website, email and required fields, then retry.",
+				});
+				return;
+			}
+			if (response.status !== 201) throw Error();
+			const reply = await response.json();
+			if (
+				reply.accepted !== true ||
+				typeof reply.receipt !== "string" ||
+				!/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(
+					reply.receipt,
+				)
+			)
+				throw Error();
+			setResult({ key, receipt: reply.receipt, error: "" });
+		} catch {
+			setResult({
+				key,
+				receipt: "",
+				error:
+					"We couldn’t confirm receipt. Your details are still here. Retry without changing them.",
+			});
+		} finally {
+			pending.current = false;
+			setBusy(false);
+		}
+	}
 	const title = useRef<HTMLHeadingElement>(null);
 	const offer = offers[id],
 		cost = calculate(id || "repair", extras, support, !!data.notes?.trim());
@@ -87,7 +158,7 @@ export function Business({ kept, set }: Props) {
 		[
 			scopes[ids.indexOf(id)] + (offer ? " · " + offer.name : ""),
 			...(tools ? fields("tools") : []),
-			...fields("budget", "time", "name", "email"),
+			...fields("business", "country", "budget", "time", "name", "email"),
 		],
 	];
 	const review = cost.review || !!(tools && data.tools?.trim());
@@ -110,7 +181,7 @@ export function Business({ kept, set }: Props) {
 		...groups.flatMap((g, i) => [steps[i], ...g]),
 		...detail,
 		...terms,
-		"Local draft only. No enquiry sent.",
+		"This copy does not confirm delivery.",
 	].join("\n\n");
 	useEffect(() => {
 		const back = () => {
@@ -120,7 +191,6 @@ export function Business({ kept, set }: Props) {
 			) {
 				move(history.state.stage);
 
-				say("");
 				document
 					.getElementById("start")
 					?.scrollIntoView({ behavior: "instant" });
@@ -136,13 +206,15 @@ export function Business({ kept, set }: Props) {
 		}
 		move(n);
 
-		say("");
 		requestAnimationFrame(() => {
 			document.getElementById("start")?.scrollIntoView({ behavior: "instant" });
 			title.current?.focus({ preventScroll: true });
 		});
 	}
 	function input(k: Field, placeholder = "", choices?: string[]) {
+		const required = ["url", "goal", "business", "country", "email"].includes(
+			k,
+		);
 		const common = {
 			id: "brief-" + k,
 			value: data[k] || "",
@@ -152,7 +224,7 @@ export function Business({ kept, set }: Props) {
 		return (
 			<label htmlFor={"brief-" + k}>
 				{labels[k]}
-				{k === "url" ? " *" : ""}
+				{required ? " *" : ""}
 				{choices ? (
 					<select {...common}>
 						{["Not sure yet", ...choices].map((s) => (
@@ -167,11 +239,15 @@ export function Business({ kept, set }: Props) {
 							k === "email" || k === "name" || k === "url" ? k : "off"
 						}
 						inputMode={k === "url" ? "url" : undefined}
-						required={k === "url"}
+						required={required}
 						pattern={
 							k === "url"
 								? "(https?://)?[a-zA-Z0-9.\\-]+[.][a-zA-Z]{2,}(/[^\\s]*)?"
-								: undefined
+								: k === "email"
+									? "[^\\s@]+@[^\\s@]+[.][a-zA-Z]{2,}"
+									: required
+										? ".*\\S.*"
+										: undefined
 						}
 						title={
 							k === "url"
@@ -179,7 +255,7 @@ export function Business({ kept, set }: Props) {
 								: undefined
 						}
 						placeholder={placeholder}
-						maxLength={420}
+						maxLength={k === "email" ? 254 : 420}
 					/>
 				)}
 			</label>
@@ -247,6 +323,8 @@ export function Business({ kept, set }: Props) {
 				"$1,500+",
 			])}
 			{input("time", "", ["Within a month", "1–3 months", "Flexible"])}
+			{input("business")}
+			{input("country")}
 			{input("name")}
 			{input("email")}
 		</div>
@@ -293,7 +371,7 @@ export function Business({ kept, set }: Props) {
 	const headings = [
 		"What stays?",
 		"What should change?",
-		"When would you like it?",
+		"How can we reach you?",
 		"Your redesign brief",
 	];
 	return (
@@ -323,7 +401,7 @@ export function Business({ kept, set }: Props) {
 					<div className="scope" aria-live="polite">
 						{offer ? (
 							<>
-								<h3>{offer.name}</h3>
+								<h3 key={id}>{offer.name}</h3>
 								<p>{offer.terms}</p>
 							</>
 						) : (
@@ -352,7 +430,7 @@ export function Business({ kept, set }: Props) {
 				</div>
 			</section>
 			<section id="start" className="briefing">
-				<div className="eyebrow">Start a project　 /　 0{step + 1} of 04</div>
+				<div className="eyebrow">Contact us　 /　 0{step + 1} of 04</div>
 				<h2 tabIndex={-1} ref={title}>
 					{headings[step]}
 				</h2>
@@ -369,9 +447,12 @@ export function Business({ kept, set }: Props) {
 					))}
 				</ol>
 				<form
+					key={step}
+					noValidate={step === 3}
 					onSubmit={(e) => {
 						e.preventDefault();
 						if (step < 3) go(step + 1);
+						else void send();
 					}}
 				>
 					{step === 0 && (
@@ -390,10 +471,8 @@ export function Business({ kept, set }: Props) {
 								</details>
 							</div>
 							<small>
-								Only your current website address is required. This draft stays
-								in this tab. Nothing is sent to the studio. Downloads and
-								clipboard copies stay on your device. Avoid passwords and
-								sensitive information.
+								* Required. We’ll only receive your details when you send the
+								enquiry. Leave out passwords and customer records.
 							</small>
 						</>
 					)}
@@ -426,13 +505,17 @@ export function Business({ kept, set }: Props) {
 						<>
 							{personal}
 							<small>
-								Contact details are optional. Your preferred timing helps us
-								discuss a schedule. Dates depend on scope and availability.
+								* Required so we can assess your project and reply. Timing,
+								budget and your name are optional.
 							</small>
 						</>
 					)}
 					{step === 3 && (
-						<div className="summary">
+						<div className="summary" inert={busy}>
+							<label hidden>
+								Leave empty
+								<input ref={trap} tabIndex={-1} autoComplete="off" />
+							</label>
 							<div className="editors">
 								<details>
 									<summary>
@@ -471,7 +554,13 @@ export function Business({ kept, set }: Props) {
 									{personal}
 								</details>
 								<p>
-									{[data.name, data.email, data.budget]
+									{[
+										data.business,
+										data.country,
+										data.name,
+										data.email,
+										data.budget,
+									]
 										.filter(Boolean)
 										.join(" · ") || "Details optional"}
 								</p>
@@ -496,15 +585,28 @@ export function Business({ kept, set }: Props) {
 								</details>
 							</div>
 							<p className="delivery">
-								Online delivery is unavailable. Save the brief and share it
-								through your existing conversation with the studio.
+								Ashwove uses your details to assess the project and reply.
+								Enquiries are stored privately for 30 days.{" "}
+								{location.hostname === "127.0.0.1" &&
+									"Local test only. Use fictional details. "}
+								<a
+									download="Ashwove-brief.txt"
+									href={
+										"data:text/plain;charset=utf-8," + encodeURIComponent(text)
+									}
+								>
+									Save a copy ↓
+								</a>
 							</p>
-							<span role="status">{message}</span>
 						</div>
 					)}
 					<div className="advance">
 						{step > 0 && (
-							<button type="button" onClick={() => go(step - 1)}>
+							<button
+								type="button"
+								disabled={busy}
+								onClick={() => go(step - 1)}
+							>
 								← Back
 							</button>
 						)}
@@ -513,40 +615,31 @@ export function Business({ kept, set }: Props) {
 								{step === 2 ? "Review brief" : "Continue"} <Star points={12} />
 							</button>
 						) : (
-							<>
-								<button
-									type="button"
-									onClick={async () => {
-										if (!validReview()) return;
-										try {
-											await navigator.clipboard.writeText(text);
-											say("Brief copied.");
-										} catch {
-											say("Clipboard unavailable. Download the brief instead.");
-										}
-									}}
-								>
-									Copy text
-								</button>
-								<a
-									className="forward"
-									download="Ashwove-brief.txt"
-									href={
-										"data:text/plain;charset=utf-8," + encodeURIComponent(text)
-									}
-									onClick={(e) => {
-										if (!validReview()) {
-											e.preventDefault();
-											return;
-										}
-										say("Download requested. Check your downloads.");
-									}}
-								>
-									Download brief ↓
-								</a>
-							</>
+							<button
+								type="submit"
+								className="forward"
+								disabled={busy || !!receipt}
+							>
+								{busy
+									? "Sending…"
+									: receipt
+										? "Enquiry received"
+										: error
+											? "Retry enquiry"
+											: "Send enquiry"}{" "}
+								<Star points={12} />
+							</button>
 						)}
 					</div>
+					{step === 3 && (
+						<p ref={status} className="receipt" role="status">
+							{busy
+								? "Sending your enquiry…"
+								: receipt
+									? "Received by Ashwove. Reference " + receipt
+									: error}
+						</p>
+					)}
 				</form>
 			</section>
 		</>

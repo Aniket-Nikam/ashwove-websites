@@ -8,6 +8,7 @@
 		"lint": "biome lint src",
 		"test": "node --test test/*.test.ts",
 		"preview": "node server.mjs",
+		"inbox": "node inbox.mjs",
 		"dev": "vite"
 	},
 	"dependencies": {
