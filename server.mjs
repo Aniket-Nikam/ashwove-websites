@@ -5,11 +5,14 @@ import { extname, resolve, join } from "node:path";
 import { homedir } from "node:os";
 import { spawn } from "node:child_process";
 import { openInbox, receive } from "./inbox.mjs";
+import { localGmail } from "./local-gmail.mjs";
 const adaptersOnly = process.argv.includes("--adapters-only");
 const submit =
 	adaptersOnly || process.argv.includes("--night-rill")
 		? null
-		: receive(openInbox(), "http://127.0.0.1:4330");
+		: process.argv.includes("--gmail")
+			? localGmail(process.env.ASHWOVE_MAIL_CONFIG)
+			: receive(openInbox(), "http://127.0.0.1:4330");
 const arrival = () =>
 	"<script>" + readFileSync("public/arrival.js", "utf8") + "</script>";
 const f =
