@@ -1,7 +1,7 @@
 import { browser } from "./browser.mjs";
 import { rename, readFile } from "node:fs/promises";
 import assert from "node:assert/strict";
-const base = "http://127.0.0.1:4310/";
+const base = "http://127.0.0.1:4320/";
 const widths = process.argv.slice(3).map(Number);
 const mode = process.argv[2];
 const movie = mode.startsWith("film");
@@ -13,7 +13,7 @@ try {
 			width,
 			height: { 1440: 900, 1024: 768, 768: 1024 }[width] || 844,
 		};
-		const path = "review/flow-" + width + "-";
+		const path = "review/rc-" + width + "-";
 		const p = await browser.newPage({
 			viewport: size,
 			...(movie ? { recordVideo: { dir: "review", size } } : {}),
@@ -134,6 +134,9 @@ try {
 				"Book a visit",
 				"sample@example.com",
 				"Online shop",
+				"Provider compatibility review",
+				"Two consolidated revision rounds",
+				"14 days",
 				"$999",
 				"$59/month",
 				"No enquiry sent",
@@ -219,8 +222,6 @@ try {
 						"false",
 					);
 				}
-				await load("night/identity.html");
-				await shot("identity", true);
 			}
 		}
 		if (["projects", "film-projects", "cases", "film-cases"].includes(mode)) {
@@ -298,7 +299,17 @@ try {
 					);
 				await pause(1500);
 				if (!cases) await shot(id + "-open");
-				await one(".bar button").click();
+				const control = one(".bar button");
+				if (!cases) {
+					await control.hover();
+					await pause(430);
+					await shot(id + "-hover");
+					await p.keyboard.press("Tab");
+					await control.focus();
+					await pause(350);
+					await shot(id + "-focus");
+				}
+				await control.click({ delay: 145 });
 				if (!cases && !movie) {
 					await pose(0.32);
 					await shot(id + "-leave");

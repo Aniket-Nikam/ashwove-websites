@@ -79,11 +79,11 @@ export const care = {
 	name: "Optional Care",
 	price: 59,
 	terms:
-		"One site, month to month. Up to 30 minutes total per month for one scheduled functional check and small approved text, image or configuration edits. Compatible, backed-up updates only by agreement within that time. No rollover, emergency cover, new pages or integrations.",
+		"One site. Up to 30 minutes total per month for agreed checks and minor edits. Frequency and scope must fit the signed allowance. Compatible, backed-up updates only by agreement within that time. No rollover, emergency cover, new pages or integrations.",
 };
 export const terms = [
 	"A page is one designed public URL. We inventory existing paths and preserve access to remaining content. Templates, content entry, migration, languages, extra pages, copywriting and branding need separate scope.",
-	"Two consolidated revision rounds within scope. We correct agreed acceptance defects for 14 days independently of Care. Timing depends on access, approved content and capacity. Proposed milestones are 50% deposit and 50% on acceptance, subject to a signed agreement and payment readiness.",
+	"Two consolidated revision rounds within scope. We correct agreed acceptance defects for 14 days independently of Care. Timing depends on access, approved content and capacity. Payment terms require a written agreement. No payment is collected here.",
 	"You own and pay for hosting, domain, licences and provider accounts. Custom databases, authentication changes, ecommerce, private student records, complex integrations and platform moves require separate feasibility review and pricing.",
 ];
 export const money = (n: number) => "$" + n.toLocaleString("en-US");

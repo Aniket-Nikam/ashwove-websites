@@ -2,7 +2,7 @@ import { browser } from "./browser.mjs";
 import assert from "node:assert/strict";
 const p = await browser.newPage({ viewport: { width: 1440, height: 900 } });
 p.setDefaultTimeout(14000);
-const base = "http://127.0.0.1:4310/";
+const base = "http://127.0.0.1:4320/";
 const errors = [];
 p.on("pageerror", (e) => errors.push(e.message));
 const wait = (ms) => p.waitForTimeout(ms);
@@ -131,7 +131,7 @@ try {
 		await p.route("**/ready/0*", (r) => r.abort());
 		await enter();
 		await p.waitForSelector("[data-state=error]");
-		await p.screenshot({ path: "review/flow-1440-failure.png" });
+		await p.screenshot({ path: "review/rc-1440-failure.png" });
 		await p.unroute("**/ready/0*");
 		await p.locator(".failure button").click();
 		await opened();

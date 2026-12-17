@@ -1,11 +1,68 @@
-import { defineConfig } from "vite";
+import { readFileSync } from "node:fs";
+import { defineConfig, loadEnv } from "vite";
 // Keep the same local-only asset and health endpoints during hot reload.
-export default defineConfig({
-	server: {
-		proxy: {
-			"/art": "http://127.0.0.1:4310",
-			"/ready": "http://127.0.0.1:4310",
+export default defineConfig(({ mode }) => {
+	const env = loadEnv(mode, process.cwd(), "VITE_");
+	const origins = ["SITE", "FREQUENCY", "VELLUM", "RILL"].map(
+		(k) => env["VITE_" + k + "_ORIGIN"],
+	);
+	const site = origins[0];
+	if (mode === "staging" || origins.some(Boolean)) {
+		if (
+			new Set(origins).size !== 4 ||
+			origins.some(
+				(v) => !v || !v.startsWith("https://") || new URL(v).origin !== v,
+			)
+		)
+			throw Error(
+				"Set four distinct HTTPS origins without trailing slashes. See RELEASE.md.",
+			);
+	}
+	return {
+		server: {
+			proxy: {
+				"/art": "http://127.0.0.1:4320",
+				"/ready": "http://127.0.0.1:4320",
+			},
 		},
-	},
-	build: { license: { fileName: "bundle-licenses.md" } },
+		plugins: [
+			{
+				name: "night-garden-release",
+				apply: "build",
+				transformIndexHtml(html) {
+					return site
+						? html.replace(
+								'content="/night/share.jpg"',
+								'content="' + site + '/night/share.jpg"',
+							)
+						: html;
+				},
+				generateBundle() {
+					for (const fileName of [
+						"404.html",
+						"arrival.js",
+						"fallback.js",
+						"DM-Sans-LICENSE.txt",
+						"Italiana-LICENSE.txt",
+						"night/icon.svg",
+						"night/word.svg",
+						"night/retain.svg",
+						"night/moon.webp",
+						"night/sun.webp",
+						"night/share.jpg",
+					]) {
+						this.emitFile({
+							type: "asset",
+							fileName,
+							source: readFileSync("public/" + fileName),
+						});
+					}
+				},
+			},
+		],
+		build: {
+			copyPublicDir: false,
+			license: { fileName: "bundle-licenses.md" },
+		},
+	};
 });

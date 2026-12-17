@@ -11,7 +11,6 @@ export const projects = [
 		id: "frequency",
 		name: "F–01 FREQUENCY",
 		type: "Analogue audio",
-		port: 4311,
 		art: "f/f01",
 		detail: "f/print0",
 		alt: "Silver F–01 cassette player with orange tape",
@@ -29,7 +28,6 @@ export const projects = [
 		id: "vellum",
 		name: "VELLUM",
 		type: "Beauty atelier",
-		port: 4312,
 		art: "v/13020889",
 		detail: "v/15491629",
 		alt: "Red manicure and matching lip colour reflected in the atelier mirror",
@@ -47,7 +45,6 @@ export const projects = [
 		id: "little-rill",
 		name: "Little Rill",
 		type: "Kindergarten",
-		port: 8091,
 		art: "l/garden-desktop",
 		detail: "l/stories",
 		alt: "Children exploring the stream below a garden school",
@@ -96,12 +93,22 @@ function Portal({ p, done }: { p: Project; done: () => void }) {
 	const ref = useRef<HTMLDialogElement>(null);
 	const [state, status] = useState("loading");
 	useEffect(() => {
-		if (state === "open")
-			ref.current?.querySelector("button")?.focus({ preventScroll: true });
+		if (state === "open" || state === "error")
+			ref.current
+				?.querySelector<HTMLButtonElement>(
+					state === "open" ? ".return" : ".failure button",
+				)
+				?.focus({ preventScroll: true });
 	}, [state]);
 	const [attempt, retry] = useState(0);
 	const i = projects.indexOf(p);
-	const url = "http://127.0.0.1:" + [4313, 4312, 4315][i] + "/";
+	const configuredOrigin = [
+		import.meta.env.VITE_FREQUENCY_ORIGIN,
+		import.meta.env.VITE_VELLUM_ORIGIN,
+		import.meta.env.VITE_RILL_ORIGIN,
+	][i];
+	const url =
+		configuredOrigin || "http://127.0.0.1:" + [4313, 4312, 4315][i] + "/";
 	const close = useRef(() => {});
 	useLayoutEffect(() => {
 		const dialog = ref.current;
@@ -134,6 +141,8 @@ function Portal({ p, done }: { p: Project; done: () => void }) {
 		let active: ReturnType<typeof choreograph> | undefined;
 		let byHistory = false;
 		const originY = scrollY;
+		const originOffset = source.getBoundingClientRect().top;
+		const originalWidth = innerWidth;
 		const originX = scrollX;
 		dialog.showModal();
 		document.documentElement.classList.add("viewing");
@@ -142,7 +151,7 @@ function Portal({ p, done }: { p: Project; done: () => void }) {
 			closing = false,
 			opened = false,
 			loaded = false,
-			ok = i === 2;
+			ok = !!configuredOrigin || i === 2;
 		const abort = new AbortController();
 		reduced.addEventListener(
 			"change",
@@ -151,17 +160,28 @@ function Portal({ p, done }: { p: Project; done: () => void }) {
 			},
 			{ signal: abort.signal },
 		);
+		// Settle onto live layout if geometry changes during a handoff.
+		addEventListener("resize", () => active?.finish(), {
+			signal: abort.signal,
+		});
 		const timeout = setTimeout(fail, 8500);
 		function fail() {
 			if (!dead && !closing && !opened) {
 				dead = true;
+				abort.abort();
 				status("error");
 			}
 		}
 		let generation = 0;
 		let landmark = [0, 0, innerWidth, innerHeight];
 		function show(live: boolean) {
-			if (!live) scrollTo({ left: originX, top: originY, behavior: "instant" });
+			if (!live && source) {
+				const top =
+					originalWidth === innerWidth
+						? originY
+						: scrollY + source.getBoundingClientRect().top - originOffset;
+				scrollTo({ left: originX, top, behavior: "instant" });
+			}
 			if (frame) frame.style.visibility = live ? "visible" : "hidden";
 		}
 		async function play(reverse: boolean) {
@@ -177,14 +197,14 @@ function Portal({ p, done }: { p: Project; done: () => void }) {
 				show(true);
 				active = choreograph(frame, source, i, landmark, reverse);
 				// Release the destination copy once its full area has cleared the mirror crop.
-				if (i !== 2 && !reverse) {
+				if (!reverse && i !== 2) {
 					const reveal = () => {
 						if (dead || closing || key !== generation || !active?.playing())
 							return;
 						const progress = frame
 							.getAnimations()[0]
 							?.effect?.getComputedTiming().progress;
-						if (progress != null && progress > 0.93)
+						if (progress != null && progress > 0.82)
 							child?.contentWindow?.postMessage(
 								{ type: "ash-chrome", copy: true },
 								new URL(url).origin,
@@ -216,7 +236,12 @@ function Portal({ p, done }: { p: Project; done: () => void }) {
 			}
 		}
 		function receive(e: MessageEvent) {
-			if (e.source !== child?.contentWindow || e.origin !== new URL(url).origin)
+			if (
+				closing ||
+				(dead && e.data?.type !== "ash-return") ||
+				e.source !== child?.contentWindow ||
+				e.origin !== new URL(url).origin
+			)
 				return;
 			if (
 				e.data?.type === "ash-bounds" &&
@@ -243,6 +268,15 @@ function Portal({ p, done }: { p: Project; done: () => void }) {
 				!r.every(Number.isFinite)
 			)
 				return;
+			if (r[2] <= 0 || r[3] <= 0) return;
+			if (opened) {
+				child?.contentWindow?.postMessage(
+					{ type: "ash-chrome", show: true },
+					e.origin,
+				);
+				landmark = r;
+				return;
+			}
 			landmark = r;
 			Promise.all(
 				Array.from(
@@ -264,8 +298,10 @@ function Portal({ p, done }: { p: Project; done: () => void }) {
 		}
 		addEventListener("message", receive);
 		addEventListener("ash-history-exit", back);
-		child.src = url;
-		if (i !== 2)
+		// Vellum reserves its GSAP introduction for unanchored visits.
+		// The embedded mirror must already be in its settled pose when measured.
+		child.src = i === 1 ? new URL("#ashwove-entry", url).href : url;
+		if (!ok)
 			fetch("/ready/" + i + "?attempt=" + attempt, { signal: abort.signal })
 				.then((r) => {
 					if (!r.ok) return fail();
@@ -277,7 +313,7 @@ function Portal({ p, done }: { p: Project; done: () => void }) {
 			if (closing) return;
 			closing = true;
 			const finish = () => {
-				if (!dialog.open) return;
+				if (!dialog.open || (dead && opened)) return;
 				show(false);
 				if (!byHistory)
 					history.replaceState(
@@ -319,7 +355,10 @@ function Portal({ p, done }: { p: Project; done: () => void }) {
 					.catch(() => {
 						if (!dead) finish();
 					});
-			} else play(true).then(finish);
+			} else
+				play(true).then(() => {
+					if (!dead) finish();
+				});
 		};
 		return () => {
 			dead = true;
@@ -333,7 +372,7 @@ function Portal({ p, done }: { p: Project; done: () => void }) {
 			document.documentElement.classList.remove("viewing");
 			dialog.close();
 		};
-	}, [attempt, i, p, url, done]);
+	}, [attempt, i, p, url, done, configuredOrigin]);
 	return (
 		<dialog
 			ref={ref}
@@ -352,13 +391,28 @@ function Portal({ p, done }: { p: Project; done: () => void }) {
 				<div className="bar">
 					<button
 						className="return"
+						aria-label="Back to Ashwove"
 						type="button"
 						onClick={() => close.current()}
 					>
-						<img src="/night/retain.svg" alt="" />
-						Back to Ashwove
+						<span className="seal">
+							<img src="/night/retain.svg" alt="" />
+						</span>
+						<span className="label">
+							Back to Ashwove<small>Demo · Use fictional details</small>
+						</span>
+						<svg
+							width="26"
+							height="14"
+							viewBox="0 0 26 14"
+							fill="none"
+							stroke="currentColor"
+							strokeWidth="1.6"
+							aria-hidden="true"
+						>
+							<path d="M25 7H2m6-6L2 7l6 6" />
+						</svg>
 					</button>
-					<span>Demo · Use fictional details</span>
 				</div>
 			)}
 			{(state === "loading" || state === "error") && (
@@ -385,7 +439,7 @@ function Portal({ p, done }: { p: Project; done: () => void }) {
 					>
 						Retry
 					</button>{" "}
-					<a href={"http://127.0.0.1:" + p.port + "/"}>Open directly ↗</a>
+					<a href={url}>Open directly ↗</a>
 				</div>
 			)}
 		</dialog>

@@ -5,7 +5,7 @@ import { extname, resolve, join } from "node:path";
 import { homedir } from "node:os";
 import { spawn } from "node:child_process";
 const arrival = () =>
-	"<script>" + readFileSync("dist/arrival.js", "utf8") + "</script>";
+	"<script>" + readFileSync("public/arrival.js", "utf8") + "</script>";
 const f =
 	process.env.FREQUENCY_DIR ||
 	join(
@@ -16,8 +16,9 @@ const l =
 	process.env.RILL_IMAGES ||
 	"../ashwove-websites/apps/little-rill/theme/little-rill/assets/images";
 const v = process.env.VELLUM_DIST || "../vellum/dist";
+const shellOnly = process.argv.includes("--shell-only");
 const rillOnly = process.argv.includes("--night-rill");
-if (!rillOnly) {
+if (!rillOnly && !shellOnly) {
 	const child = spawn(process.execPath, ["server.cjs", "4311"], {
 		cwd: f,
 		stdio: "inherit",
@@ -36,24 +37,37 @@ const mime = {
 	".txt": "text/plain",
 	".html": "text/html",
 	".ico": "image/x-icon",
+	".jpg": "image/jpeg",
 	".png": "image/png",
 	".webmanifest": "application/manifest+json",
 };
 for (const [port, root] of rillOnly
 	? []
-	: [
-			[4310, "dist"],
-			[4312, v],
-		]) {
+	: [[4320, "dist"], ...(shellOnly ? [] : [[4312, v]])]) {
 	createServer(async (req, res) => {
 		const path = req.url.split("?")[0];
+		res.setHeader("X-Content-Type-Options", "nosniff");
+		res.setHeader("X-Robots-Tag", "noindex");
+		res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
+		if (port === 4320) {
+			res.setHeader(
+				"Permissions-Policy",
+				"camera=(), microphone=(), geolocation=()",
+			);
+			res.setHeader(
+				"Content-Security-Policy",
+				"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-src http://127.0.0.1:4313 http://127.0.0.1:4312 http://127.0.0.1:4315; frame-ancestors 'none'; object-src 'none'; base-uri 'none'; form-action 'none'",
+			);
+		}
 		function fail() {
-			res.writeHead(404);
-			res.end("Preview unavailable");
+			res.writeHead(404, { "Content-Type": "text/html; charset=utf-8" });
+			res.end(
+				port === 4320 ? readFileSync("public/404.html") : "Preview unavailable",
+			);
 		}
 		if (!/^\/[a-zA-Z0-9/_.-]*$/.test(path) || path.includes(".."))
 			return fail();
-		if (port === 4310 && /^\/ready\/[012]$/.test(path)) {
+		if (port === 4320 && /^\/ready\/[012]$/.test(path)) {
 			try {
 				const r = await fetch(
 					"http://127.0.0.1:" + ["4313", "4312", "4314"][+path.at(-1)] + "/",
@@ -67,8 +81,21 @@ for (const [port, root] of rillOnly
 			}
 			return;
 		}
+		if (
+			port === 4320 &&
+			!extname(path) &&
+			!/^\/(?:work\/(frequency|vellum|little-rill))?$/.test(path)
+		)
+			return fail();
 		const img =
-			port === 4310 && path.match(/^\/art\/([fvl])\/([a-z0-9-]+\.webp)$/);
+			port === 4320 && path.match(/^\/art\/([fvl])\/([a-z0-9-]+\.webp)$/);
+		if (
+			img &&
+			!/^(f\/(f01|print[012])|v\/(13020889|15491629)|l\/(garden-desktop|stories|paper-bird|paper-boat))\.webp$/.test(
+				img[1] + "/" + img[2],
+			)
+		)
+			return fail();
 		const file = img
 			? resolve({ f, v, l }[img[1]], img[2])
 			: resolve(root, extname(path) ? path.slice(1) : "index.html");
@@ -100,17 +127,19 @@ for (const [port, root] of rillOnly
 			.pipe(res);
 	}).listen(port, "127.0.0.1");
 }
-console.log("Review http://127.0.0.1:4310");
+console.log("Review http://127.0.0.1:4320");
 
 // Local document adapters for nested Chromium. Native links, CMS rendering,
 // ordinary scripts, range requests and media remain on the original applications.
-for (const [port, upstream] of rillOnly
-	? [[4315, 8091]]
-	: [
-			[4315, 8091],
-			[4313, 4311],
-			[4314, 8091],
-		]) {
+for (const [port, upstream] of shellOnly
+	? []
+	: rillOnly
+		? [[4315, 8091]]
+		: [
+				[4315, 8091],
+				[4313, 4311],
+				[4314, 8091],
+			]) {
 	createServer(async (req, res) => {
 		const origin = "http://127.0.0.1:" + upstream;
 		const path = req.url.split("?")[0];

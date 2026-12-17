@@ -91,12 +91,15 @@ export function Business({ kept, set }: Props) {
 		],
 	];
 	const review = cost.review || !!(tools && data.tools?.trim());
+	const separate = [
+		...cost.quote,
+		...(data.notes?.trim() ? ["Additional requests"] : []),
+		...(tools && data.tools?.trim() ? ["Provider compatibility review"] : []),
+	];
 	const detail = [
 		fee + " · USD",
 		offer?.terms || "We’ll need to agree on the scope before estimating.",
-		...(cost.quote.length
-			? ["Quoted separately — " + cost.quote.join(", ")]
-			: []),
+		...(separate.length ? ["Quoted separately — " + separate.join(", ")] : []),
 		...(support ? [care.terms] : []),
 		review
 			? "Written quote required. Unpriced work is excluded."
@@ -272,15 +275,7 @@ export function Business({ kept, set }: Props) {
 			</div>
 			<div>
 				<dt>Quoted separately</dt>
-				<dd>
-					{[
-						...cost.quote,
-						...(data.notes?.trim() ? ["Additional requests"] : []),
-						...(tools && data.tools?.trim()
-							? ["Provider compatibility review"]
-							: []),
-					].join(", ") || "No extras selected"}
-				</dd>
+				<dd>{separate.join(", ") || "No extras selected"}</dd>
 			</div>
 		</dl>
 	);
@@ -396,7 +391,9 @@ export function Business({ kept, set }: Props) {
 							</div>
 							<small>
 								Only your current website address is required. This draft stays
-								on the page until you leave or reload.
+								in this tab. Nothing is sent to the studio. Downloads and
+								clipboard copies stay on your device. Avoid passwords and
+								sensitive information.
 							</small>
 						</>
 					)}

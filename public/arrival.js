@@ -1,21 +1,33 @@
-// Served only by the local adapters. No input or document content leaves the frame.
+// Loaded by trusted standalone templates. No input or document content leaves the frame.
 (() => {
 	if (parent === window || !document.referrer) return;
 	const origin = new URL(document.referrer).origin;
-	if (
-		![
-			"http://127.0.0.1:4310",
-			"http://localhost:5173",
-			"http://127.0.0.1:5173",
-		].includes(origin)
-	)
+	const settings = document.currentScript?.dataset;
+	const local = location.hostname === "127.0.0.1";
+	const trusted = local
+		? [
+				"http://127.0.0.1:4310",
+				"http://127.0.0.1:4320",
+				"http://localhost:5173",
+				"http://127.0.0.1:5173",
+			]
+		: [settings?.studio];
+	if (!trusted.includes(origin) || (!local && !origin.startsWith("https://")))
 		return;
+	const project = local
+		? {
+				4313: "frequency",
+				4312: "vellum",
+				4314: "little-rill",
+				4315: "little-rill",
+			}[location.port]
+		: settings?.project;
 	const target = {
-		4313: ".lift img",
-		4312: ".mirror .lens",
-		4314: ".paper-theatre",
-		4315: ".paper-theatre",
-	}[location.port];
+		frequency: ".lift img",
+		vellum: ".mirror .lens",
+		"little-rill": ".paper-theatre",
+	}[project];
+	if (typeof target !== "string") return;
 	const send = (type, rect) => parent.postMessage({ type, rect }, origin);
 	addEventListener("keydown", (event) => {
 		if (
@@ -36,7 +48,7 @@
 					document.addEventListener("gardenready", resolve, { once: true }),
 				);
 			// The external page keeps its packaging animation. Here the live deck is the shared anchor.
-			if (location.port === "4313")
+			if (project === "frequency")
 				for (const a of document.getAnimations()) {
 					if (
 						[
@@ -50,6 +62,10 @@
 					)
 						a.finish();
 				}
+			if (project === "vellum") {
+				for (const motion of anchor.getAnimations({ subtree: true }))
+					if (motion.animationName === "develop") motion.finish();
+			}
 			const critical = Array.from(document.images).filter((img) => {
 				const b = img.getBoundingClientRect();
 				return (
@@ -71,7 +87,7 @@
 			// The lens rotates about its centre. Its bounding box includes empty corners.
 			function measureArt() {
 				const b = anchor.getBoundingClientRect();
-				if (location.port !== "4312") return b;
+				if (project !== "vellum") return b;
 				const width = anchor.offsetWidth,
 					height = anchor.offsetHeight;
 				return {
@@ -87,7 +103,8 @@
 			if (!width || !height) return send("ash-failed");
 			// Keep navigation in layout, outside the animated crop.
 			const chrome = document.createElement("style");
-			chrome.textContent = "header,nav{visibility:hidden!important}";
+			chrome.textContent =
+				"header,nav{visibility:hidden!important} *,*::after,*::before{animation-play-state:paused!important}";
 			const copy = document.createElement("style");
 			copy.textContent =
 				".unbox .hero>h1,.unbox .hero>.base,.cover>.headline,.cover>.rack,.cover>.down,.cover>.art>.object{visibility:hidden!important}";
@@ -114,7 +131,7 @@
 							? [b.x, b.y, b.width, b.height]
 							: [0, 0, innerWidth, innerHeight],
 					);
-				}, 85);
+				}, 32);
 			};
 			addEventListener("resize", measure);
 			addEventListener("scroll", measure);

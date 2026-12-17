@@ -21,8 +21,8 @@ body {
 	z-index: 8;
 }
 .garden.away header {
-	background: linear-gradient(#080e47 0%, #080e47ee 64%, transparent);
-	padding-bottom: 30px;
+	background: linear-gradient(#080e47 calc(100% - 18px), transparent);
+	padding-bottom: 28px;
 	pointer-events: none;
 }
 header :is(a, button, nav) {
@@ -145,7 +145,7 @@ footer > a:not(:has(.logo)),
 .edit {
 	color: var(--gold);
 	padding: 5px 0;
-	border-bottom: 1px solid;
+	border-bottom: 0;
 }
 .garden .story small,
 .garden .index h2,
@@ -530,29 +530,6 @@ iframe {
 	box-shadow: 0 3px 16px #0003;
 	font-size: 16px;
 }
-.bar .return {
-	position: static;
-	gap: 0.6em;
-	color: var(--gold);
-}
-.bar img {
-	width: 26px;
-	transition: rotate 0.48s;
-}
-.bar button:hover img {
-	rotate: -45deg;
-}
-.bar span {
-	font-size: 13px;
-}
-[data-project="frequency"] .bar {
-	border-radius: 6px;
-}
-[data-project="vellum"] .bar {
-	left: auto;
-	right: 14px;
-	translate: none;
-}
 .failure {
 	bottom: 100px;
 	border-radius: 12px;
@@ -712,16 +689,6 @@ iframe {
 		font-size: 14px;
 		gap: 7px;
 		padding: 4px 10px;
-	}
-	.bar span {
-		width: 86px;
-		font-size: 11px;
-	}
-	[data-project] .bar {
-		right: auto;
-		left: 50%;
-		translate: -50%;
-		bottom: calc(6px + env(safe-area-inset-bottom));
 	}
 	.aperture {
 		bottom: calc(64px + env(safe-area-inset-bottom));

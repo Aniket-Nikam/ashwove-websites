@@ -88,7 +88,7 @@ function Plate({ p, study }: { p: Project; study: boolean }) {
 								);
 						}}
 					>
-						{study ? "Design notes ↓" : "View case study"}
+						{study ? "Design notes ↓" : "View case study →"}
 					</a>
 				</div>
 				{study && (

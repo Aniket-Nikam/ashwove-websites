@@ -5,7 +5,7 @@ try {
 	p.setDefaultTimeout(15000);
 	const cdp = await p.context().newCDPSession(p);
 	for (const id of ["frequency", "vellum", "little-rill"]) {
-		await p.goto("http://127.0.0.1:4310/#" + id);
+		await p.goto("http://127.0.0.1:4320/#" + id);
 		await p.locator("#" + id + " .action").click();
 		await p.waitForSelector("dialog[data-state=open]");
 		const frame = p.frames()[1];
@@ -64,7 +64,7 @@ try {
 			id,
 		);
 	}
-	await p.goto("http://127.0.0.1:4310/#frequency");
+	await p.goto("http://127.0.0.1:4320/#frequency");
 	for (let i = 0; i < 4; i++) {
 		await p.locator("#frequency .action").click();
 		await p.waitForSelector("dialog[data-state=open]");

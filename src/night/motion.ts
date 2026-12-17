@@ -15,6 +15,8 @@ export function choreograph(
 		[x, y, w, h] = rect;
 	const dx = x + w / 2 - b.left - b.width / 2,
 		dy = y + h / 2 - b.top - b.height / 2;
+	if (!b.width || !b.height || w <= 0 || h <= 0)
+		throw Error("Missing artwork bounds");
 	const layer = document.createElement("div");
 	layer.className = "crossing";
 	const proxy = print.cloneNode() as HTMLImageElement;
@@ -30,7 +32,7 @@ export function choreograph(
 	const move = (el: Element, frames: Keyframe[]) =>
 		anim.push(
 			el.animate(frames, {
-				duration: [1040, 1210, 1160][index],
+				duration: [990, 1140, 1080][index],
 				direction: returning ? "reverse" : "normal",
 				fill: "both",
 				easing: "cubic-bezier(.43,.06,.26,1)",
@@ -38,11 +40,11 @@ export function choreograph(
 		);
 	const pose = (t: number) => {
 		const arc = Math.sin(Math.PI * t);
-		const angle = [-11 * (1 - t) ** 3, -10 * (1 - t) + 13 * arc, 3 * (1 - t)][
+		const angle = [-11 * (1 - t) ** 3, -10 + 33 * t + 5 * arc, 3 * (1 - t)][
 			index
 		];
-		const turn = [-9, 49, -14][index] * arc;
-		const rise = [-0.045, -0.02, 0.065][index] * innerHeight * arc;
+		const turn = [-6, 36, -8][index] * arc;
+		const rise = [-0.045, -0.02, 0.035][index] * innerHeight * arc;
 		const scaleX = 1 + (w / b.width - 1) * t,
 			scaleY = 1 + (h / b.height - 1) * t;
 		return (
@@ -61,17 +63,17 @@ export function choreograph(
 			")"
 		);
 	};
-	const poses = [0, 0.1, 0.22, 0.36, 0.5, 0.65, 0.779, 0.78, 0.9, 1].map(
+	const poses = [0, 0.1, 0.22, 0.36, 0.5, 0.6, 0.7, 0.78, 0.84, 0.9, 1].map(
 		(t) => ({
 			offset: t,
 			transform: pose(Math.min(1, t / 0.78)),
-			opacity: t < 0.78 ? 1 : 0,
+			opacity: t <= 0.78 ? 1 : t < 0.9 ? (0.9 - t) / 0.12 : 0,
 		}),
 	);
 	move(frame, [
 		{ opacity: 0 },
-		{ opacity: 0, offset: 0.67 },
-		{ opacity: 1, offset: 0.78 },
+		{ opacity: 0, offset: index === 2 ? 0.44 : 0.54 },
+		{ opacity: 1, offset: 0.8 },
 		{ opacity: 1 },
 	]);
 	move(layer, poses);
@@ -86,19 +88,33 @@ export function choreograph(
 				source.id +
 				" .story,#" +
 				source.id +
-				" :is(.sleeves,.glints,.boat)",
+				" .glints",
 		),
 		document.querySelector("header")!,
 	]) {
+		const bounds = el.getBoundingClientRect();
+		if (bounds.top > innerHeight || bounds.bottom < 0) continue;
 		move(el, [
 			{ opacity: 1, transform: "none" },
 			{
 				opacity: 0,
 				transform: index === 2 ? "translateY(-38px)" : "translateX(-32px)",
-				offset: 0.26,
+				offset: 0.37,
 			},
 			{ opacity: 0 },
 		]);
+	}
+	if (index === 0) {
+		// Collapse the sleeve fan in print order, then register the player over the open case.
+		source.querySelectorAll(".sleeves img").forEach((sleeve, n) => {
+			const stop = 0.31 + n * 0.075;
+			move(sleeve, [
+				{ translate: "0px", opacity: 1 },
+				{ translate: "-14% 5%", opacity: 1, offset: stop * 0.55 },
+				{ translate: "52% 19%", opacity: 0, offset: stop },
+				{ translate: "52% 19%", opacity: 0 },
+			]);
+		});
 	}
 	if (index === 1) {
 		const reflection = document.createElement("i");
@@ -106,10 +122,10 @@ export function choreograph(
 		move(proxy, [
 			{ transform: "none" },
 			{
-				transform: "rotate(10deg) scale(2.2) translate(-8%,-14%)",
+				transform: "rotate(-23deg) scale(1.84,1.60) translate(-15%,-15%)",
 				offset: 0.77,
 			},
-			{ transform: "rotate(10deg) scale(2.2) translate(-8%,-14%)" },
+			{ transform: "rotate(-23deg) scale(1.84,1.60) translate(-15%,-15%)" },
 		]);
 		move(reflection, [
 			{ transform: "translateX(-100%)" },
@@ -134,11 +150,19 @@ export function choreograph(
 				};
 			}),
 		);
+		const boat = source.querySelector(".boat");
+		if (boat)
+			move(boat, [
+				{ translate: "0px", opacity: 1 },
+				{ translate: "7vw -1vh", opacity: 1, offset: 0.24 },
+				{ translate: "14vw 4vh", opacity: 0, offset: 0.53 },
+				{ translate: "14vw 4vh", opacity: 0 },
+			]);
 		const original = art.querySelector<HTMLImageElement>(".bird")!;
 		const spot = original.getBoundingClientRect();
 		const bird = original.cloneNode() as HTMLImageElement;
 		bird.className = "flight";
-		frame.after(bird);
+		layer.after(bird);
 		Object.assign(bird.style, {
 			width: original.offsetWidth + "px",
 			left: spot.left + (spot.width - original.offsetWidth) / 2 + "px",
@@ -153,7 +177,8 @@ export function choreograph(
 	}
 	return {
 		finish() {
-			for (const a of anim) if (a.playState === "running") a.finish();
+			for (const a of anim)
+				if (a.playState === "running" || a.pending) a.finish();
 		},
 		playing: () => anim.some((a) => a.playState === "running"),
 		finished: Promise.all(anim.map((a) => a.finished)),
