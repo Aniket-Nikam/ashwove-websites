@@ -290,14 +290,14 @@ export function Closing({ kept, study }: { kept: number[]; study: boolean }) {
 					</p>
 				)}
 				<a href={study ? "/#start" : "#start"}>
-					{study ? "Contact us" : "Return to your brief"} ↗
+					{study ? "Contact us" : "Return to your brief"}
 				</a>
 			</div>
 			<div className="signoff">
 				<a href={study ? "/#top" : "#top"}>
 					<Logo />
 				</a>
-				<a href={study ? "#work" : "#top"}>Back to top ↑</a>
+				<a href={study ? "#work" : "#top"}>Back to top</a>
 			</div>
 		</footer>
 	);

@@ -68,7 +68,6 @@ header :is(a, button, nav) {
 header button {
 	display: none;
 }
-.garden .brief span,
 header button span {
 	color: var(--gold);
 	margin-left: 0.25em;
@@ -697,9 +696,6 @@ iframe {
 	}
 	.garden header {
 		font-size: 14px;
-	}
-	.garden .brief span {
-		display: none;
 	}
 	.offers button {
 		font-size: 16px;

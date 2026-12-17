@@ -129,7 +129,7 @@ export function Garden({
 				</div>
 				<a className="descend" href="#roots">
 					<Star points={12} />
-					Begin at the roots<span>↓</span>
+					Begin at the roots
 				</a>
 			</section>
 			<section id="roots" className="roots">
@@ -186,7 +186,7 @@ export function Garden({
 					))}
 				</div>
 				<a className="toWork" href="#work">
-					Explore selected work　↘
+					Explore selected work
 				</a>
 			</section>
 		</>

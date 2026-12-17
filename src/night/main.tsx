@@ -71,7 +71,7 @@ function Header({ study }: { study?: Project }) {
 				))}
 			</nav>
 			<a className="brief" href={home + "#start"} onClick={() => toggle(false)}>
-				Contact us <span>↗</span>
+				Contact us
 			</a>
 		</header>
 	);

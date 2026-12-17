@@ -9,10 +9,10 @@
 	translate: 3px 0;
 	text-decoration: none;
 }
-.garden :is(.brief, .forward):hover :is(span, svg) {
+.garden .forward:hover svg {
 	transform: translate(2px, -2px);
 }
-.garden :is(.brief, .forward) :is(span, svg) {
+.garden .forward svg {
 	transition: transform 0.2s;
 }
 .garden :is(a, button, summary):focus-visible {
@@ -84,13 +84,7 @@
 	width: 24px;
 	transition: rotate 0.5s;
 }
-.return svg {
-	order: -2;
-	width: 21px;
-	margin-right: 2px;
-	color: var(--edge);
-	transition: translate 0.25s;
-}
+
 [data-project="frequency"] .bar {
 	--ink: #201f1c;
 	--edge: #ff955b;
@@ -141,9 +135,7 @@
 	.return:hover .seal img {
 		rotate: -55deg;
 	}
-	.return:hover svg {
-		translate: -5px;
-	}
+
 	.garden .return:hover {
 		filter: brightness(1.14);
 	}
@@ -198,7 +190,7 @@
 		transition: none !important;
 		animation: none !important;
 	}
-	.garden .return:hover :is(img, svg) {
+	.garden .return:hover img {
 		rotate: none;
 		translate: none;
 	}

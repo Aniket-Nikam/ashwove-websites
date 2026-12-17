@@ -424,7 +424,7 @@ export function Business({ kept, set }: Props) {
 						{check}
 						{supportInfo}
 						<a href="#start">
-							Plan your redesign <Star points={14} /> ↓
+							Plan your redesign <Star points={14} />
 						</a>
 					</div>
 				</div>
@@ -595,7 +595,7 @@ export function Business({ kept, set }: Props) {
 										"data:text/plain;charset=utf-8," + encodeURIComponent(text)
 									}
 								>
-									Save a copy ↓
+									Save a copy
 								</a>
 							</p>
 						</div>
@@ -607,7 +607,7 @@ export function Business({ kept, set }: Props) {
 								disabled={busy}
 								onClick={() => go(step - 1)}
 							>
-								← Back
+								Back
 							</button>
 						)}
 						{step < 3 ? (

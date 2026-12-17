@@ -72,13 +72,13 @@ function Plate({ p, study }: { p: Project; study: boolean }) {
 							if (img) img.src = "/art/" + p.art + ".webp?r=" + Date.now();
 						}}
 					>
-						Retry image ↻
+						Retry image
 					</button>
 				)}
 				<div className="choices">
 					<a className="action" href={"#explore-" + p.id}>
 						<Star points={12} />
-						Explore website ↗
+						Explore website
 					</a>
 					<a
 						href={study ? "#notes" : "/work/" + p.id}
@@ -90,7 +90,7 @@ function Plate({ p, study }: { p: Project; study: boolean }) {
 								);
 						}}
 					>
-						{study ? "Design notes ↓" : "View case study →"}
+						{study ? "Design notes ↓" : "View case study"}
 					</a>
 				</div>
 				{study && (

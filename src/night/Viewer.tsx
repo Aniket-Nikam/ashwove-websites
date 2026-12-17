@@ -425,17 +425,6 @@ function Portal({ p, done }: { p: Project; done: () => void }) {
 							<span>Back to</span>{" "}
 							<img className="returnWord" src="/night/word.svg" alt="Ashwove" />
 						</span>
-						<svg
-							width="26"
-							height="14"
-							viewBox="0 0 26 14"
-							fill="none"
-							stroke="currentColor"
-							strokeWidth="1.6"
-							aria-hidden="true"
-						>
-							<path d="M25 7H2m6-6L2 7l6 6" />
-						</svg>
 					</button>
 				</div>
 			)}
@@ -461,7 +450,7 @@ function Portal({ p, done }: { p: Project; done: () => void }) {
 					>
 						Retry
 					</button>{" "}
-					<a href={url}>Open directly ↗</a>
+					<a href={url}>Open directly</a>
 				</div>
 			)}
 		</dialog>

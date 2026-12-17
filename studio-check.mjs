@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { browser } from "./browser.mjs";
 
 try {
-	for (const width of [320, 360, 390, 430, 768, 1024, 1440]) {
+	for (const width of [320, 360, 390, 430, 768, 1024, 1280, 1440]) {
 		const phone = width <= 740;
 		const page = await browser.newPage({
 			viewport: { width, height: 844 },
@@ -13,6 +13,22 @@ try {
 		await page.evaluate(() => document.fonts.ready);
 		assert.equal(await page.locator(".plate .index .eyebrow").count(), 0);
 		assert.equal(await page.locator(".plate h3").count(), 3);
+		assert.equal(
+			await page.locator("a, button").filter({ hasText: /[←-⇿]/u }).count(),
+			0,
+		);
+		assert.equal(await page.locator("header .brief").innerText(), "Contact us");
+		assert.equal(
+			await page
+				.locator(".plate .action")
+				.filter({ hasText: "Explore website" })
+				.count(),
+			3,
+		);
+		assert.equal(
+			await page.evaluate(() => document.documentElement.scrollWidth),
+			width,
+		);
 		assert.equal(await page.locator(".growing").isVisible(), !phone);
 		assert.equal(await page.locator(".shoot").first().isVisible(), phone);
 		if (phone) {

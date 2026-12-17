@@ -246,7 +246,7 @@
 		margin-top: 0;
 	}
 	.garden .exhibit:not(.single) .plate + .plate {
-		margin-block-start: clamp(40px, 7svh, 72px);
+		margin-block-start: clamp(30px, 4.6svh, 53px);
 	}
 }
 @media (max-width: 360px) {
@@ -258,9 +258,141 @@
 }
 @media (min-width: 741px) {
 	.garden .exhibit:not(.single) .little-rill .index {
-		top: 8vw;
+		top: 8.8vw;
+		left: 4.5vw;
 	}
 	.garden .exhibit:not(.single) .plate + .plate {
-		margin-block-start: calc(var(--pause) * 0.85);
+		margin-block-start: calc(var(--pause) * 0.65);
+	}
+}
+
+/* Shared actions retain their touch area without a trailing icon. */
+.garden
+	:is(.descend, .toWork, .brief, .advance button, .decisions a, .harvest a) {
+	min-height: 44px;
+}
+.garden #start .advance {
+	margin-top: 0.65em;
+	padding-top: 0.38em;
+}
+.garden #start .advance button:not(.forward) {
+	min-width: 44px;
+}
+@media (hover: hover) {
+	.garden
+		:is(
+			.brief,
+			.descend,
+			.toWork,
+			.harvest a,
+			.decisions a,
+			.plate .story .choices a
+		):hover {
+		text-decoration: underline;
+		text-decoration-thickness: 1px;
+		text-underline-offset: 0.24em;
+	}
+}
+@media (min-width: 741px) {
+	.garden .exhibit:not(.single) .plate.vellum {
+		grid-template-columns: 50% 50%;
+		min-height: max(434px, 47vw);
+	}
+	.garden .exhibit:not(.single) .vellum .scene {
+		left: 12%;
+	}
+	.garden .exhibit:not(.single) .vellum h3 {
+		margin-left: -0.27em;
+	}
+	.garden .exhibit:not(.single) .frequency {
+		min-height: min(48vw, 80svh);
+	}
+	.garden .exhibit:not(.single) .plate:not(.little-rill) .story p {
+		margin: 0.48em 0 0.73em;
+	}
+	.garden .exhibit:not(.single) .little-rill {
+		padding-bottom: 2.5vw;
+	}
+	.garden #studio {
+		margin-top: 0.22em;
+	}
+	.garden #fees {
+		margin-top: var(--group);
+	}
+	.garden #start {
+		margin-top: 0.65em;
+		padding-bottom: 1em;
+	}
+	.garden #start + .harvest {
+		margin-top: 0;
+		padding-top: clamp(68px, 6.2vw, 110px);
+	}
+}
+@media (min-width: 961px) {
+	.garden .exhibit:not(.single) .frequency .scene {
+		right: clamp(1%, calc(9vw - 91px), 3.2%);
+	}
+	.garden .exhibit:not(.single) .frequency :is(.story, .index) {
+		left: clamp(0.45vw, calc(5vw - 46px), 1.6vw);
+	}
+}
+@media (min-width: 741px) and (max-width: 960px) {
+	.garden .exhibit:not(.single) .plate.vellum {
+		grid-template-columns: 48% 52%;
+	}
+	.garden .exhibit:not(.single) .vellum .scene {
+		left: 9%;
+	}
+	.garden .exhibit:not(.single) .vellum h3 {
+		margin-left: -0.19em;
+	}
+}
+@media (max-width: 740px) {
+	.garden #roots + #work {
+		padding-top: 82px;
+	}
+	.garden .exhibit:not(.single) .plate {
+		padding-top: clamp(34px, 9vw, 54px);
+		padding-bottom: 12px;
+		gap: 8px;
+	}
+	.garden .exhibit:not(.single) .plate .story p {
+		margin: 0.42em 0 0.28em;
+	}
+	.garden .exhibit:not(.single) .plate .story .choices {
+		column-gap: clamp(12px, 4vw, 23px);
+		row-gap: 0;
+	}
+	.garden .exhibit:not(.single) .frequency .scene {
+		margin-block: 10vw 3vw;
+	}
+	.garden .exhibit:not(.single) .vellum .scene {
+		margin-block: 3vw 4vw;
+	}
+	.garden #studio {
+		margin-top: 0;
+		padding-top: clamp(82px, 19vw, 110px);
+	}
+	.garden #fees {
+		padding-top: clamp(80px, 18vw, 106px);
+	}
+	.garden #start {
+		padding-block: 82px 0;
+	}
+	.garden #start .buds {
+		margin-block: 1.15em;
+	}
+	.garden #start .carry {
+		margin-bottom: 0.35em;
+	}
+	.garden #start .advance {
+		margin-top: 12px;
+		padding-block: 0 6px;
+	}
+	.garden #start + .harvest {
+		padding-top: clamp(38px, 10vw, 70px);
+	}
+	.garden #start + .harvest .bouquet {
+		margin-block: 12px 0.5rem;
 	}
 }
