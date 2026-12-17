@@ -168,9 +168,20 @@ for (const [port, upstream] of shellOnly
 				const form = await new Response(req, {
 					headers: { "content-type": req.headers["content-type"] },
 				}).formData();
+				const requestId = form.get("request_id");
+				if (
+					form.get("website") ||
+					typeof requestId !== "string" ||
+					!/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(requestId)
+				) {
+					res.writeHead(422, { "content-type": "application/json" });
+					res.end(JSON.stringify({ ok: false, message: "Reload the sample form and try again." }));
+					return;
+				}
 				const body = new URLSearchParams({
 					action: "little_rill_visit",
 					little_rill_visit: "1",
+					request_id: requestId,
 				});
 				for (const k of ["_wpnonce", "programme", "visit_preference"])
 					body.set(k, String(form.get(k) || ""));

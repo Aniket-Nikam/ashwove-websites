@@ -41,19 +41,30 @@ try {
 				await frame.evaluate(() => document.fonts.check("18px Fraunces")),
 				true,
 			);
-			console.log(
-				"synthetic validation",
-				await frame.evaluate(async () => {
-					const f = document.querySelector("#visit-form");
-					const body = new FormData(f);
-					body.delete("programme");
-					const request = await fetch(f.dataset.visitEndpoint, {
-						method: "POST",
-						body,
-					});
-					return [request.status, (await request.json()).ok];
-				}),
-			);
+			const results = await frame.evaluate(async () => {
+				const f = document.querySelector("#visit-form");
+				const body = new FormData(f);
+				const endpoint = new URL(f.dataset.visitEndpoint, location.href);
+				if (endpoint.href !== "http://127.0.0.1:4315/sample-visit")
+					throw Error("Expected the isolated WordPress sample adapter");
+				async function submit() {
+					const response = await fetch(endpoint, { method: "POST", body });
+					return [response.status, (await response.json()).ok];
+				}
+				body.delete("programme");
+				const missing = await submit();
+				body.set("programme", f.querySelector("#programme").options[1].value);
+				body.set("visit_preference", "A morning visit");
+				body.set("website", "decoy");
+				const spam = await submit();
+				body.delete("website");
+				const valid = await submit();
+				const replay = await submit();
+				body.set("visit_preference", "An afternoon visit");
+				return [missing, spam, valid, replay, await submit()];
+			});
+			console.log("WordPress synthetic validation, spam, receipt, replay and conflict", results);
+			assert.deepEqual(results, [[422,false],[422,false],[200,true],[200,true],[409,false]]);
 			console.log("visit", await frame.locator("h1").first().innerText());
 		}
 		await p.getByRole("button",{name:"Back to Ashwove"}).click();
