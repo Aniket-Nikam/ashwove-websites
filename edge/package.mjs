@@ -195,6 +195,7 @@ for (const name of ["studio", "frequency", "vellum"]) {
 	const config = {
 		name: "ashwove-" + name,
 		compatibility_date: "2026-05-01",
+		compatibility_flags: ["fetch_redirect_error"],
 		workers_dev: false,
 		preview_urls: false,
 		assets: { directory: "./" + name },
