@@ -49,6 +49,9 @@
 	}
 }
 @media (max-width: 740px) {
+	.garden .sun {
+		width: min(110vw, 50svh);
+	}
 	.garden .title h1 {
 		font-size: 23.6vw;
 	}
@@ -164,5 +167,100 @@
 	}
 	.garden .plate .boat {
 		translate: calc(2vw * var(--traverse, 0)) 0;
+	}
+}
+
+.shoot {
+	display: none;
+}
+@media (max-width: 740px) {
+	/* Keep this decorative wash out of scroll anchoring when details expand. */
+	.garden #studio::before {
+		inset: -70px 0;
+		overflow-anchor: none;
+	}
+	.garden #studio h2 {
+		text-wrap: balance;
+	}
+	.garden #studio .growing {
+		display: none;
+	}
+	.garden #studio .herbarium {
+		padding: 36px 0 0;
+		gap: clamp(27px, 8vw, 44px);
+	}
+	.garden #studio .phase h3 {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		font-size: clamp(34px, 9.4vw, 46px);
+		margin: 0;
+		line-height: 1.12;
+	}
+	.garden #studio .phase h3 small {
+		align-self: center;
+	}
+	.garden #studio .phase p,
+	.garden #studio > p {
+		max-width: 54ch;
+		line-height: 1.52;
+		margin: 0;
+	}
+	.garden #studio .phase > p {
+		margin-top: 10px;
+	}
+	.garden #studio .phase details {
+		margin-top: 3px;
+	}
+	.garden #studio .phase summary {
+		display: flex;
+		align-items: center;
+		min-height: 46px;
+		width: fit-content;
+	}
+	.garden #studio .phase details p {
+		padding-block: 2px 6px;
+	}
+	.garden #studio .shoot {
+		display: block;
+		flex: 0 1 auto;
+		width: clamp(102px, 34vw, 142px);
+		height: auto;
+		margin-left: auto;
+		pointer-events: none;
+		overflow: visible;
+	}
+	.shoot .twig {
+		stroke-dasharray: 1;
+		stroke-dashoffset: calc(-0.22 + 0.22 * var(--sprout, 1));
+	}
+	.shoot .blade,
+	.shoot .blossom {
+		transform: scale(calc(0.55 + 0.45 * var(--sprout, 1)));
+		opacity: calc(0.65 + 0.35 * var(--sprout, 1));
+	}
+	.shoot .blossom {
+		rotate: calc(22deg * var(--sprout, 1));
+	}
+	.garden .exhibit:not(.single) .plate h3 {
+		margin-top: 0;
+	}
+	.garden .exhibit:not(.single) .plate + .plate {
+		margin-block-start: clamp(40px, 7svh, 72px);
+	}
+}
+@media (max-width: 360px) {
+	.garden .rootTitle > .eyebrow {
+		font-size: 13px;
+		letter-spacing: 0.035em;
+		word-spacing: -0.16em;
+	}
+}
+@media (min-width: 741px) {
+	.garden .exhibit:not(.single) .little-rill .index {
+		top: 8vw;
+	}
+	.garden .exhibit:not(.single) .plate + .plate {
+		margin-block-start: calc(var(--pause) * 0.85);
 	}
 }

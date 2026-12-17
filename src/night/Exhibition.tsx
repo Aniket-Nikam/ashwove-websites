@@ -13,9 +13,11 @@ function Plate({ p, study }: { p: Project; study: boolean }) {
 			aria-labelledby={p.id + "-title"}
 		>
 			<div className="index">
-				<div className="eyebrow">
-					0{i + 1}　/　{p.type}
-				</div>
+				{study && (
+					<div className="eyebrow">
+						0{i + 1}　/　{p.type}
+					</div>
+				)}
 				<Title id={p.id + "-title"}>
 					{i === 0 ? (
 						<>

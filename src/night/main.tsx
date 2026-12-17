@@ -138,6 +138,10 @@ function App() {
 		const tracks = document.querySelectorAll<HTMLElement>(
 			".plate,#studio,#fees,#start,#roots,footer",
 		);
+		const mobile = matchMedia("(max-width:740px)");
+		const phases = Array.from(
+			document.querySelectorAll<HTMLElement>("#studio .phase"),
+		);
 		const smooth = (x: number) => {
 			const v = Math.min(1, Math.max(0, x));
 			return v * v * (3 - 2 * v);
@@ -155,6 +159,9 @@ function App() {
 				piece,
 				b: piece.getBoundingClientRect(),
 			}));
+			const tops = mobile.matches
+				? phases.map((el) => el.getBoundingClientRect().top)
+				: [];
 			const away = scrollY > 85;
 			for (const s of all)
 				if (s.getBoundingClientRect().top < height * 0.4) current = s.id;
@@ -167,6 +174,12 @@ function App() {
 				const f = Math.max(0, Math.min(1, 1 - top / height));
 				return String(reduce.matches ? Math.round(f) : f);
 			};
+			for (const [i, top] of tops.entries()) {
+				phases[i].style.setProperty(
+					"--sprout",
+					String(reduce.matches ? 1 : smooth((0.9 - top / height) / 0.38)),
+				);
+			}
 			const q = depth(workTop);
 			for (const { piece, b } of bounds) {
 				const t = (height - b.top) / (height + b.height);
@@ -247,10 +260,13 @@ function App() {
 			draw();
 		};
 		go();
+		const observer = new ResizeObserver(update);
+		for (const phase of phases) observer.observe(phase);
 		addEventListener("scroll", update, { passive: true });
 		addEventListener("resize", update);
 		reduce.addEventListener("change", update);
 		return () => {
+			observer.disconnect();
 			removeEventListener("scroll", update);
 			removeEventListener("resize", update);
 			reduce.removeEventListener("change", update);

@@ -122,6 +122,91 @@ function Branch() {
 		</svg>
 	);
 }
+// Four successive states of one shoot. Its footprint stays inside the title line.
+function Shoot({ stage }: { stage: number }) {
+	const end = [44, 69, 90, 101][stage];
+	return (
+		<svg className="shoot" aria-hidden="true" viewBox="0 0 136 64" fill="none">
+			<g transform={"translate(" + (103 - end) + " 0)"}>
+				<path
+					d={"M0 52 Q" + end * 0.5 + " 52 " + end + " 28"}
+					stroke="#a8cbff"
+					strokeWidth="1"
+					pathLength="1"
+					className="twig"
+				/>
+				{Array.from({ length: stage }, (_, i) => {
+					const x = end - 23 - i * 22;
+					return (
+						<g
+							key={x}
+							transform={
+								"translate(" +
+								x +
+								" " +
+								(52 - 24 * (x / end) ** 2) +
+								") rotate(" +
+								(i === 1 ? 42 : -45) +
+								")"
+							}
+						>
+							<g className="blade">
+								<path
+									d="M0 0Q8 -15 32 -10Q20 3 0 0"
+									stroke="#aacdff"
+									strokeWidth=".7"
+									fill="#8cb8ff55"
+								/>
+								<path
+									d="M0 0Q14 -8 32 -10M0 0Q12 -11 32 -10M0 0Q18 -3 32 -10"
+									stroke="#daf0ff"
+									strokeWidth=".55"
+								/>
+							</g>
+						</g>
+					);
+				})}
+				<g transform={"translate(" + end + " 28)"}>
+					{stage === 3 ? (
+						<image
+							className="blossom"
+							href="/night/sun.webp"
+							width="64"
+							height="64"
+							x="-32"
+							y="-30"
+						/>
+					) : (
+						<g className="blade">
+							{stage > 0 && (
+								<path
+									d="M0 0Q-6 -14 8 -21Q14 -8 0 0"
+									fill="#a1bfff"
+									stroke="#e3ecff"
+								/>
+							)}
+							{stage === 2 && (
+								<path
+									d="M0 0Q10 -16 25 -9Q14 4 0 0"
+									fill="#8cb8ff"
+									stroke="#badfff"
+								/>
+							)}
+							<ellipse
+								cx="4"
+								cy="-3"
+								rx={4 + stage * 2}
+								ry={3 + stage}
+								transform="rotate(-32 4 -3)"
+								fill="#ffcd71"
+							/>
+						</g>
+					)}
+				</g>
+			</g>
+		</svg>
+	);
+}
 export function Studio() {
 	return (
 		<section id="studio" className="cultivate">
@@ -141,10 +226,13 @@ export function Studio() {
 						<h3>
 							<small>0{i + 1}</small>
 							{name}
+							<Shoot stage={i} />
 						</h3>
 						<p>{detail}</p>
 						<details>
-							<summary>What you receive</summary>
+							<summary aria-label={name + " — What you receive"}>
+								What you receive
+							</summary>
 							<p>{outcome}</p>
 						</details>
 					</div>
