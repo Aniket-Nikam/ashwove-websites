@@ -1,0 +1,17 @@
+# Private staging preparation
+
+Not deployed. The dedicated Cloudflare account observed in the dashboard belongs to ashwovestudio@gmail.com, account d8e084140c077e5bbca7f795254f9d7f, workers subdomain ashwovestudio.workers.dev. Existing Wrangler credentials belong to another account and must remain intact.
+
+Use a separate XDG_CONFIG_HOME under the private Ashwove directory. Obtain only account:read, user:read, workers:write, workers_scripts:write and offline_access for this dedicated session. No route, zone, DNS or billing scope is needed for the workers.dev staging URL. Check available scope names before requesting consent and verify the account after login. Approval for this exact Cloudflare session is pending following automatic approval review rejection of the earlier broader scope request.
+
+Build with the four explicit HTTPS origins as described in LOCAL-GMAIL.md and the launch report. For the studio staging config use a separate name ashwove-contact-staging and set account_id to the verified account above. Change main to edge/private-staging.mjs using the correct relative path from the generated config. Set assets.run_worker_first to true for every request, retain assets.binding ASSETS, keep the SQLite Inbox binding and migration, and set preview_urls false. Initially retain workers_dev false and no routes. Disable observability request logging for this test. Never enable a separate static assets URL or publish the same assets as another unprotected Worker.
+
+Generate a random password of at least 32 bytes in the private directory. Set STAGING_AUTH as the secret literal Basic followed by a space and base64 of founder:password. Combine it with the existing private Gmail credentials in a NEW staging secrets file, never in source or VITE variables. Upload the Worker and secrets together before attaching the staging workers.dev URL. The wrapper denies every path before assets or Contact Us when credentials are absent, incomplete or wrong. It sets no-store and noindex for protected responses. Browser Basic authorization accompanies same-origin form requests.
+
+Before using any real data, verify anonymous root, assets and POST /api/enquiry return 401 with no site content. Then authenticate, submit only a fictional brief, inspect actual Gmail Inbox receipt, simulate a dropped acknowledgement, and confirm one stored record. Check HTTPS, 404 and method behavior as deployed. This prepared gate passed local tests covering pages, assets, API and missing secrets. Deployed behavior has not been verified.
+
+Cloudflare Zero Trust Free onboarding currently requires payment details. No card, free-plan activation or overage permission was supplied. Application password protection avoids this dependency while retaining the ₹0 limit.
+
+Google currently disables Publish app and links to incomplete Branding. No public home, privacy or terms URLs have been supplied, and the founder prohibits public release. Production authorization remains unresolved. Do not invent URLs, publish private documents or broaden gmail.send. Existing authorized testing credentials may be used for the restricted staging test, with their testing lifetime disclosed. Resolve production requirements and any applicable personal-use exception through the official Google console before claiming sustained readiness.
+
+Rollback by detaching staging workers.dev and retaining the previous Worker version and private record. Never purge the Inbox or revoke the existing working local credentials as part of presentation rollback.
