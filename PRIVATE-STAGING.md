@@ -1,5 +1,26 @@
 # Private staging preparation
 
+## Three-site staging checkpoint
+
+The protected studio now points to ashwove-frequency-staging, ashwove-vellum-staging and ashwove-rill-staging on ashwovestudio.workers.dev. All use the same private reviewer login. FREQUENCY and VELLUM are static Workers. The current school preview preserves native WordPress through a temporary outbound WebSocket relay, not a static export. It depends on the founder's computer, Docker and the connector remaining online.
+
+Two free trycloudflare tunnel addresses failed public DNS resolution. Those tunnel processes were stopped. The replacement relay uses a separate SQLite-backed SchoolBridge Durable Object and an origin secret in addition to reviewer authentication. Only the connector may attach its WebSocket. The local protected proxy allows the six demo routes and required assets plus the preset-only /sample-visit endpoint. It never forwards WordPress admin/login, cookies or credentials. A disconnected origin returns an error, never a synthetic success.
+
+Start the existing populated ash-little-rill-db-1 and ash-little-rill-wordpress-1 containers with Docker Desktop running. Start the local demo adapters with node server.mjs --adapters-only if those ports are free. Set ASHWOVE_STAGING_SECRETS to the private staging-secrets.json path, then run node staging-rill-origin.mjs and node staging-rill-connector.mjs as separate local processes. Both bind/connect only the specified preview services. Stop the connector to suspend school staging while retaining password protection. These are temporary QA processes with no automatic startup guarantee.
+
+For a reproducible private build set the same private environment variable and run node edge/package-private.mjs. It writes four configs in a new ignored candidate directory without deploying. The school config needs SCHOOL / SchoolBridge and migration school-v1. Keep studio Inbox data and its migration separate. Supply only STAGING_AUTH to static demos and STAGING_AUTH plus RILL_ORIGIN_KEY to the school. Gmail secrets belong only to the studio Worker.
+
+Deployment versions observed
+
+- FREQUENCY 55d27539-f4e5-462b-8a1f-0f441e4509a1.
+- VELLUM 6d62303e-949d-4854-b656-6219709385d3.
+- School relay 93eb1ce7-7f8b-41e7-b445-69c63a57c852.
+- Studio with three origins 1eb87459-2011-4599-886e-869d9188bd8e.
+
+Authenticated smoke checks reached all three homepages, anonymous requests were denied, FREQUENCY returned a precise 206 range, and school admin/login returned 404. Chromium checked all fourteen direct demo paths and desktop entry/return for each project, actual playback, swatches and school synthetic replay. Desktop stills are in ignored review/portfolio. Mobile FREQUENCY passed once, but a hidden VELLUM navigation link caused a test timeout and a subsequent mobile entry timed out. Complete mobile verification remains outstanding. No full cross-browser or production readiness claim.
+
+Sixteen unit tests passed, TypeScript passed and npm audit returned zero known advisories after adding the connector's ws dependency. InfinityFree is now being evaluated as the possible native WordPress host. See INFINITYFREE-TEST.md for its independent pending status. No migration is selected until that host passes live privacy and portfolio checks. See GMAIL-PRODUCTION-REQUIREMENTS.md for the unresolved production consent dependency.
+
 ## Deployed verification · 18 December 2026
 
 This update supersedes the preparation status below. Founder approved limited CLI access and password-protected deployment. Separate CLI session verified as ashwovestudio@gmail.com, using account:read, user:read, workers:write, workers_scripts:write and standard offline refresh access. No DNS, route, zone or billing scope was granted.

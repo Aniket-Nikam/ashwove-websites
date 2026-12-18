@@ -1,5 +1,7 @@
 import contact, { Inbox } from "./contact.mjs";
+import audio from "./audio.mjs";
 export { Inbox };
+export { SchoolBridge } from "./school-bridge.mjs";
 
 export default {
 	async fetch(request, env) {
@@ -25,10 +27,29 @@ export default {
 		let mismatch = 0;
 		for (let i = 0; i < a.length; i++) mismatch |= a[i] ^ b[i];
 		if (mismatch) return deny();
-		const result =
-			new URL(request.url).pathname === "/api/enquiry"
-				? await contact.fetch(request, env)
-				: await env.ASSETS.fetch(request);
+		const path = new URL(request.url).pathname;
+		let result;
+		if (env.STAGING_PROJECT === "little-rill") {
+			if (!env.SCHOOL || !env.RILL_ORIGIN_KEY)
+				return new Response("Preview unavailable", { status: 503 });
+			if (path === "/_origin/connect") {
+				if (
+					request.headers.get("X-Ashwove-Origin") !== env.RILL_ORIGIN_KEY ||
+					request.headers.get("Upgrade") !== "websocket"
+				)
+					return new Response(null, { status: 403 });
+				return env.SCHOOL.get(env.SCHOOL.idFromName("school")).fetch(request);
+			}
+			result = await env.SCHOOL.get(env.SCHOOL.idFromName("school")).fetch(
+				request,
+			);
+		} else if (env.STAGING_PROJECT === "frequency" && path.endsWith(".mp3"))
+			result = await audio.fetch(request, env);
+		else
+			result =
+				path === "/api/enquiry" && !env.STAGING_PROJECT
+					? await contact.fetch(request, env)
+					: await env.ASSETS.fetch(request);
 		const headers = new Headers(result.headers);
 		headers.set("Cache-Control", "no-store");
 		headers.set("X-Robots-Tag", "noindex");
