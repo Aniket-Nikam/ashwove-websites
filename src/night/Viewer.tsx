@@ -192,6 +192,14 @@ function Portal({ p, done }: { p: Project; done: () => void }) {
 		reduced.addEventListener("change", () => lift?.cancel(), {
 			signal: abort.signal,
 		});
+		// Decode only the selected transition artwork while its destination loads.
+		for (const el of source.querySelectorAll<HTMLImageElement>(
+			'[data-id="' + p.id + '"] img',
+		)) {
+			el.fetchPriority = "high";
+			el.loading = "eager";
+			void el.decode().catch(() => {});
+		}
 		const timeout = setTimeout(fail, 8500);
 		function fail() {
 			if (!dead && !closing && !opened) {
@@ -201,6 +209,7 @@ function Portal({ p, done }: { p: Project; done: () => void }) {
 			}
 		}
 		let generation = 0;
+		let fade: Animation | undefined;
 		let landmark = [0, 0, innerWidth, innerHeight];
 		function show(live: boolean) {
 			if (!live && source) {
@@ -214,6 +223,7 @@ function Portal({ p, done }: { p: Project; done: () => void }) {
 		}
 		async function play(reverse: boolean) {
 			const key = ++generation;
+			fade?.cancel();
 			active?.clear();
 			const swap = () => show(!reverse);
 			if (!dialog || reduced.matches || !dialog.animate) {
@@ -223,6 +233,29 @@ function Portal({ p, done }: { p: Project; done: () => void }) {
 			try {
 				if (!frame || !source) return;
 				show(true);
+				// A slow studio thumbnail must never block a verified live site.
+				// With no usable source geometry, fade the real frame instead.
+				if (
+					!(img instanceof HTMLImageElement && img.complete && img.naturalWidth)
+				) {
+					child?.contentWindow?.postMessage(
+						{ type: "ash-chrome", show: true },
+						new URL(url).origin,
+					);
+					const transition = frame.animate([{ opacity: 0 }, { opacity: 1 }], {
+						duration: 260,
+						direction: reverse ? "reverse" : "normal",
+						fill: "both",
+					});
+					fade = transition;
+					try {
+						await transition.finished;
+						if (key === generation && !dead) swap();
+					} finally {
+						transition.cancel();
+					}
+					return;
+				}
 				active = choreograph(frame, source, i, landmark, reverse);
 				lift?.pause();
 				// Release the destination copy once its full area has cleared the mirror crop.
@@ -306,19 +339,8 @@ function Portal({ p, done }: { p: Project; done: () => void }) {
 				return;
 			}
 			landmark = r;
-			Promise.all(
-				Array.from(
-					source?.querySelectorAll<HTMLImageElement>(
-						'[data-id="' + p.id + '"] img',
-					) || [],
-					(el) => el.decode(),
-				),
-			)
-				.then(() => {
-					loaded = true;
-					ready();
-				})
-				.catch(fail);
+			loaded = true;
+			ready();
 		}
 		function back() {
 			byHistory = true;
@@ -430,6 +452,7 @@ function Portal({ p, done }: { p: Project; done: () => void }) {
 			clearTimeout(timeout);
 			abort.abort();
 			generation++;
+			fade?.cancel();
 			active?.clear();
 			removeEventListener("message", receive);
 			removeEventListener("ash-history-exit", back);
@@ -473,7 +496,9 @@ function Portal({ p, done }: { p: Project; done: () => void }) {
 			{(state === "loading" || state === "error") && (
 				<div className="waiting">
 					<span role="status">
-						{state === "loading" ? "Opening " + p.name : "Preview unavailable"}
+						{state === "loading"
+							? "Opening " + p.name
+							: "Unable to load " + p.name}
 					</span>
 					<button type="button" onClick={() => close.current()}>
 						Cancel
@@ -482,7 +507,7 @@ function Portal({ p, done }: { p: Project; done: () => void }) {
 			)}
 			{state === "error" && (
 				<div className="failure" role="alert">
-					The preview couldn’t open.{" "}
+					Check your connection and try again.{" "}
 					<button
 						type="button"
 						onClick={() => {

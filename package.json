@@ -22,6 +22,7 @@
 		"@types/react": "^19.3.4",
 		"@types/react-dom": "^19.3.0",
 		"playwright-core": "^1.66.0",
+		"sharp": "0.35.5",
 		"typescript": "^7.0.2",
 		"vite": "^8.4.3",
 		"wrangler": "^4.175.0",

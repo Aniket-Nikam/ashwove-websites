@@ -296,9 +296,6 @@
 .garden .notes {
 	padding-block: 7vw;
 }
-.garden .single .little-rill .story {
-	top: 41%;
-}
 @media (max-width: 1050px) {
 	.plate {
 		padding: 6vw 0;
@@ -1097,7 +1094,11 @@ footer.harvest .signoff a {
 	}
 	.garden .little-rill .story .caseReturn {
 		position: absolute;
-		top: 80%;
+		top: 100%;
+		margin-top: 0.5em;
+	}
+	.garden .single .little-rill .story {
+		margin-bottom: 2.5em;
 	}
 	.garden .single .little-rill .story p {
 		max-width: 43vw;

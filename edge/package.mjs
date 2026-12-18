@@ -1,4 +1,5 @@
 import { build } from "vite";
+import sharp from "sharp";
 import {
 	readFileSync,
 	writeFileSync,
@@ -54,6 +55,13 @@ const sources = {
 		"../ashwove-websites/apps/little-rill/theme/little-rill/assets/images",
 };
 await build({ mode: "staging", build: { outDir: site }, logLevel: "warn" });
+if (index) {
+	for (const flower of ["sun", "moon"])
+		await sharp(site + "/night/" + flower + ".webp")
+			.resize({ width: 640 })
+			.webp({ quality: 90, alphaQuality: 100 })
+			.toFile(site + "/night/" + flower + "-640.webp");
+}
 for (const part of "f/f01 f/print0 f/print1 f/print2 v/13020889 v/15491629 l/garden-desktop l/stories l/paper-bird l/paper-boat".split(
 	" ",
 )) {
@@ -65,7 +73,18 @@ for (const part of "f/f01 f/print0 f/print1 f/print2 v/13020889 v/15491629 l/gar
 const hints = [rill, frequency, vellum]
 	.map((origin) => '<link rel="preconnect" href="' + origin + '">')
 	.join("");
-const base = read(site + "/index.html");
+const fonts = readdirSync(site + "/assets")
+	.filter((file) =>
+		/^(dm-sans|italiana)-latin-(wght|400)-normal-[\w-]+\.woff2$/.test(file),
+	)
+	.map(
+		(file) =>
+			'<link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/' +
+			file +
+			'">',
+	)
+	.join("");
+const base = read(site + "/index.html").replace("</title>", "</title>" + fonts);
 const pages = [
 	["", "", ""],
 	[
@@ -111,6 +130,13 @@ for (const [path, name, description] of pages) {
 			"",
 		);
 	if (!path) html = html.replace("</head>", hints + "</head>");
+	if (index)
+		html = html.replace(
+			'<link rel="preload" as="image" href="/night/sun.webp">',
+			path
+				? ""
+				: '<link rel="preload" as="image" fetchpriority="high" imagesrcset="/night/sun-640.webp 640w, /night/sun.webp 1360w" imagesizes="(max-width: 740px) 110vw, (max-width: 960px) 90vw, 65vw">',
+		);
 	if (index) html = html.replace('content="noindex"', 'content="index,follow"');
 	put(site + (path || "/index") + ".html", html);
 }
@@ -136,7 +162,10 @@ function headers(dir, policy) {
 			policy +
 			"\n" +
 			(dir === site && index ? "" : "  X-Robots-Tag: noindex\n") +
-			"/assets/*\n  Cache-Control: public, max-age=31536000, immutable\n",
+			"/assets/*\n  Cache-Control: public, max-age=31536000, immutable\n" +
+			(dir === site && index
+				? "/art/*\n  Cache-Control: public, max-age=3600\n/night/*\n  Cache-Control: public, max-age=3600\n"
+				: ""),
 	);
 }
 headers(

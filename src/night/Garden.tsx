@@ -1,6 +1,18 @@
 function Flower({ name }: { name: string }) {
+	const src = "/night/" + name;
 	return (
-		<img className={"bloom " + name} src={"/night/" + name + ".webp"} alt="" />
+		<img
+			className={"bloom " + name}
+			src={src + ".webp"}
+			srcSet={
+				import.meta.env.VITE_PUBLIC_LAUNCH === "yes"
+					? `${src}-640.webp 640w, ${src}.webp ${name === "sun" ? 1360 : 1100}w`
+					: undefined
+			}
+			sizes="(max-width: 740px) 110vw, (max-width: 960px) 90vw, 65vw"
+			fetchPriority={name === "sun" ? "high" : "auto"}
+			alt=""
+		/>
 	);
 }
 const sequence = (size: number) => Array.from({ length: size }, (_, i) => i);
