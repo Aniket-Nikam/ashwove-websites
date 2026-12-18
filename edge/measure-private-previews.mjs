@@ -4,7 +4,10 @@ const s = JSON.parse(readFileSync(process.env.ASHWOVE_STAGING_SECRETS)),
 	[username, password] = Buffer.from(s.STAGING_AUTH.slice(6), "base64")
 		.toString()
 		.split(":");
-const origin = "https://ashwove-contact-staging.ashwovestudio.workers.dev",
+const pages = process.argv.includes("--pages");
+const origin = pages
+		? "https://ashwove.pages.dev"
+		: "https://ashwove-contact-staging.ashwovestudio.workers.dev",
 	result = [],
 	label = "portfolio-timing-" + Date.now();
 mkdirSync("review", { recursive: true });
@@ -21,12 +24,12 @@ const stats = (arr) => {
 	];
 };
 try {
-	for (const width of [1440, 390])
+	for (const width of pages ? [1440, 768, 390, 320] : [1440, 390])
 		for (const id of ["little-rill", "frequency", "vellum"]) {
 			const ctx = await browser.newContext({
-				viewport: { width, height: width === 390 ? 844 : 900 },
-				isMobile: width === 390,
-				hasTouch: width === 390,
+				viewport: { width, height: width <= 390 ? 844 : 900 },
+				isMobile: width <= 390,
+				hasTouch: width <= 390,
 				httpCredentials: { username, password, origin },
 			});
 			const p = await ctx.newPage();
@@ -81,16 +84,12 @@ try {
 					if ((await p.locator("dialog").getAttribute("data-state")) !== "open")
 						throw Error("fallback");
 					const f = p.frames()[1];
-					if (
-						!f
-							?.url()
-							.startsWith(
-								origin.replace(
-									"-contact-",
-									"-" + id.replace("little-", "") + "-",
-								) + "/",
-							)
-					)
+					const expected =
+						"https://ashwove-" +
+						id.replace("little-", "") +
+						(pages ? "-compare" : "-staging") +
+						".ashwovestudio.workers.dev/";
+					if (!f?.url().startsWith(expected))
 						throw Error("Unexpected preview origin");
 					const child = await f.evaluate(() => {
 						const nav = performance.getEntriesByType("navigation")[0];
@@ -151,6 +150,22 @@ try {
 						throw Error("Incomplete navigation or request error");
 					result.push(a);
 					console.log(width, id, visit, a.html, a.ready, a.open, a.kb, a.enter);
+				}
+				if (pages && id === "little-rill") {
+					await p.locator("#little-rill .action").click();
+					await p.waitForSelector("dialog[data-state=open]");
+					const school = p.frames()[1];
+					if (width < 960) await school.locator(".menu-toggle").click();
+					await school
+						.locator('a[href*="plan-a-visit"]:visible')
+						.first()
+						.click();
+					await school.waitForURL("**/plan-a-visit/");
+					await school.waitForSelector("#visit-form");
+					await p.getByRole("button", { name: "Back to Ashwove" }).click();
+					await p.waitForSelector("dialog", { state: "detached" });
+					if (new URL(p.url()).hash !== "#little-rill" || errors.length)
+						throw Error("Planner return failed");
 				}
 			} catch (e) {
 				process.exitCode = 1;

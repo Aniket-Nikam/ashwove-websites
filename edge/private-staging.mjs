@@ -1,3 +1,4 @@
+import { simulate } from "./demo-visit.mjs";
 import { bootstrap, exchange, session } from "./preview-session.mjs";
 import contact, { Inbox } from "./contact.mjs";
 import audio from "./audio.mjs";
@@ -39,7 +40,12 @@ export default {
 		if (!env.STAGING_PROJECT && path.startsWith("/_preview/"))
 			return bootstrap(request, env, path.slice(10));
 		let result;
-		if (env.STAGING_PROJECT === "little-rill") {
+		if (env.STAGING_PROJECT === "little-rill" && env.PROGRAMMES) {
+			result =
+				path === "/sample-visit"
+					? await simulate(request, env)
+					: await env.ASSETS.fetch(request);
+		} else if (env.STAGING_PROJECT === "little-rill") {
 			if (!env.SCHOOL || !env.RILL_ORIGIN_KEY)
 				return new Response("Preview unavailable", { status: 503 });
 			if (path === "/_origin/connect") {

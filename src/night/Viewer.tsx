@@ -55,8 +55,13 @@ export const projects = [
 		decision:
 			"The stream carries the eye from the children to the school. Turning storybook spreads shows the rhythm of the day. Families can also go straight to programme information or visit planning.",
 		result:
-			"School staff can maintain content in WordPress. The visit flow demonstrates how to collect an enquiry in a local test environment. It does not book a real school visit.",
-		tech: "A native PHP theme, WordPress blocks, MariaDB, CSS and JavaScript. A portrait garden keeps the stream and children in frame on phones. Island navigation gives parents a direct route through the story.",
+			import.meta.env.VITE_RILL_DEMO === "yes"
+				? "This separate demonstration preserves the original WordPress design. The sample visit planner simulates a request. There is no live WordPress administration or booking."
+				: "School staff can maintain content in WordPress. The visit flow demonstrates how to collect an enquiry in a local test environment. It does not book a real school visit.",
+		tech:
+			import.meta.env.VITE_RILL_DEMO === "yes"
+				? "Built originally in WordPress. This hosted demonstration uses static pages, the original artwork, CSS and JavaScript."
+				: "A native PHP theme, WordPress blocks, MariaDB, CSS and JavaScript. A portrait garden keeps the stream and children in frame on phones. Island navigation gives parents a direct route through the story.",
 	},
 ];
 export const getStudy = () =>
@@ -323,12 +328,44 @@ function Portal({ p, done }: { p: Project; done: () => void }) {
 		addEventListener("ash-history-exit", back);
 		// Vellum reserves its GSAP introduction for unanchored visits.
 		// The embedded mirror must already be in its settled pose when measured.
-		child.src =
-			import.meta.env.VITE_PRIVATE_PREVIEW === "yes"
-				? "/_preview/" + p.id
-				: i === 1
-					? new URL("#ashwove-entry", url).href
-					: url;
+		if (
+			import.meta.env.VITE_PRIVATE_PREVIEW === "yes" &&
+			import.meta.env.VITE_RILL_DEMO === "yes"
+		) {
+			const target = "preview-" + crypto.randomUUID();
+			if (!child.contentWindow) return fail();
+			child.contentWindow.name = target;
+			fetch("/_preview/" + p.id, {
+				signal: abort.signal,
+				headers: { "X-Ashwove-Preview": "frame" },
+			})
+				.then(async (r) => {
+					if (!r.ok) return fail();
+					const { proof } = await r.json();
+					if (abort.signal.aborted || dead || closing) return;
+					if (!/^\d{13}\.[a-f0-9]{64}$/.test(proof)) return fail();
+					// Submit from the studio so the receiver sees the trusted referrer.
+					const form = document.createElement("form");
+					form.target = target;
+					form.method = "post";
+					form.action = new URL("/_session", url).href;
+					const field = document.createElement("input");
+					field.type = "hidden";
+					field.name = "proof";
+					field.value = proof;
+					form.append(field);
+					document.body.append(form);
+					form.submit();
+					form.remove();
+				})
+				.catch(fail);
+		} else
+			child.src =
+				import.meta.env.VITE_PRIVATE_PREVIEW === "yes"
+					? "/_preview/" + p.id
+					: i === 1
+						? new URL("#ashwove-entry", url).href
+						: url;
 		if (!ok)
 			fetch("/ready/" + i + "?attempt=" + attempt, { signal: abort.signal })
 				.then((r) => {

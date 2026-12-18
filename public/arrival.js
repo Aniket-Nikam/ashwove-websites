@@ -44,6 +44,13 @@
 		const anchor = document.querySelector(target);
 		if (location.pathname !== "/" || !anchor) return;
 		try {
+			// Fetch the transition artwork while the garden initializes.
+			const background =
+				project === "little-rill" &&
+				anchor.querySelector(".theatre-background");
+			const poster = background ? new Image() : null;
+			if (poster)
+				poster.src = new URL("garden-desktop.webp", background.src).href;
 			if (target === ".paper-theatre" && !anchor.dataset.ready)
 				await new Promise((resolve) =>
 					document.addEventListener("gardenready", resolve, { once: true }),
@@ -71,11 +78,9 @@
 			// poster through the cut, then lift its paper edge to uncover the stage.
 			let paper;
 			if (project === "little-rill") {
-				const background = anchor.querySelector(".theatre-background");
-				if (background) {
-					paper = new Image();
+				if (poster) {
+					paper = poster;
 					paper.alt = "";
-					paper.src = new URL("garden-desktop.webp", background.src).href;
 					Object.assign(paper.style, {
 						position: "absolute",
 						inset: "0",
