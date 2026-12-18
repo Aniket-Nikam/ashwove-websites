@@ -1,5 +1,15 @@
 # InfinityFree compatibility test · 18 December 2026
 
+## Recheck at 11:01 IST
+
+Google Public DNS and Cloudflare DNS both returned status 0 and A 185.27.134.216. Public propagation has therefore been observed at both resolvers. The Windows resolver and both the in-app browser and native Brave still could not resolve the hostname. This is now a local/network reachability blocker rather than evidence that public DNS is universally absent.
+
+A separate Node HTTPS diagnostic connected to that publicly verified IP while keeping the original server name and normal certificate validation. TLS was authorized and HTTP status was 200, with no password challenge. The response is InfinityFree's browser-verification layer, not proof that the protected PHP file ran. No password was sent, no certificate validation disabled, no browser protection changed, and no hosts-file or DNS-setting override was applied. An attempted native-browser tab cleanup was interrupted by user input, so browser control was left with the user.
+
+WordPress installation and InfinityFree transition tests remain blocked until the site can be accessed normally through a browser and anonymous/private behavior verified. No further infrastructure experiments or temporary production tunnel will be used. Existing working Cloudflare deployments remain unchanged.
+
+If the mandatory iframe/cookie check makes embedding unsuitable, evaluate direct navigation before rejecting the host. Use a normal link with a reversible departure state on the studio, destination entry state and a visible Back to Ashwove control. Return only to a fixed allowlisted studio origin. Keep selected project/scroll state in the studio browser session and preserve normal history, keyboard, reduced motion and refresh behavior. Cross-origin full-document navigation must not be presented as an uninterrupted shared-element animation. Test all three entry/return pairs at desktop and mobile. No such alternative has been deployed, and no approved design is being replaced pre-emptively.
+
 Status is pending DNS and live HTTPS validation. No migration selected. The founder authorized a free protected test account using ashwovestudio@gmail.com and accepted provider terms and privacy policy. A free account and isolated subdomain ashwove-rill-probe.page.gd were created. No paid service, domain purchase or public studio release.
 
 Directory Privacy was enabled for the entire root, with directory listing disabled. The founder added a test user. The dashboard now shows one user and a root .htaccess file. No credentials are included in this record. Account credentials and directory credentials are separate. Hosting control panel links can contain credentials, so keep them private and avoid screenshots or exports of raw links.
