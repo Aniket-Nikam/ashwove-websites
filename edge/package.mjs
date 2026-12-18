@@ -143,6 +143,10 @@ headers(
 	site,
 	"frame-ancestors 'none'; frame-src " + origins.slice(1).join(" "),
 );
+if (process.argv.includes("--studio-only")) {
+	console.log(root);
+	process.exit(0);
+}
 const tracks = [];
 for (const file of readdirSync(sources.f)) {
 	if (

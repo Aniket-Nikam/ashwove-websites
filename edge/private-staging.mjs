@@ -1,5 +1,11 @@
 import { simulate } from "./demo-visit.mjs";
-import { bootstrap, exchange, session } from "./preview-session.mjs";
+import {
+	alternative,
+	supportsAlternative,
+	bootstrap,
+	exchange,
+	session,
+} from "./preview-session.mjs";
 import contact, { Inbox } from "./contact.mjs";
 import audio from "./audio.mjs";
 export { Inbox };
@@ -115,7 +121,34 @@ export default {
 				.on("img[src]", mediaAlias)
 				.transform(result);
 		}
+		const alternateFrame =
+			env.STAGING_PROJECT &&
+			supportsAlternative(env) &&
+			result.headers.get("content-type")?.startsWith("text/html");
+		if (
+			alternateFrame &&
+			request.headers.get("referer")?.startsWith(alternative + "/")
+		) {
+			result = new HTMLRewriter()
+				.on("script[data-studio]", {
+					element(el) {
+						el.setAttribute("data-studio", alternative);
+					},
+				})
+				.transform(result);
+		}
 		const headers = new Headers(result.headers);
+		if (alternateFrame && headers.has("Content-Security-Policy")) {
+			headers.set(
+				"Content-Security-Policy",
+				headers
+					.get("Content-Security-Policy")
+					.replace(
+						"frame-ancestors " + env.SITE,
+						"frame-ancestors " + env.SITE + " " + alternative,
+					),
+			);
+		}
 		// Reuse only non-sensitive binary artwork and fonts in this authenticated frame.
 		// Documents, scripts, session exchanges, forms and direct Basic requests stay uncached.
 		const media =

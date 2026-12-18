@@ -592,9 +592,11 @@ export function Business({ kept, set }: Props) {
 								{import.meta.env.VITE_SITE_ORIGIN &&
 									import.meta.env.VITE_PUBLIC_LAUNCH !== "yes" &&
 									"Private preview. Use fictional details only. "}
-								{import.meta.env.VITE_SITE_ORIGIN
-									? "Cloudflare stores the brief for 30 days and processes network details to limit spam. A separate copy goes to Google Mail. Ask us to access or delete your details at ashwovestudio@gmail.com. "
-									: "Local test only. Use fictional details. Records expire after 30 days. "}
+								{import.meta.env.VITE_NETLIFY_FORMS === "yes"
+									? "Netlify stores the brief and screens submissions for spam with Akismet. Netlify sends a copy to our Gmail inbox. We remove initial enquiries within 30 days unless needed for active projects or legal obligations. For access or deletion, contact ashwovestudio@gmail.com. "
+									: import.meta.env.VITE_SITE_ORIGIN
+										? "Cloudflare stores the brief for 30 days and processes network details to limit spam. A separate copy goes to Google Mail. Ask us to access or delete your details at ashwovestudio@gmail.com. "
+										: "Local test only. Use fictional details. Records expire after 30 days. "}
 								<a
 									download="Ashwove-brief.txt"
 									href={

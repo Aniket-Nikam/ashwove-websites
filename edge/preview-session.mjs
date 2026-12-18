@@ -9,6 +9,13 @@ const staging = new Map(
 const comparison = new Map(
 	[...staging].map(([id, url]) => [id, url.replace("-staging.", "-compare.")]),
 );
+export const alternative = "https://ashwove.netlify.app";
+export function supportsAlternative(env) {
+	return (
+		env.SITE === "https://ashwove.pages.dev" &&
+		env.SECOND_REVIEW === alternative
+	);
+}
 function sessionKey(env) {
 	return env.SITE === "https://ashwove.pages.dev"
 		? env.STAGING_AUTH + "/comparison"
@@ -106,17 +113,30 @@ export async function bootstrap(request, env, id) {
 }
 export async function exchange(request, env) {
 	const id = env.STAGING_PROJECT;
+	const other =
+		supportsAlternative(env) && request.headers.get("origin") === alternative;
 	const reject = () => new Response(null, { status: 403, headers: common });
 	if (
 		request.method !== "POST" ||
-		request.headers.get("origin") !== env.SITE ||
+		(!other && request.headers.get("origin") !== env.SITE) ||
 		new URL(request.url).origin !== projects(env).get(id) ||
 		request.headers.get("sec-fetch-dest") !== "iframe" ||
 		!(Number(request.headers.get("content-length") || Infinity) <= 256)
 	)
 		return reject();
 	const proof = new URLSearchParams(await request.text()).get("proof") || "";
-	if (!(await valid(sessionKey(env), "entry", id, proof))) return reject();
+	const key = other
+		? Array.from(
+				new Uint8Array(
+					await crypto.subtle.digest(
+						"SHA-256",
+						encode("ashwove.netlify.app/entry/" + env.STAGING_AUTH),
+					),
+				),
+				(b) => b.toString(16).padStart(2, "0"),
+			).join("")
+		: sessionKey(env);
+	if (!(await valid(key, "entry", id, proof))) return reject();
 	const reuse = await session(request, env, 120000);
 	const value = reuse
 		? ""

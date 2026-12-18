@@ -7,3 +7,5 @@ review/
 .wrangler/
 .dev.vars*
 candidate/
+alternative/output/
+.netlify/
