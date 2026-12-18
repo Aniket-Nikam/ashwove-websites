@@ -69,8 +69,63 @@ export default {
 				path === "/api/enquiry" && !env.STAGING_PROJECT
 					? await contact.fetch(request, env)
 					: await env.ASSETS.fetch(request);
+		if (
+			path === "/" &&
+			result.ok &&
+			request.method === "GET" &&
+			env.STAGING_PROJECT === "little-rill" &&
+			env.RILL_SHARED_IMAGES
+		) {
+			// Only de-duplicate media that the packager verified byte for byte.
+			const shared = new Set(env.RILL_SHARED_IMAGES.split(","));
+			const images = "/wp-content/themes/little-rill/assets/images/";
+			const mediaAlias = {
+				element(el) {
+					const key = el.tagName === "img" ? "src" : "href";
+					const url = el.getAttribute(key) || "";
+					const file = url.split("/").pop();
+					if (
+						!shared.has(file) ||
+						!url.endsWith("/wp-content/uploads/2026/12/" + file)
+					)
+						return;
+					if (key === "href") el.remove();
+					else el.setAttribute("src", images + file);
+				},
+			};
+			result = new HTMLRewriter()
+				.on("head", {
+					element(el) {
+						if (request.headers.get("Sec-Fetch-Dest") === "iframe")
+							el.prepend(
+								'<link rel="preload" as="image" href="' +
+									images +
+									'garden-desktop.webp">',
+								{ html: true },
+							);
+					},
+				})
+				.on("link[rel=preload][as=image]", mediaAlias)
+				.on("img[src]", mediaAlias)
+				.transform(result);
+		}
 		const headers = new Headers(result.headers);
-		headers.set("Cache-Control", "no-store");
+		// Reuse only non-sensitive binary artwork and fonts in this authenticated frame.
+		// Documents, scripts, session exchanges, forms and direct Basic requests stay uncached.
+		const media =
+			mismatch &&
+			env.STAGING_PROJECT &&
+			request.method === "GET" &&
+			result.status === 200 &&
+			/\.(webp|woff2?)$/i.test(path) &&
+			/^(image\/webp|font\/woff2?)(;|$)/i.test(
+				headers.get("content-type") || "",
+			);
+		headers.set(
+			"Cache-Control",
+			media ? "private, max-age=120, must-revalidate" : "no-store",
+		);
+		if (media) headers.append("Vary", "Cookie, Authorization");
 		headers.set("X-Robots-Tag", "noindex");
 		headers.set("Strict-Transport-Security", "max-age=31536000");
 		return new Response(result.body, { status: result.status, headers });

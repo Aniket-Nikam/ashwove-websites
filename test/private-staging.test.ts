@@ -68,12 +68,13 @@ test("only authenticated studio frames can open scoped private project sessions"
 	const html = await (await start(env.STAGING_AUTH)).text();
 	const proof = html.match(/value="([^"]+)"/)?.[1];
 	assert.ok(proof);
-	const post = (value, origin = SITE) =>
+	const post = (value, origin = SITE, cookie = "") =>
 		staging.fetch(
 			new Request(host + "/_session", {
 				method: "POST",
 				headers: {
 					...headers,
+					cookie,
 					origin,
 					"content-length": String(value.length + 6),
 				},
@@ -85,12 +86,49 @@ test("only authenticated studio frames can open scoped private project sessions"
 	assert.equal((await post(proof + "a")).status, 403);
 	const result = await post(proof);
 	assert.equal(result.status, 303);
-	const value = result.headers.get("set-cookie")!;
+	const value = result.headers.get("set-cookie");
+	assert.ok(value);
 	assert.match(value, /Secure; HttpOnly; SameSite=None; Partitioned/);
 	const cookie = value.split(";")[0];
+	assert.equal(
+		(await post(proof, SITE, cookie)).headers.has("set-cookie"),
+		false,
+	);
 	const read = (url, backend) =>
 		staging.fetch(new Request(url, { headers: { cookie } }), backend);
 	assert.equal((await read(host, project)).status, 200);
+	const artwork = {
+		...project,
+		ASSETS: {
+			fetch: () =>
+				new Response("art", { headers: { "Content-Type": "image/webp" } }),
+		},
+	};
+	const image = await read(host + "/cover.webp", artwork);
+	assert.equal(
+		image.headers.get("cache-control"),
+		"private, max-age=120, must-revalidate",
+	);
+	assert.equal(image.headers.get("vary"), "Cookie, Authorization");
+	assert.equal(
+		(await read(host, project)).headers.get("cache-control"),
+		"no-store",
+	);
+	assert.equal(
+		(await staging.fetch(new Request(host + "/cover.webp"), artwork)).status,
+		401,
+	);
+	assert.equal(
+		(
+			await staging.fetch(
+				new Request(host + "/cover.webp", {
+					headers: { authorization: env.STAGING_AUTH },
+				}),
+				artwork,
+			)
+		).headers.get("cache-control"),
+		"no-store",
+	);
 	assert.equal((await read(SITE, env)).status, 401);
 	assert.equal(
 		(

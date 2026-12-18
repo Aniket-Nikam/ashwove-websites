@@ -68,7 +68,7 @@ for (const [name, project] of [
 	if (name === "rill") {
 		mkdirSync(directory + "/rill", { recursive: true });
 		writeFileSync(directory + "/rill/404.html", "Private school staging");
-		await packageSchool(directory + "/rill");
+		c.vars.RILL_SHARED_IMAGES = await packageSchool(directory + "/rill");
 		c.assets.directory = "./rill";
 		c.durable_objects = {
 			bindings: [{ name: "SCHOOL", class_name: "SchoolBridge" }],
@@ -111,9 +111,17 @@ async function packageSchool(dir) {
 		mkdirSync(dir + path.slice(0, path.lastIndexOf("/")), { recursive: true });
 		writeFileSync(dir + path, new Uint8Array(await r.arrayBuffer()));
 	}
+	const shared = ["making", "stories", "discovery-corner", "outdoor-discovery"]
+		.map((x) => x + ".webp")
+		.filter((file) =>
+			readFileSync(dir + theme + "images/" + file).equals(
+				readFileSync(dir + "/wp-content/uploads/2026/12/" + file),
+			),
+		);
 	writeFileSync(dir + "/ash-arrival.js", readFileSync("public/arrival.js"));
 	writeFileSync(
 		dir + "/_headers",
 		"/*\n  X-Content-Type-Options: nosniff\n  Content-Security-Policy: default-src 'none'; frame-ancestors 'none'\n",
 	);
+	return shared.join(",");
 }

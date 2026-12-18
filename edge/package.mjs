@@ -62,6 +62,9 @@ for (const part of "f/f01 f/print0 f/print1 f/print2 v/13020889 v/15491629 l/gar
 		site + "/art/" + part + ".webp",
 	);
 }
+const hints = [rill, frequency, vellum]
+	.map((origin) => '<link rel="preconnect" href="' + origin + '">')
+	.join("");
 const base = read(site + "/index.html");
 const pages = [
 	["", "", ""],
@@ -107,6 +110,7 @@ for (const [path, name, description] of pages) {
 			'<link rel="preload" as="image" href="/art/f/f01.webp">',
 			"",
 		);
+	if (!path) html = html.replace("</head>", hints + "</head>");
 	if (index) html = html.replace('content="noindex"', 'content="index,follow"');
 	put(site + (path || "/index") + ".html", html);
 }
@@ -184,6 +188,14 @@ for (const [dir, project, files] of [
 }
 for (const slug of ["appointments", "treatments", "colour-atelier", "studio"])
 	copy(v + "/index.html", v + "/" + slug + ".html");
+// Only the landing route uses both mirror images.
+put(
+	v + "/index.html",
+	read(v + "/index.html").replace(
+		"<head>",
+		'<head><link rel="preload" as="image" href="/13020889.webp"><link rel="preload" as="image" href="/15491629.webp">',
+	),
+);
 put(
 	root + "/little-rill/ashwove.php",
 	"<?php\nif (!defined('ABSPATH')) exit;\nadd_action('wp_head', static function () {\n if (is_admin() || is_user_logged_in()) return;\n echo '<script src=\"' . esc_url(plugins_url('arrival.js', __FILE__)) . '\" data-studio=\"" +

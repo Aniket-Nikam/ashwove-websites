@@ -92,26 +92,28 @@ export async function exchange(request, env) {
 		return reject();
 	const proof = new URLSearchParams(await request.text()).get("proof") || "";
 	if (!(await valid(env.STAGING_AUTH, "entry", id, proof))) return reject();
-	const value = await sign(
-		env.STAGING_AUTH,
-		"session",
-		id,
-		Date.now() + 1800000,
-	);
+	const reuse = await session(request, env, 120000);
+	const value = reuse
+		? ""
+		: await sign(env.STAGING_AUTH, "session", id, Date.now() + 1800000);
 	return new Response(null, {
 		status: 303,
 		headers: {
 			...common,
 			Location: hosts.get(id) + (id === "vellum" ? "/#ashwove-entry" : "/"),
-			"Set-Cookie":
-				cookie +
-				"=" +
-				value +
-				"; Path=/; Max-Age=1800; Secure; HttpOnly; SameSite=None; Partitioned",
+			...(reuse
+				? {}
+				: {
+						"Set-Cookie":
+							cookie +
+							"=" +
+							value +
+							"; Path=/; Max-Age=1800; Secure; HttpOnly; SameSite=None; Partitioned",
+					}),
 		},
 	});
 }
-export function session(request, env) {
+export function session(request, env, minRemaining = 0) {
 	const id = env.STAGING_PROJECT;
 	if (!hosts.has(id) || new URL(request.url).origin !== hosts.get(id))
 		return false;
@@ -120,6 +122,8 @@ export function session(request, env) {
 		.find((c) => c.startsWith(cookie + "="));
 	return (
 		!!value &&
+		Number(value.slice(cookie.length + 1, cookie.length + 14)) >
+			Date.now() + minRemaining &&
 		valid(env.STAGING_AUTH, "session", id, value.slice(cookie.length + 1))
 	);
 }
