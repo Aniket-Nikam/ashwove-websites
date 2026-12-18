@@ -83,6 +83,15 @@ export function Business({ kept, set }: Props) {
 					}),
 				},
 			);
+			if (response.status === 202) {
+				setResult({
+					key,
+					receipt: "",
+					error:
+						"We couldn’t verify delivery. Your details are still here. Retry checks for confirmation without sending a second copy. You can also email us directly.",
+				});
+				return;
+			}
 			if (response.status === 422 || response.status === 429) {
 				setResult({
 					key,
@@ -110,7 +119,7 @@ export function Business({ kept, set }: Props) {
 				key,
 				receipt: "",
 				error:
-					"We couldn’t confirm receipt. Your details are still here. Retry without changing them.",
+					"We couldn’t confirm receipt. Your details are still here. Retry or email us directly.",
 			});
 		} finally {
 			pending.current = false;
@@ -593,7 +602,7 @@ export function Business({ kept, set }: Props) {
 									import.meta.env.VITE_PUBLIC_LAUNCH !== "yes" &&
 									"Private preview. Use fictional details only. "}
 								{import.meta.env.VITE_NETLIFY_FORMS === "yes"
-									? "Netlify stores the brief and screens submissions for spam with Akismet. Netlify sends a copy to our Gmail inbox. We remove initial enquiries within 30 days unless needed for active projects or legal obligations. For access or deletion, contact ashwovestudio@gmail.com. "
+									? "Netlify stores the brief and screens submissions for spam with Akismet. Netlify sends verified submissions to our Gmail inbox. We remove initial enquiries within 30 days unless needed for active projects or legal obligations. For access or deletion, contact ashwovestudio@gmail.com. "
 									: import.meta.env.VITE_SITE_ORIGIN
 										? "Cloudflare stores the brief for 30 days and processes network details to limit spam. A separate copy goes to Google Mail. Ask us to access or delete your details at ashwovestudio@gmail.com. "
 										: "Local test only. Use fictional details. Records expire after 30 days. "}
@@ -646,6 +655,24 @@ export function Business({ kept, set }: Props) {
 								: receipt
 									? "Received by Ashwove. Reference " + receipt
 									: error}
+							{!busy && error && (
+								<span className="emailFallback">
+									<a href="mailto:ashwovestudio@gmail.com?subject=Website%20redesign%20enquiry">
+										ashwovestudio@gmail.com
+									</a>
+									<br />
+									<a
+										download="Ashwove-brief.txt"
+										href={
+											"data:text/plain;charset=utf-8," +
+											encodeURIComponent(text)
+										}
+									>
+										Save your brief
+									</a>{" "}
+									to attach to your email.
+								</span>
+							)}
 						</p>
 					)}
 				</form>

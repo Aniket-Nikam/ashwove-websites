@@ -154,6 +154,18 @@
 .garden .receipt:not(:empty) {
 	padding-block: 1em;
 }
+.garden .receipt .emailFallback {
+	display: block;
+	margin-top: 0.6em;
+	color: #fffaeb;
+}
+.garden .emailFallback a {
+	display: inline-block;
+	max-width: 100%;
+	padding-block: 0.35em;
+	text-decoration: underline;
+	text-underline-offset: 0.2em;
+}
 .garden .summary .delivery {
 	margin: 0;
 	line-height: 1.5;

@@ -87,11 +87,32 @@ test("Netlify preserves all fields and recalculates pricing before native dispat
 });
 test("HTTP 200 alone is insufficient and a delayed verified event recovers on retry", async () => {
 	const { call, sent, store } = setup();
-	assert.equal((await call(input, origin, false)).status, 503);
-	assert.equal((await call()).status, 503);
+	const pending = await call(input, origin, false);
+	assert.equal(pending.status, 202);
+	assert.deepEqual(await pending.json(), { accepted: false, pending: true });
+	assert.equal((await call()).status, 202);
 	await confirm(store, sent[0]);
 	assert.equal((await call()).status, 201);
 	assert.equal(sent.length, 1);
+});
+test("Advanced with optional details omitted stays unconfirmed without a verified event", async () => {
+	const { call, sent, store } = setup();
+	const { business, country, email, url, goal } = input.data;
+	const brief = {
+		...input,
+		id: "advanced",
+		extras: [],
+		data: { business, country, email, url, goal },
+	};
+	assert.equal((await call(brief, origin, false)).status, 202);
+	const key = "confirmed/" + sent[0].reference;
+	const row = await store.get(key);
+	row.time -= 60000;
+	assert.equal((await call(brief)).status, 202);
+	assert.equal(sent.length, 1);
+	assert.equal(sent[0].requirements, "");
+	await confirm(store, sent[0]);
+	assert.equal((await call(brief)).status, 201);
 });
 test("Explicit upstream rejection permits a retry with the same reference", async () => {
 	const { call, sent } = setup();

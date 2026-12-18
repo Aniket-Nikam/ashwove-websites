@@ -24,6 +24,17 @@ const reply = (status, receipt) =>
 			...(status === 429 ? { "Retry-After": "600" } : {}),
 		},
 	});
+function waiting(reference) {
+	// A provider acknowledgement is not a verified form submission.
+	console.info("Enquiry awaiting verification", reference);
+	return Response.json(
+		{ accepted: false, pending: true },
+		{
+			status: 202,
+			headers: { "Cache-Control": "no-store", "Retry-After": "5" },
+		},
+	);
+}
 export async function confirm(store, data) {
 	if (!/^[a-f0-9-]{36}$/.test(data.reference)) return;
 	const key = "confirmed/" + data.reference;
@@ -113,6 +124,10 @@ export async function submit(
 		// A failed quota check or interrupted reservation must remain retryable.
 		const state = await store.getWithMetadata(confirmed, { type: "json" });
 		if (state?.data?.verified) return reply(201, reference);
+		// A retry after the verification window checks authoritative state
+		// immediately. Never replay an uncertain or quarantined delivery.
+		if (state?.data?.pending && now - state.data.time >= 12000)
+			return waiting(reference);
 		if (!state || state.data.rejected) {
 			if (!(await count(store, "daily", now, 86400000, 80))) return reply(503);
 			const claim = await store.setJSON(
@@ -150,15 +165,19 @@ export async function submit(
 					);
 				return reply(503);
 			}
-			if (!result.ok && ![302, 303].includes(result.status)) return reply(503);
+			if (!result.ok && ![302, 303].includes(result.status)) {
+				console.warn("Uncertain Forms dispatch", reference, result.status);
+				return waiting(reference);
+			}
 		}
 		for (let i = 0; i < checks; i++) {
 			if (i) await new Promise((resolve) => setTimeout(resolve, 500));
 			if ((await store.get(confirmed, { type: "json" }))?.verified)
 				return reply(201, reference);
 		}
-		return reply(503);
+		return waiting(reference);
 	} catch {
+		console.error("Enquiry processing failed before confirmation");
 		return reply(503);
 	}
 }
