@@ -1,3 +1,4 @@
+import { simulate } from "../edge/demo-visit.mjs";
 import preview from "./preview.mjs";
 import { review } from "./mode.mjs";
 // Netlify Edge guard. The native form endpoint accepts only the
@@ -25,6 +26,15 @@ export default async (request, context) => {
 			},
 		});
 	if (url.origin !== Netlify.env.get("ASHWOVE_SITE")) return deny();
+	if (!review && url.pathname === "/projects/little-rill/sample-visit") {
+		return simulate(request, {
+			PROGRAMMES: JSON.stringify([
+				"Little explorers (ages 3–4)",
+				"Growing together (ages 4–5)",
+				"Help me choose",
+			]),
+		});
+	}
 	if (request.method === "POST" && url.pathname === "/received.html") {
 		if (
 			!(await same(
@@ -50,6 +60,23 @@ export default async (request, context) => {
 	)
 		return deny();
 	if (!review) {
+		if (/^\/projects\/(frequency|vellum|little-rill)\//.test(url.pathname)) {
+			const result = await context.next();
+			if (
+				result.ok &&
+				result.headers.get("content-type")?.includes("text/html")
+			) {
+				result.headers.set(
+					"Content-Security-Policy",
+					"default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'self'; frame-src 'none'",
+				);
+			} else if (
+				result.ok &&
+				/[.](webp|png|woff2?|svg|mp3|jpg|ico)$/.test(url.pathname)
+			)
+				result.headers.set("Cache-Control", "public, max-age=86400");
+			return result;
+		}
 		if (url.pathname.startsWith("/_preview/")) return deny();
 		return context.next();
 	}

@@ -5,6 +5,31 @@ import { Star } from "./Garden";
 function Plate({ p, study }: { p: Project; study: boolean }) {
 	const [broken, fail] = useState(false);
 	const i = projects.indexOf(p);
+	function warmArtwork() {
+		if (
+			import.meta.env.VITE_PROJECT_COPIES !== "yes" ||
+			document.getElementById("warm-" + p.id)
+		)
+			return;
+		const connection = (
+			navigator as Navigator & { connection?: { saveData?: boolean } }
+		).connection;
+		if (connection?.saveData) return;
+		const link = document.createElement("link");
+		link.id = "warm-" + p.id;
+		link.rel = "preload";
+		link.as = "image";
+		link.href =
+			"/projects/" +
+			p.id +
+			"/" +
+			[
+				"f01.webp",
+				"13020889.webp",
+				"wp-content/themes/little-rill/assets/images/garden-stage.webp",
+			][i];
+		document.head.append(link);
+	}
 	const Title = study ? "h1" : "h3";
 	const loading = study ? "eager" : "lazy";
 	return (
@@ -93,7 +118,12 @@ function Plate({ p, study }: { p: Project; study: boolean }) {
 					</button>
 				)}
 				<div className="choices">
-					<a className="action" href={"#explore-" + p.id}>
+					<a
+						onPointerEnter={warmArtwork}
+						onFocus={warmArtwork}
+						className="action"
+						href={"#explore-" + p.id}
+					>
 						<Star points={12} />
 						Explore website
 					</a>

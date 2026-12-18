@@ -113,7 +113,9 @@ function Portal({ p, done }: { p: Project; done: () => void }) {
 		import.meta.env.VITE_RILL_ORIGIN,
 	][i];
 	const url =
-		configuredOrigin || "http://127.0.0.1:" + [4313, 4312, 4315][i] + "/";
+		import.meta.env.VITE_PROJECT_COPIES === "yes"
+			? new URL("/projects/" + p.id + "/", location.origin).href
+			: configuredOrigin || "http://127.0.0.1:" + [4313, 4312, 4315][i] + "/";
 	const close = useRef(() => {});
 	useLayoutEffect(() => {
 		const dialog = ref.current;
@@ -200,7 +202,32 @@ function Portal({ p, done }: { p: Project; done: () => void }) {
 			el.loading = "eager";
 			void el.decode().catch(() => {});
 		}
-		const timeout = setTimeout(fail, 8500);
+		let timeout = setTimeout(checkStall, 8500);
+		const deadline = performance.now() + 25000;
+		// Deferred scripts may still be downloading before the first frame message.
+		// Check completed resources only in our own project document, with a hard cap.
+		function checkStall() {
+			if (dead || closing || opened) return;
+			const remaining = deadline - performance.now();
+			if (import.meta.env.VITE_PROJECT_COPIES === "yes" && remaining > 0) {
+				const view = child?.contentDocument?.defaultView;
+				if (view && view.location.pathname === new URL(url).pathname) {
+					const clock = view.performance;
+					const latest = clock
+						.getEntriesByType("resource")
+						.reduce(
+							(end, entry) => Math.max(end, entry.startTime + entry.duration),
+							0,
+						);
+					const grace = 8500 - (clock.now() - latest);
+					if (latest > 0 && grace > 0) {
+						timeout = setTimeout(checkStall, Math.min(grace, remaining));
+						return;
+					}
+				}
+			}
+			fail();
+		}
 		function fail() {
 			if (!dead && !closing && !opened) {
 				dead = true;
@@ -315,6 +342,15 @@ function Portal({ p, done }: { p: Project; done: () => void }) {
 			}
 			if (e.data?.type === "ash-return") {
 				close.current();
+				return;
+			}
+			// Reset the stall watchdog only on real project milestones.
+			if (!opened && e.data?.type === "ash-progress") {
+				clearTimeout(timeout);
+				timeout = setTimeout(
+					checkStall,
+					Math.min(8500, deadline - performance.now()),
+				);
 				return;
 			}
 			if (e.data?.type === "ash-failed") {
@@ -495,6 +531,13 @@ function Portal({ p, done }: { p: Project; done: () => void }) {
 			)}
 			{(state === "loading" || state === "error") && (
 				<div className="waiting">
+					{state === "loading" && (
+						<div
+							className="bloomTrack"
+							role="progressbar"
+							aria-label={"Opening " + p.name}
+						/>
+					)}
 					<span role="status">
 						{state === "loading"
 							? "Opening " + p.name
@@ -507,7 +550,7 @@ function Portal({ p, done }: { p: Project; done: () => void }) {
 			)}
 			{state === "error" && (
 				<div className="failure" role="alert">
-					Check your connection and try again.{" "}
+					{p.name} couldn’t open.{" "}
 					<button
 						type="button"
 						onClick={() => {
@@ -517,7 +560,7 @@ function Portal({ p, done }: { p: Project; done: () => void }) {
 					>
 						Retry
 					</button>{" "}
-					<a href={url}>Open directly</a>
+					<a href={configuredOrigin || url}>Open directly</a>
 				</div>
 			)}
 		</dialog>

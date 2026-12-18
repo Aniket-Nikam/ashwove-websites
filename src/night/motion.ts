@@ -45,7 +45,7 @@ export function choreograph(
 	const move = (el: Element, frames: Keyframe[]) =>
 		anim.push(
 			el.animate(frames, {
-				duration: [980, 1040, 1120][index],
+				duration: [740, 800, 890][index],
 				direction: returning ? "reverse" : "normal",
 				fill: "both",
 				easing: "cubic-bezier(.35,.09,.57,1)",

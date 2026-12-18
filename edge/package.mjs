@@ -70,9 +70,12 @@ for (const part of "f/f01 f/print0 f/print1 f/print2 v/13020889 v/15491629 l/gar
 		site + "/art/" + part + ".webp",
 	);
 }
-const hints = [rill, frequency, vellum]
-	.map((origin) => '<link rel="preconnect" href="' + origin + '">')
-	.join("");
+const hints =
+	process.env.VITE_PROJECT_COPIES === "yes"
+		? ""
+		: [rill, frequency, vellum]
+				.map((origin) => '<link rel="preconnect" href="' + origin + '">')
+				.join("");
 const fonts = readdirSync(site + "/assets")
 	.filter((file) =>
 		/^(dm-sans|italiana)-latin-(wght|400)-normal-[\w-]+\.woff2$/.test(file),

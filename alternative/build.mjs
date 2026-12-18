@@ -1,3 +1,4 @@
+import { projects } from "./projects.mjs";
 import { execFileSync } from "node:child_process";
 import {
 	mkdirSync,
@@ -28,6 +29,7 @@ if (probe) {
 		VITE_SITE_ORIGIN: "https://ashwove.netlify.app",
 		VITE_RILL_DEMO: "yes",
 		VITE_PRIVATE_PREVIEW: release ? "no" : "yes",
+		VITE_PROJECT_COPIES: release ? "yes" : "no",
 		VITE_NETLIFY_FORMS: "yes",
 	};
 	const origins = ["frequency", "vellum", "rill"].map(
@@ -47,6 +49,11 @@ if (probe) {
 		.split(/\r?\n/)
 		.at(-1);
 	cpSync(built + "/studio", out, { recursive: true });
+	if (release)
+		await projects(
+			out,
+			process.env.ASHWOVE_PROJECT_BUNDLE || "candidate/1797610513392",
+		);
 	const headers = out + "/_headers";
 	if (!release)
 		writeFileSync(
@@ -88,9 +95,14 @@ copyFileSync(
 	"alternative/preview.mjs",
 	root + "/netlify/edge-functions/lib/preview.mjs",
 );
+copyFileSync(
+	"edge/demo-visit.mjs",
+	root + "/netlify/edge-functions/lib/demo-visit.mjs",
+);
 writeFileSync(
 	root + "/netlify/edge-functions/gate.mjs",
 	readFileSync("alternative/gate.mjs", "utf8")
+		.replace("../edge/demo-visit.mjs", "./lib/demo-visit.mjs")
 		.replace("./preview.mjs", "./lib/preview.mjs")
 		.replace("./mode.mjs", "./lib/mode.mjs"),
 );

@@ -1,8 +1,11 @@
 // Loaded by trusted standalone templates. No input or document content leaves the frame.
 (() => {
-	if (parent === window || !document.referrer) return;
-	const origin = new URL(document.referrer).origin;
+	if (parent === window) return;
 	const settings = document.currentScript?.dataset;
+	const origin = document.referrer
+		? new URL(document.referrer).origin
+		: settings?.studio;
+	if (!origin) return;
 	const local = location.hostname === "127.0.0.1";
 	const trusted = local
 		? [
@@ -39,10 +42,24 @@
 			send("ash-return");
 	});
 	async function prepare() {
+		if (settings?.home && location.pathname === settings.home) {
+			send("ash-progress");
+			document.addEventListener(
+				"load",
+				(event) => {
+					if (
+						event.target instanceof HTMLImageElement &&
+						event.target.closest(target)
+					)
+						send("ash-progress");
+				},
+				true,
+			);
+		}
 		for (let n = 0; n < 120 && !document.querySelector(target); n++)
 			await new Promise((r) => setTimeout(r, 25));
 		const anchor = document.querySelector(target);
-		if (location.pathname !== "/" || !anchor) return;
+		if (location.pathname !== (settings?.home || "/") || !anchor) return;
 		try {
 			// Fetch the transition artwork while the garden initializes.
 			const background =
@@ -50,7 +67,9 @@
 				anchor.querySelector(".theatre-background");
 			const poster = background ? new Image() : null;
 			if (poster)
-				poster.src = new URL("garden-desktop.webp", background.src).href;
+				poster.src = settings?.home
+					? "/art/l/garden-desktop.webp"
+					: new URL("garden-desktop.webp", background.src).href;
 			if (target === ".paper-theatre" && !anchor.dataset.ready)
 				await new Promise((resolve) =>
 					document.addEventListener("gardenready", resolve, { once: true }),
@@ -78,7 +97,11 @@
 			// poster through the cut, then lift its paper edge to uncover the stage.
 			let paper;
 			if (project === "little-rill") {
-				if (poster) {
+				// Never block a live garden on the optional studio transition poster.
+				if (
+					poster &&
+					(!settings?.home || (poster.complete && poster.naturalWidth))
+				) {
 					paper = poster;
 					paper.alt = "";
 					Object.assign(paper.style, {
@@ -94,11 +117,25 @@
 							? "72% 50%"
 							: "50% 60%",
 					});
-					await paper.decode();
-					anchor.append(paper);
+					try {
+						await paper.decode();
+						anchor.append(paper);
+					} catch {
+						paper = undefined;
+					}
 				}
 			}
-			const critical = Array.from(document.images).filter((img) => {
+			const critical = Array.from(
+				anchor instanceof HTMLImageElement
+					? [anchor]
+					: anchor.querySelectorAll("img"),
+			).filter((img) => {
+				if (
+					project === "vellum" &&
+					anchor.querySelector(".shown") &&
+					!img.matches(".shown")
+				)
+					return false;
 				const b = img.getBoundingClientRect();
 				return (
 					img === anchor ||
@@ -109,10 +146,14 @@
 						getComputedStyle(img).visibility !== "hidden")
 				);
 			});
-			await Promise.all([
-				document.fonts.ready,
-				...critical.map((img) => img.decode()),
-			]);
+			await Promise.all(
+				critical.map((img) => {
+					img.loading = "eager";
+					return img.decode().catch((error) => {
+						if (!img.naturalWidth) throw error;
+					});
+				}),
+			);
 			await new Promise((resolve) =>
 				requestAnimationFrame(() => requestAnimationFrame(resolve)),
 			);

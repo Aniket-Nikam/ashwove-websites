@@ -10,6 +10,15 @@ try {
 			reducedMotion: "reduce",
 		});
 		page.setDefaultTimeout(15000);
+		// Reproduce privacy browsers that suppress the referring URL.
+		if (width === 390)
+			await page.route(base + "/", async (route) => {
+				const response = await route.fetch();
+				await route.fulfill({
+					response,
+					headers: { ...response.headers(), "referrer-policy": "no-referrer" },
+				});
+			});
 		const response = await page.goto(base);
 		assert.equal(response.status(), 200);
 		assert.ok(!response.headers()["www-authenticate"]);
@@ -20,7 +29,25 @@ try {
 		for (const id of ["frequency", "vellum", "little-rill"]) {
 			const project = page.locator("#" + id);
 			await project.locator(".action").click();
+			await page.locator(".bloomTrack").waitFor();
 			await page.waitForSelector("dialog[data-state=open]");
+			const frame = await (
+				await page.locator("dialog iframe").elementHandle()
+			).contentFrame();
+			assert.ok(frame.url().startsWith(base + "/projects/" + id + "/"));
+			if (width === 390)
+				assert.equal(await frame.evaluate(() => document.referrer), "");
+			if (id === "little-rill") {
+				if (width === 390) await frame.locator(".menu-toggle").click();
+				await frame.locator('a[href*="plan-a-visit"]:visible').first().click();
+				await frame.waitForSelector("#visit-form");
+				assert.equal(
+					await frame
+						.locator("#visit-form")
+						.getAttribute("data-visit-endpoint"),
+					"/projects/little-rill/sample-visit",
+				);
+			}
 			assert.equal(await page.locator("dialog").count(), 1);
 			await page.locator(".return").click();
 			await page.waitForSelector("dialog", { state: "detached" });
