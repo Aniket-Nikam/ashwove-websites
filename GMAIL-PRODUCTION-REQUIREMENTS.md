@@ -1,10 +1,10 @@
 # Gmail production authorization
 
-## Current ownership checkpoint · 18 December 2026, 11:14 IST
+## Verified ownership · 18 December 2026, 12:34 IST
 
-The automated branding check returned one concrete issue: Google says the homepage is not registered to the operator. Its instruction is to verify homepage ownership and wait 24 hours before retrying branding checks. Search Console URL-prefix verification was opened under ashwovestudio@gmail.com for https://ashwove-studio-info.ashwovestudio.workers.dev/. Google supplied an HTML meta verification tag. That public tag is now deployed in the homepage, version 4f5de3e4-8cbd-408c-ad7b-99d900e1ab28, and its presence was independently checked over HTTPS.
+Search Console initially rejected the implicit HTML head. Only the approved information homepage received explicit head and body tags. Worker version 9a584460-6427-4388-b97c-9bdcc1be63c1 returned the tag inside head and Google displayed "Ownership verified" via HTML tag for https://ashwove-studio-info.ashwovestudio.workers.dev/ under the studio account. Keep that tag and URL intact.
 
-Browser access became unavailable in this chat before Search Console's final Verify control could be clicked. Ownership is therefore not yet verified. When browser access returns, use the existing Search Console property dialog and its HTML tag method, click Verify and confirm success. Then honor the 24-hour interval specified by the branding issue before retrying. Complete sensitive-scope verification after branding, without bypassing Google's unverified-app warning.
+Honor the branding check's 24-hour wait. Recheck no earlier than 19 December 2026, 12:34 IST. URL-prefix ownership does not verify OAuth branding or sensitive access. No fresh production grant has been installed. The existing send-only grant refreshed and a hosted enquiry reached the business Inbox once after retry on 18 December. Require repeat delivery with a replacement grant and a later refresh beyond the previous Testing window before accepting long-term delivery.
 
 The actual Google Audience status was changed to In production after the founder approved the public pages. This did not replace the existing refresh credential. The attempted fresh production grant stopped at the unverified-app warning and its callback helper was closed. No production grant output file exists. Keep the prior three observed delivery receipts as bounded evidence and retain the current credential until the verified replacement passes delivery and replay checks. Long-term delivery remains unverified.
 
