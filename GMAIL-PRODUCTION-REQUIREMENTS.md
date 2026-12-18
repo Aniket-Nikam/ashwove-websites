@@ -1,5 +1,21 @@
 # Gmail production authorization
 
+## Current ownership checkpoint · 18 December 2026, 11:14 IST
+
+The automated branding check returned one concrete issue: Google says the homepage is not registered to the operator. Its instruction is to verify homepage ownership and wait 24 hours before retrying branding checks. Search Console URL-prefix verification was opened under ashwovestudio@gmail.com for https://ashwove-studio-info.ashwovestudio.workers.dev/. Google supplied an HTML meta verification tag. That public tag is now deployed in the homepage, version 4f5de3e4-8cbd-408c-ad7b-99d900e1ab28, and its presence was independently checked over HTTPS.
+
+Browser access became unavailable in this chat before Search Console's final Verify control could be clicked. Ownership is therefore not yet verified. When browser access returns, use the existing Search Console property dialog and its HTML tag method, click Verify and confirm success. Then honor the 24-hour interval specified by the branding issue before retrying. Complete sensitive-scope verification after branding, without bypassing Google's unverified-app warning.
+
+The actual Google Audience status was changed to In production after the founder approved the public pages. This did not replace the existing refresh credential. The attempted fresh production grant stopped at the unverified-app warning and its callback helper was closed. No production grant output file exists. Keep the prior three observed delivery receipts as bounded evidence and retain the current credential until the verified replacement passes delivery and replay checks. Long-term delivery remains unverified.
+
+## Approved public information and production status
+
+On 18 December 2026 the founder approved publication of only the three information pages and the proposed manual mailbox/backup retention process. They are now publicly reachable without authentication at https://ashwove-studio-info.ashwovestudio.workers.dev/, /privacy and /terms. Cloudflare information-site version a697225b-ab82-4661-acf0-d22165fb5597. No flagship or portfolio access protection was changed. The source is gmail-public-info and edge/gmail-info.jsonc. No customer data, API or credentials are hosted there.
+
+Google accepted the real URLs and authorized parent domain ashwovestudio.workers.dev. Branding changes saved, and the Audience now explicitly shows In production. This removes the app's Testing publishing status. Google still says branding and sensitive data access are unverified. A new send-only authorization attempt showed the unverified-app warning and was not continued, in accordance with the founder's no-security-workarounds instruction. The new production credential file was not created. Existing working credentials remain unchanged and must not yet be treated as free of their original testing grant's lifetime limit.
+
+The supported next step is Google branding verification, started through Verify branding. Its automated checks displayed Verification in progress, up to five minutes. After branding is accepted, complete the sensitive-scope verification steps Google requires. Do not claim Google-verified status or bypass its warning. Once Google permits the flow without the warning, obtain a fresh gmail.send-only grant, verify scope and refresh, switch private secrets after actual delivery tests, retain rollback credentials and test failure/recovery. Publication status alone is not proof of long-term delivery reliability.
+
 ## Founder review checkpoint · 18 December 2026
 
 Draft pages are prepared in gmail-public-info/index.html, privacy.html and terms.html, with a shared minimal stylesheet. They are outside Vite's public directory, marked as founder-review drafts and noindex, and have not been uploaded to any host. The working studio and portfolio deployments were not changed. A possible separate free host would be ashwove-studio-info.ashwovestudio.workers.dev, subject to founder approval and Google's acceptance/ownership checks. Do not claim that this proposed address already exists or is verified.
