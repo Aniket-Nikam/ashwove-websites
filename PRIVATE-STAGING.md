@@ -1,6 +1,28 @@
 # Private staging preparation
 
-## Three-site staging checkpoint
+## Hosted portfolio repair · 18 December 2026
+
+This section supersedes the historical versions and browser results below. Keep every project private. Use the original reviewer credentials only at the studio for integrated tests. A standalone URL still requires its own browser login.
+
+| Private Worker | Current version |
+| --- | --- |
+| [Ashwove](https://ashwove-contact-staging.ashwovestudio.workers.dev/) | ebf5ea62-4ac6-4dc9-b4cb-b1d8e5dfd6ad |
+| [FREQUENCY](https://ashwove-frequency-staging.ashwovestudio.workers.dev/) | 1ef7335d-e526-477c-bd67-aff4a444dfde |
+| [VELLUM](https://ashwove-vellum-staging.ashwovestudio.workers.dev/) | 6f3097e1-a8e2-4ed0-b5be-526a06d6443d |
+| [Little Rill](https://ashwove-rill-staging.ashwovestudio.workers.dev/) | 73e13d22-0b35-4585-838a-bdac1e788d4b |
+
+**Failure and correction.** Studio-only Basic authentication left all three cross-origin frames at HTTP 401. The project scripts never ran, so the viewer had no trusted ash-ready message. A browser configured to answer every origin's challenge masked the defect. Private builds now start each frame on a Basic-protected same-origin document. It POSTs a project-bound HMAC proof valid for 30 seconds to that project's Worker. The Worker verifies the studio origin and proof, sets a secure HttpOnly partitioned 30-minute host cookie, and redirects to the original project. Reopen the preview to renew. No password or proof goes in a URL. Keep the existing viewer origin and window checks, 8.5-second timer, Retry and direct link. The studio and connector never accept project sessions.
+
+Little Rill's adapter allowlists omitted active theme scripts, styles and uploaded artwork. The baseline reproduced missing files and browser MIME refusals, though the garden animation could still signal ready. That signal alone does not prove full rendering. The private package now obtains a fixed set of public-facing assets directly from native WordPress on loopback 8091 and serves them through the authenticated school Worker. Rebuild after theme or media changes. PHP documents and sample requests still require the existing relay. Use it for supervised QA only while Docker, both adapters and the connector are running. No production uptime guarantee.
+
+**Hydrogen check.** Set ASHWOVE_STAGING_SECRETS to the existing private JSON path, then run node edge/check-private-previews.mjs. Set CHROME to the Chromium executable if the local browser path differs. Each project starts in a fresh context. The script checks anonymous denial, live art, two entries and two returns at desktop and mobile sizes. Also check a real device with normal cookie protections. A direct link never counts as an embedded success.
+
+The interaction studies referenced by DESIGN-ENGINEERING-INDEX.md informed only the sequence of captures. Preserve the original project artwork and choreography. Local evidence under ignored review/ includes cold.json (three original 401s), baseline.json (native and hosted files), transitions1.json (1440 and 390 twice), widths.json (768 and 320 once, including loading and leaving), school1.json (six routes, tabs and sample form), and retry-proof.json (anonymous denials, reduced-motion retry and 41 SHA-256 matches). Chromium observed all 18 round trips with ash-ready, live open state and return to the selected hash. No normal fallback, HTTP error or uncaught JS error in these runs. Two background loads were canceled during navigation, one emoji script and one discovery image. Both passed the standalone checks. No physical-device or Safari/Firefox verification.
+
+For rollback use the studio's separate Wrangler profile and the matching private config with wrangler rollback VERSION --config CONFIG. Restore studio first, then the three project versions listed immediately below under the earlier checkpoint. Check anonymous denial again. Rollback restores the known preview defects. Do not change DNS, secrets or Durable Object data.
+
+
+## Earlier three-site staging checkpoint
 
 The protected studio now points to ashwove-frequency-staging, ashwove-vellum-staging and ashwove-rill-staging on ashwovestudio.workers.dev. All use the same private reviewer login. FREQUENCY and VELLUM are static Workers. The current school preview preserves native WordPress through a temporary outbound WebSocket relay, not a static export. It depends on the founder's computer, Docker and the connector remaining online.
 

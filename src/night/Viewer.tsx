@@ -323,7 +323,12 @@ function Portal({ p, done }: { p: Project; done: () => void }) {
 		addEventListener("ash-history-exit", back);
 		// Vellum reserves its GSAP introduction for unanchored visits.
 		// The embedded mirror must already be in its settled pose when measured.
-		child.src = i === 1 ? new URL("#ashwove-entry", url).href : url;
+		child.src =
+			import.meta.env.VITE_PRIVATE_PREVIEW === "yes"
+				? "/_preview/" + p.id
+				: i === 1
+					? new URL("#ashwove-entry", url).href
+					: url;
 		if (!ok)
 			fetch("/ready/" + i + "?attempt=" + attempt, { signal: abort.signal })
 				.then((r) => {

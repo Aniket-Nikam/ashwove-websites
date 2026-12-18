@@ -1,0 +1,125 @@
+const hosts = new Map(
+	["frequency", "vellum", "little-rill"].map((id) => [
+		id,
+		"https://ashwove-" +
+			(id === "little-rill" ? "rill" : id) +
+			"-staging.ashwovestudio.workers.dev",
+	]),
+);
+const cookie = "__Host-ash-preview";
+const common = {
+	"Cache-Control": "no-store",
+	"X-Robots-Tag": "noindex",
+	"Referrer-Policy": "strict-origin",
+};
+const encode = (s) => new TextEncoder().encode(s);
+async function sign(secret, kind, id, expires) {
+	const key = await crypto.subtle.importKey(
+		"raw",
+		encode(secret),
+		{ name: "HMAC", hash: "SHA-256" },
+		false,
+		["sign"],
+	);
+	const bytes = await crypto.subtle.sign(
+		"HMAC",
+		key,
+		encode([kind, id, expires].join("/")),
+	);
+	return (
+		expires +
+		"." +
+		Array.from(new Uint8Array(bytes), (b) =>
+			b.toString(16).padStart(2, "0"),
+		).join("")
+	);
+}
+async function valid(secret, kind, id, value) {
+	if (!/^\d{13}\.[a-f0-9]{64}$/.test(value)) return false;
+	const expires = Number(value.slice(0, 13));
+	if (expires <= Date.now()) return false;
+	const expected = await sign(secret, kind, id, expires);
+	let diff = 0;
+	for (let i = 0; i < expected.length; i++)
+		diff |= expected.charCodeAt(i) ^ value.charCodeAt(i);
+	return diff === 0;
+}
+// Only a Basic-authenticated studio frame can request this intermediate document.
+// POST keeps the short-lived proof out of URLs, referrers and browser history.
+export async function bootstrap(request, env, id) {
+	const host = hosts.get(id);
+	if (
+		!host ||
+		request.method !== "GET" ||
+		request.headers.get("sec-fetch-dest") !== "iframe" ||
+		request.headers.get("sec-fetch-site") !== "same-origin"
+	)
+		return new Response(null, { status: 403, headers: common });
+	const proof = await sign(env.STAGING_AUTH, "entry", id, Date.now() + 30000);
+	const nonce = crypto.randomUUID();
+	return new Response(
+		'<!doctype html><form method="post" action="' +
+			host +
+			'/_session"><input type="hidden" name="proof" value="' +
+			proof +
+			'"></form><script nonce="' +
+			nonce +
+			'">document.forms[0].submit()</script>',
+		{
+			headers: {
+				...common,
+				"Content-Type": "text/html; charset=utf-8",
+				"Content-Security-Policy":
+					"default-src 'none'; base-uri 'none'; frame-ancestors 'self'; form-action " +
+					host +
+					"; script-src 'nonce-" +
+					nonce +
+					"'",
+			},
+		},
+	);
+}
+export async function exchange(request, env) {
+	const id = env.STAGING_PROJECT;
+	const reject = () => new Response(null, { status: 403, headers: common });
+	if (
+		request.method !== "POST" ||
+		request.headers.get("origin") !== env.SITE ||
+		new URL(request.url).origin !== hosts.get(id) ||
+		request.headers.get("sec-fetch-dest") !== "iframe" ||
+		!(Number(request.headers.get("content-length") || Infinity) <= 256)
+	)
+		return reject();
+	const proof = new URLSearchParams(await request.text()).get("proof") || "";
+	if (!(await valid(env.STAGING_AUTH, "entry", id, proof))) return reject();
+	const value = await sign(
+		env.STAGING_AUTH,
+		"session",
+		id,
+		Date.now() + 1800000,
+	);
+	return new Response(null, {
+		status: 303,
+		headers: {
+			...common,
+			Location: hosts.get(id) + (id === "vellum" ? "/#ashwove-entry" : "/"),
+			"Set-Cookie":
+				cookie +
+				"=" +
+				value +
+				"; Path=/; Max-Age=1800; Secure; HttpOnly; SameSite=None; Partitioned",
+		},
+	});
+}
+export function session(request, env) {
+	const id = env.STAGING_PROJECT;
+	if (!hosts.has(id) || new URL(request.url).origin !== hosts.get(id))
+		return false;
+	const value = (request.headers.get("cookie") || "")
+		.split(/;\s*/)
+		.find((c) => c.startsWith(cookie + "="));
+	return (
+		!!value &&
+		valid(env.STAGING_AUTH, "session", id, value.slice(cookie.length + 1))
+	);
+}

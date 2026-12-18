@@ -1,3 +1,4 @@
+import { bootstrap, exchange, session } from "./preview-session.mjs";
 import contact, { Inbox } from "./contact.mjs";
 import audio from "./audio.mjs";
 export { Inbox };
@@ -26,8 +27,17 @@ export default {
 			b = await hash(env.STAGING_AUTH);
 		let mismatch = 0;
 		for (let i = 0; i < a.length; i++) mismatch |= a[i] ^ b[i];
-		if (mismatch) return deny();
+
 		const path = new URL(request.url).pathname;
+		if (env.STAGING_PROJECT && path === "/_session")
+			return exchange(request, env);
+		if (
+			mismatch &&
+			(path.startsWith("/_origin/") || !(await session(request, env)))
+		)
+			return deny();
+		if (!env.STAGING_PROJECT && path.startsWith("/_preview/"))
+			return bootstrap(request, env, path.slice(10));
 		let result;
 		if (env.STAGING_PROJECT === "little-rill") {
 			if (!env.SCHOOL || !env.RILL_ORIGIN_KEY)
@@ -40,9 +50,18 @@ export default {
 					return new Response(null, { status: 403 });
 				return env.SCHOOL.get(env.SCHOOL.idFromName("school")).fetch(request);
 			}
-			result = await env.SCHOOL.get(env.SCHOOL.idFromName("school")).fetch(
-				request,
-			);
+			if (
+				path.startsWith("/wp-content/") ||
+				path.startsWith("/wp-includes/") ||
+				path === "/ash-arrival.js"
+			) {
+				result = await env.ASSETS.fetch(
+					new Request(request.url, { method: request.method }),
+				);
+			} else
+				result = await env.SCHOOL.get(env.SCHOOL.idFromName("school")).fetch(
+					request,
+				);
 		} else if (env.STAGING_PROJECT === "frequency" && path.endsWith(".mp3"))
 			result = await audio.fetch(request, env);
 		else

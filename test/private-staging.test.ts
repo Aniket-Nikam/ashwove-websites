@@ -44,3 +44,62 @@ test("private staging blocks pages, assets and API before any backing service", 
 		401,
 	);
 });
+test("only authenticated studio frames can open scoped private project sessions", async () => {
+	const SITE = "https://ashwove-contact-staging.ashwovestudio.workers.dev";
+	const host = SITE.replace("-contact-", "-frequency-");
+	const env = {
+		SITE,
+		STAGING_AUTH: "Basic " + btoa("tester:" + "x".repeat(48)),
+		ASSETS: { fetch: () => new Response("ok") },
+	};
+	const project = { ...env, STAGING_PROJECT: "frequency" };
+	const headers = {
+		"sec-fetch-site": "same-origin",
+		"sec-fetch-dest": "iframe",
+	};
+	const start = (authorization) =>
+		staging.fetch(
+			new Request(SITE + "/_preview/frequency", {
+				headers: { ...headers, authorization },
+			}),
+			env,
+		);
+	assert.equal((await start("")).status, 401);
+	const html = await (await start(env.STAGING_AUTH)).text();
+	const proof = html.match(/value="([^"]+)"/)?.[1];
+	assert.ok(proof);
+	const post = (value, origin = SITE) =>
+		staging.fetch(
+			new Request(host + "/_session", {
+				method: "POST",
+				headers: {
+					...headers,
+					origin,
+					"content-length": String(value.length + 6),
+				},
+				body: "proof=" + value,
+			}),
+			project,
+		);
+	assert.equal((await post(proof, "https://other.example")).status, 403);
+	assert.equal((await post(proof + "a")).status, 403);
+	const result = await post(proof);
+	assert.equal(result.status, 303);
+	const value = result.headers.get("set-cookie")!;
+	assert.match(value, /Secure; HttpOnly; SameSite=None; Partitioned/);
+	const cookie = value.split(";")[0];
+	const read = (url, backend) =>
+		staging.fetch(new Request(url, { headers: { cookie } }), backend);
+	assert.equal((await read(host, project)).status, 200);
+	assert.equal((await read(SITE, env)).status, 401);
+	assert.equal(
+		(
+			await read(host.replace("frequency", "vellum"), {
+				...env,
+				STAGING_PROJECT: "vellum",
+			})
+		).status,
+		401,
+	);
+	assert.equal((await read(host + "/_origin/connect", project)).status, 401);
+});
