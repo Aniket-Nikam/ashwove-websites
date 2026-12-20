@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Afterlight · The model apartment</title><link rel="stylesheet" href="./style.css"></head>
+<body>
+<main>
+<img alt="Cutaway apartment with a window seat and a walnut dining table" id="still" src="./wide0000.webp">
+<canvas aria-label="Three-dimensional apartment. Scroll to inspect the light." hidden></canvas>
+<header><button id="home" aria-label="Afterlight, return to the apartment">Afterlight</button>
+<nav><button id="time">See it at dusk</button><button id="spec">Specifications ↗</button></nav></header>
+<div id="places"><svg width="100%" height="100%" aria-hidden="true"><path/><path/></svg>
+<button id="read">Reading <span>+</span></button><button id="dine">Dining <span>●</span></button></div>
+<button id="enter">Scroll to enter ↓</button>
+<noscript>Afterlight is an illustrative lighting study. Enable JavaScript to explore the apartment.</noscript>
+<dialog aria-labelledby="title"><form method="dialog"><button aria-label="Close">×</button></form>
+<h2 id="title">The pendant</h2><p>Three curved leaves overlap around a concealed light. Compare the glow over a book or a table.</p>
+<fieldset><legend>Placement</legend><button data-r="0">Dining</button><button data-r="1">Reading</button></fieldset>
+<fieldset><legend>Finish</legend><button data-f="0">Brushed brass</button><button data-f="1">Blackened bronze</button></fieldset>
+<fieldset><legend>Light</legend><button data-d="0">Daylight</button><button data-d="1">Dusk</button><button data-d="auto">Follow scroll</button></fieldset>
+<p>Illustrative lighting study</p>
+<button id="inspect">Inspect the fold ↗</button> <button id="mode">Use stills</button>
+<hr><h3>Project brief</h3><output></output><a download="Afterlight.txt">Save brief ↓</a>
+</dialog></main>
+<script type="module" src="./main.js"></script></body></html>
