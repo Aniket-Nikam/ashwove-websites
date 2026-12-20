@@ -1,0 +1,22 @@
+{
+  "name": "afterlight",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "node tools/check.mjs"
+  },
+  "dependencies": {
+    "@fontsource/bodoni-moda": "^5.3.1",
+    "@fontsource/dm-sans": "^5.3.1",
+    "@gltf-transform/cli": "^4.5.1",
+    "@types/three": "^0.187.0",
+    "playwright": "^1.66.1",
+    "sharp": "^0.35.6",
+    "three": "^0.187.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.4"
+  }
+}

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Afterlight • Study 01 pendant</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+<main>
+<header><strong>AFTERLIGHT</strong><button id="spec">Specifications <span>＋</span></button></header>
+<section id="stage" aria-label="Study 01 pendant">
+<picture><source media="(orientation: portrait), (max-width:640px)" srcset="/tall000-0.webp"><img id="still" src="/wide000-0.webp" alt="Three curved brass leaves suspended above a walnut dining table" fetchpriority="high"></picture>
+<canvas hidden aria-hidden="true"></canvas>
+</section>
+<article>
+<div class="edition">Study 01 <i></i> Pendant</div>
+<h1>One light.<br><em>Two ways</em> <br>to live with it.</h1>
+<div id="note" hidden><h2></h2><p></p></div>
+<div class="actions"><button id="time">See it at dusk</button><button id="explore">Explore the fixture ↓</button></div>
+</article>
+<footer>
+<div role="group" aria-label="Placement"><small>Setting</small><button data-room="dining">Dining</button><button data-room="reading">Reading</button></div>
+<div role="group" aria-label="Metal finish"><small>Finish</small><button data-finish="brass">Brushed brass</button><button data-finish="bronze">Blackened bronze</button></div>
+<div class="mode"><span>Illustrative lighting study</span><button id="mode">Use still images</button></div>
+<button id="use">Use this configuration <span>↗</span></button>
+</footer>
+<noscript>Fictional design demo. Study 01 is available in brushed brass and blackened bronze. Enable JavaScript to compare settings.</noscript>
+</main>
+<dialog id="details" aria-label="Specifications"><form method="dialog"><button class="close" aria-label="Close specifications">×</button>
+<div class="edition">Afterlight <i></i> Study 01</div><h2>Three leaves.</h2>
+<p>Each curved sheet folds away from the next. A narrow opening leaves a crescent on the wall.</p>
+<dl><dt>Modelled span</dt><dd>1,070 × 650 mm</dd><dt>Construction</dt><dd>Three metal leaves</dd><dt>Suspension</dt><dd>Single cable</dd><dt>Diffuser</dt><dd>Opal disc</dd></dl>
+<p>Fictional concept. Dimensions describe the model. Light and finishes are illustrative.</p><button class="solid">Return to study</button></form></dialog>
+<dialog id="brief" aria-label="Project brief"><form method="dialog"><button class="close" aria-label="Close project brief">×</button>
+<div class="edition">Study 01 <i></i> Pendant</div><h2>Project brief</h2>
+<dl><dt>Setting</dt><dd id="room"></dd><dt>Finish</dt><dd id="finish"></dd><dt>Light</dt><dd id="light"></dd></dl>
+<p>Illustrative lighting study. This link works on the local preview. No enquiry is sent.</p>
+<input aria-label="Configuration link" readonly><div class="actions"><button type="button" class="solid" id="copy">Copy link</button><button>Edit choices</button></div><span role="status"></span></form></dialog>
+<script type="module" src="/src/main.ts"></script>
+</body></html>
