@@ -18,7 +18,7 @@ The server listens only at http://127.0.0.1:8099. Run `node standalone.mjs` to r
 
 ## Research and art direction
 
-A visitor wants to know what is under the bun before choosing lunch. The premise is a diner window with an oversized product and painted sign. Turn the product into its own ingredients list. The round bun, smile and dot eyes return as the location marker. The large house type gives way to plain readable prices and ingredient lists on the menu.
+A visitor wants to know what is under the bun before choosing lunch. The premise is a diner window with an oversized product and painted sign. Turn the product into its own ingredients list. A running burger in a paper hat carries the brand through the header, bag confirmation, guest check and location marker. The large house type gives way to plain readable prices and ingredient lists on the menu.
 
 | Evidence from the Ashwove research archive | Decision | Test |
 |---|---|---|
@@ -46,11 +46,19 @@ The Double Theory model has independently transformable meshes. We duplicated th
 
 Processing comprised flattening the node transforms with glTF Transform, normalizing positions, simplifying geometry with meshoptimizer, quantizing vertex data and converting textures to WebP. The JS files export base64 data. See unpack() in public/burger.js for the little-endian JSON header length, metadata, aligned vertex streams, triangle indices and texture payloads. Each product loads independently on the server. The portable build embeds all eight. The menu and fallback use matching renders.
 
-The face mark and street diagrams are original SVG. Three.js 0.180.0 uses MIT. Anton, DM Sans and Caveat Brush came from Fontsource under OFL with notices in public/fonts.
+The face mark and street diagrams are original SVG. Three.js 0.180.0 uses MIT. Anton, DM Sans, Shrikhand and Caveat Brush came from Fontsource under OFL with notices in public/fonts.
 
 ## Review
 
 Headless Chrome with SwiftShader enabled and emulated viewports at 1440×900, 1024×768, 768×844, 390×844 and 320×844. Inspected initial, interrupted, expanded and narrow views. Checked width, projected label bounds, drag pixel change, keyboard and reduced motion, menu filtering, quantities, location queries, simulated checkout and a forced WebGL failure. Server routes for the home page, renderer, geometry helpers and poster returned 200. Physical touch devices, Safari, external Maps results and sustained GPU frame rates remain untested.
+
+## Lunch counter revision
+
+The founder described the previous site as too generic. This iteration treats the page as a neighborhood diner window. The compact Shrikhand wordmark and the original red mascot are paired with angled Anton lettering, a price stamp, handwritten captions and paper grain. Each dish has its own ink accents. The checkerboard follows the scroll position and stops for reduced motion.
+
+The Reva study on identity continuity in DESIGN-ENGINEERING-INDEX.md informed the consistent print treatment across the bag, guest check and map. The object-as-navigation example informed the food thumbnails and the illustrated receipt rows. Each row returns to the corresponding camera pose, while its plus button adds directly to the bag. The reversible 3D scene and reduced-motion control are preserved.
+
+For local review see evidence/diner.jpg, diner-half.jpg, diner-open.jpg, ticket.jpg, bag.jpg, locations.jpg and compact390.jpg. Check header fit, accessible dish labels, orientation and pricing across widths. The font license is included with the local font and in the portable build.
 
 ## Render verification
 

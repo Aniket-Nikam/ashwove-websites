@@ -9,17 +9,20 @@
 <symbol id="stack" viewBox="0 0 24 24"><path d="m2 7 10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></symbol>
 <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h18m-8-8 8 8-8 8"/></symbol>
 </svg>
-<header><a class="brand" href="#top"><img alt="" src="mark.svg">Burger Theory</a>
+<header><a class="brand" href="#top"><img alt="" src="mark.svg"><span>Burger Theory</span></a>
 <nav><button id="list">Full menu</button><a href="#theory">Our theory</a><a href="#locations">Locations</a></nav>
 <button id="open" class="dark"><svg><use href="#bag"/></svg> Bag <span id="count">0</span></button></header>
 <main id="top">
 <div class="track">
 <section class="hero" aria-label="Scroll through the 3D menu">
-<div class="sky" aria-hidden="true"><div class="sun"></div><div class="halftone"></div><div class="floor"></div></div>
+<div class="sky" aria-hidden="true"><div class="sun"></div><div class="halftone"></div><div class="floor"></div><div class="stripe"></div></div>
 <div class="stage"><div id="shadow"></div>
 <img id="poster" src="art/double.webp" alt="">
 <canvas tabindex="0" aria-label="Rotate the dish using drag or left and right arrows"></canvas>
-<div class="sparks"></div>
+<div class="sparks"><svg class="ink" viewBox="0 0 700 580" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round">
+<path d="M94 114 61 79m49 19-6-45m-29 83-39-13M592 444l36 31m-19-52 45 6m-78 33 14 37" />
+<path fill="currentColor" stroke="none" d="M154 53q0 25-25 29 23 0 25 27 2-25 24-27-24-4-24-29M71 373q0 39-33 40 32 2 33 37 4-35 33-37-28-3-33-40M651 290q0 27-24 29 24 0 24 26 2-24 23-26-21-2-23-29"/>
+</svg></div>
 <div id="price">$8.50</div>
 <div class="legend" hidden></div>
 <div class="hint"><svg viewBox="0 0 42 22"><path d="M14 6C-7 9 1 18 21 18S49 9 28 6M13 1l3 5-5 5"/></svg>Drag to spin</div>
@@ -34,7 +37,7 @@
 <a class="scroll" href="#theory">Scroll to explore <span>↓</span></a></div>
 <div class="meter"></div>
 </section></div>
-<section class="counter"><div><p>BURGER THEORY &nbsp; / &nbsp; NEW YORK CITY</p><h2>Across<br>the table.</h2><p>Fries taste better stolen. A shake tastes better with two straws. Our theory is simple. The best part of a meal is who’s sitting across from you.</p><button class="dark" id="review">Review bag <svg><use href="#bag"/></svg></button></div><div id="board" aria-label="Quick menu"></div></section>
+<section class="counter"><div><img src="mark.svg" alt="" class="runner"><p>NEW YORK CITY &nbsp; • &nbsp; TWO COUNTERS</p><h2>Across<br>the table.</h2><p>Fries taste better stolen. A shake tastes better with two straws. Our theory is simple. The best part of a meal is who’s sitting across from you.</p><button class="dark" id="review">Review bag <svg><use href="#bag"/></svg></button></div><div class="ticket"><h3>Guest Check</h3><p>BURGER THEORY &nbsp; / &nbsp; NYC &nbsp; • &nbsp; PICKUP</p><div id="board" aria-label="Quick menu"></div></div></section>
 <section id="locations"><div><h2>Find us</h2><div id="places"></div><p>Every day · 11 am – 10 pm</p>
 <a class="phone" href="tel:+12125550147">(212) 555-0147</a><small>Demo locations and fictional phone number</small></div>
 <div id="map">
@@ -53,7 +56,7 @@
 <text x="127" y="89">W 9TH ST</text><text x="383" y="154">W 8TH ST</text>
 <text x="144" y="219">WASHINGTON SQ N</text><text transform="translate(259 46) rotate(-90)">5TH AVE</text><text x="250" y="308" class="parkname">Washington Square Park</text>
 </g>
-<g class="pin"><path d="M255 213Q193 161 200 128A56 56 0 1 1 310 128Q310 165 255 213Z" fill="#cf321c" stroke-width="4"/><image href="mark.svg" x="218" y="86" width="74" height="68"/></g>
+<g class="pin"><path d="M255 213Q193 161 200 128A56 56 0 1 1 310 128Q310 165 255 213Z" fill="#fff4d6" stroke-width="4"/><image href="mark.svg" x="218" y="86" width="74" height="68"/></g>
 </svg>
 <a id="directions" target="_blank" rel="noopener">Open in Google Maps <svg><use href="#arrow"/></svg></a></div></section></main>
 <details><summary>3D artwork &amp; licenses</summary><p>Adapted from Poly Haven, ambientCG and Sketchfab via Objaverse. We optimized geometry and textures, adjusted materials and rearranged the layers. Models and their menu renders retain the individual licenses linked below.</p><ul><li><a href="https://polyhaven.com/a/hamburger_buns">Hamburger Buns</a> by Alexander Shulha and <a href="https://polyhaven.com/a/strawberry_chocolate_cake">Strawberry Chocolate Cake</a> by Kuutti Siitonen · <a href="https://polyhaven.com/license">CC0</a></li>
@@ -66,5 +69,5 @@
 <li><a href="https://sketchfab.com/3d-models/milkshake-73340281deae42639e4fc463b67842d2">Milkshake</a> by josephruotolo · <a href="https://creativecommons.org/licenses/by/4.0/">CC-BY-4.0</a></li>
 <li><a href="https://sketchfab.com/3d-models/pepsi-glass-3december2020-day13-36a874c792ca401e851faab0fe747bfa">Pepsi Glass - #3December2020 Day13</a> by LordDiego · <a href="https://creativecommons.org/licenses/by/4.0/">CC-BY-4.0</a></li>
 
-</ul></details><footer>© Burger Theory NYC <a href="#top">Back to top ↑</a></footer>
+</ul></details><footer><a href="#top" class="footerlogo">Burger Theory</a> © NYC <a href="#top">Back to top ↑</a></footer>
 <dialog aria-labelledby="title"><div class="row"><h2 id="title">Your bag</h2><button id="close" aria-label="Close bag">×</button></div><div id="contents"></div><p id="status" role="status"></p></dialog><div role="status" id="toast"></div><dialog id="menu" aria-label="Full menu"><div class="row"><h2>Full menu</h2><button id="dismiss" aria-label="Close menu">×</button></div><div class="filters" role="group" aria-label="Category"></div><div id="food"></div></dialog></body></html>

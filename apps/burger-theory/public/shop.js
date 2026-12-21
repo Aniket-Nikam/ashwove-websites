@@ -196,16 +196,16 @@ const heroView = $('.hero'),
   rail = $('#rail'),
   reduced = matchMedia('(prefers-reduced-motion:reduce)')
 const slides = [
-  ['Double Theory', 'House classic', '#c43219', '#ffcf3b', '#fff5dd'],
-  ['In layers', 'Our theory', '#a82a13', '#ffb33c', '#fff2d4'],
-  ['Golden Bird', 'Hot honey chicken', '#a42816', '#ffed96', '#ffbc4f'],
-  ['Bacon Club', 'Smoke & fire', '#175536', '#d0ec71', '#f4f4cc'],
-  ['Sea Fries', 'Salt & sunshine', '#b22814', '#ffb92c', '#fff1cd'],
-  ['House Board', 'The combo', '#542d79', '#fabb58', '#f1d8fe'],
-  ['Berry Shake', 'Berry season', '#932039', '#fff4ce', '#ffbbcf'],
-  ['House Cola', 'Ice cold', '#124563', '#79d8ec', '#e7f5ec'],
-  ['Berry Cake', 'By the slice', '#892439', '#ffd0d7', '#fff1dc'],
-  ['Find us', 'Two NYC counters', '#b72917', '#ffc94d', '#fff4dc'],
+  ['Double Theory', 'The house special'],
+  ['In layers', 'Our theory'],
+  ['Golden Bird', 'Hot honey chicken'],
+  ['Bacon Club', 'Smoke & fire'],
+  ['Sea Fries', 'Salt & sunshine'],
+  ['House Board', 'The combo'],
+  ['Berry Shake', 'Berry season'],
+  ['House Cola', 'Ice cold'],
+  ['Berry Cake', 'By the slice'],
+  ['Find us', 'Two NYC counters'],
 ]
 const itemAt = (i) => Math.min(7, Math.max(0, i - 1))
 rail.innerHTML = products
@@ -223,6 +223,18 @@ for (const [i, article] of Array.from($('#food').children).entries()) {
   show.dataset.scene = i ? i + 1 : 0
   article.append(show)
 }
+// Hand-drawn marginalia for each stop on the menu.
+const ink = $('.ink')
+const rays = ink.innerHTML
+const fizz =
+  '<circle cx="83" cy="175" r="25"/><circle cx="119" cy="98" r="13"/><circle cx="57" cy="112" r="7"/><circle cx="602" cy="400" r="32"/><circle cx="626" cy="332" r="10"/><circle cx="547" cy="444" r="7"/>'
+const heat =
+  '<path d="M70 166C24 125 76 116 60 77M101 145C79 117 124 98 100 52M139 130C121 111 154 103 141 75M577 461q36-21 62-2m-46 25 22 12M607 423l44-9"/>'
+const heart =
+  '<path d="M104 162Q33 127 52 95Q68 76 94 109Q106 58 132 81Q154 100 104 162ZM575 449Q532 393 561 377Q580 365 588 398Q623 373 630 399Q641 429 575 449Z"/><path d="M146 58l15-26m3 48 24-11M644 448l25 11m-46 0 14 28"/>'
+const flash =
+  '<path d="M63 83 113 119 100 125 132 177 65 131 84 125ZM572 419l64-49-21 39 17 1-60 56 22-46Z" fill="currentColor"/><path d="M45 163l41 16M141 62l13 43m495 345-24 18"/>'
+const sketches = [rays, '', heat, flash, heat, rays, heart, fizz, heart, rays]
 let current = -1,
   span,
   queued = false,
@@ -247,23 +259,24 @@ function go(i) {
 }
 function setSlide(i) {
   current = i
+  ink.innerHTML = sketches[i]
   const index = itemAt(i),
-    [name, tag, ink, field, ground] = slides[i],
+    [name, tag] = slides[i],
     product = products[index]
   heroView.dataset.shot = i
   heroView.style.setProperty(
-    '--wash',
+    '--stock',
     [
-      '#bc2414',
-      '#671d13',
-      '#983206',
-      '#641724',
-      '#7e290f',
-      '#143e36',
-      '#8b1e43',
-      '#12374f',
-      '#611429',
-      '#b92714',
+      '#bbddec',
+      '#ffdf8c',
+      '#ffc297',
+      '#ffd1c2',
+      '#ffe08e',
+      '#b7dfc1',
+      '#ffc2cd',
+      '#b5d8ed',
+      '#f5bfd6',
+      '#ffd58f',
     ][i],
   )
 
@@ -272,8 +285,7 @@ function setSlide(i) {
     name +
       '. Drag or use left and right arrows to rotate. Press Enter to explore.',
   )
-  for (const [key, value] of Object.entries({ accent: ink, field, ground }))
-    heroView.style.setProperty('--' + key, value)
+
   $('#tag').textContent = tag
   $('#no').textContent =
     i === 9 ? 'NYC' : String(index + 1).padStart(2, '0') + ' / 08'
@@ -329,8 +341,10 @@ function refresh() {
     (reduced.matches ? 0 : Math.sin(p * Math.PI * 2) * -6) +
     'px)'
   $('#price').style.opacity = reduced.matches ? 1 : Math.min(1, (0.5 - t) * 5)
-  $('.sun').style.transform =
-    'rotate(' + (reduced.matches ? 0 : p * 32) + 'deg)'
+  $('.sun').style.transform = reduced.matches
+    ? 'none'
+    : 'rotate(' + Math.sin(p * Math.PI) * 12 + 'deg)'
+  $('.stripe').style.backgroundPositionX = (reduced.matches ? 0 : p * 54) + 'px'
   $('.meter').style.transform = 'scaleX(' + (1 + p) / 10 + ')'
   story.render?.(reduced.matches ? i : p)
 }

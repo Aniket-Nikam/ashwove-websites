@@ -15,6 +15,9 @@ let css = text('public/style.css').replace(
   /url\((fonts\/[^)]+)\)/g,
   (_, path) => 'url(' + asset('public/' + path, 'font/woff2') + ')',
 )
+css = css
+  .replace('mark.svg', asset('public/mark.svg', 'image/svg+xml'))
+  .replace('grain.svg', asset('public/grain.svg', 'image/svg+xml'))
 const art = Object.fromEntries(
   readdirSync('public/art')
     .filter((f) => !['bean.webp', 'rings.webp'].includes(f))
