@@ -1,0 +1,20 @@
+{
+	"name": "sonora-approval-studies",
+	"type": "module",
+	"private": true,
+	"scripts": {
+		"test": "node check.mjs",
+		"screens": "node compare.mjs",
+		"build": "tsc --noEmit && vite build",
+		"dev": "vite --host 127.0.0.1 --port 5197 --strictPort",
+		"preview": "vite preview --host 127.0.0.1 --port 5198 --strictPort"
+	},
+	"dependencies": {
+		"@fontsource-variable/archivo": "^5.3.1",
+		"@fontsource-variable/space-grotesk": "^5.3.1",
+		"@fontsource/anton": "^5.3.1",
+		"@fontsource/bowlby-one-sc": "^5.3.1",
+		"@fontsource/caveat": "^5.3.1",
+		"@fontsource/cormorant-garamond": "^5.3.1"
+	}
+}

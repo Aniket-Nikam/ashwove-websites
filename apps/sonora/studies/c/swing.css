@@ -1,0 +1,488 @@
+@import "../base.css";
+@import "@fontsource/bowlby-one-sc/latin-400.css";
+@import "@fontsource-variable/space-grotesk/wght.css";
+:root {
+	--ink: #321334;
+	--paper: #ffb9d5;
+	--yellow: #ffdf38;
+	--orange: #ff5b38;
+	--body: "Space Grotesk Variable";
+	--flash: var(--yellow);
+	--face: "Bowlby One SC", sans-serif;
+}
+header {
+	display: flex;
+	gap: 3vw;
+	align-items: center;
+	justify-content: space-between;
+	background: var(--paper);
+	padding: 14px 4vw;
+	position: sticky;
+	z-index: 8;
+	top: 0;
+}
+header,
+button,
+.jump {
+	font-weight: 700;
+}
+.brand {
+	font: 400 37px / 0.9 var(--face);
+	letter-spacing: -0.085em;
+	transform: rotate(-4deg);
+	display: flex;
+	align-items: center;
+	gap: 13px;
+}
+.brand span {
+	font:
+		700 13px / 0.94 var(--body),
+		sans-serif;
+	letter-spacing: -0.05em;
+}
+nav {
+	margin: auto;
+	display: flex;
+	gap: 3vw;
+}
+.enrol,
+.jump {
+	display: inline-block;
+	background: var(--ink);
+	color: var(--paper);
+	border-radius: 44% 55% 43% 56% / 52% 44% 57% 44%;
+	padding: 15px 28px;
+	white-space: nowrap;
+	transform: rotate(3deg);
+}
+#burger {
+	display: none;
+}
+.gig {
+	position: relative;
+	min-height: max(53vw, calc(100svh - 86px));
+	display: grid;
+	place-items: center;
+	padding: 5vw 0 8vw;
+	isolation: isolate;
+}
+.call {
+	text-align: center;
+	z-index: 2;
+	pointer-events: none;
+}
+h1,
+h2,
+.lyrics,
+.parts summary {
+	font: 400 9.1vw / 1.01 var(--face);
+	letter-spacing: -0.046em;
+	text-transform: uppercase;
+}
+h1 span {
+	display: block;
+	width: max-content;
+	margin: auto;
+	transform: rotate(-4deg);
+}
+h1 span:nth-child(2) {
+	transform: rotate(3deg);
+	color: #bc311e;
+	-webkit-text-stroke: 0.22vw var(--ink);
+	text-shadow: 0 0.48vw var(--ink);
+}
+h1 span:nth-child(3) {
+	transform: rotate(-3deg);
+}
+.call p {
+	font-size: clamp(17px, 1.54vw, 27px);
+	line-height: 1.22;
+	letter-spacing: -0.04em;
+	font-weight: 700;
+	margin: 2.6vw 0 2vw;
+}
+.jump {
+	background: var(--yellow);
+	color: var(--ink);
+	font-size: clamp(18px, 1.48vw, 28px);
+	border: 3px solid var(--ink);
+	box-shadow: 0 5px var(--ink);
+	transform: rotate(-3deg);
+	padding: 21px 35px;
+	pointer-events: auto;
+}
+.jump:hover,
+.enrol:hover {
+	transform: rotate(0);
+	opacity: 1;
+}
+.gig button {
+	position: absolute;
+	width: 32.6vw;
+	top: 49%;
+	translate: 0 -50%;
+	z-index: 1;
+}
+#hats {
+	left: -2.7%;
+	rotate: -13deg;
+}
+#snare {
+	right: -2.3%;
+	rotate: 10deg;
+}
+.gig svg {
+	stroke: var(--ink);
+	stroke-width: 7;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+	width: 100%;
+	overflow: visible;
+}
+.gig button:hover {
+	opacity: 1;
+}
+.limb,
+.line {
+	fill: none;
+}
+.limb {
+	stroke-width: 26;
+}
+.glove,
+.shoe {
+	fill: #fff9e8;
+}
+.face,
+.stick,
+.shoe {
+	transform-box: fill-box;
+	transform-origin: center;
+}
+.stick {
+	transform-origin: 5% 83%;
+}
+
+#play,
+#approach,
+#programmes,
+footer {
+	text-align: center;
+	position: relative;
+	padding: 7vw 6vw;
+}
+#play:before,
+#approach:before,
+#programmes:before,
+footer:before {
+	content: "";
+	position: absolute;
+	bottom: calc(100% - 2px);
+	left: 0;
+	width: 100%;
+	height: 3.1vw;
+	background:
+		radial-gradient(ellipse at bottom, var(--band) 69%, transparent 70%) left
+		bottom / 6.25% 100% repeat-x;
+}
+#play {
+	--band: var(--yellow);
+	background: var(--band);
+}
+h2 {
+	font-size: 7vw;
+}
+#lesson p {
+	font-size: clamp(18px, 1.55vw, 28px);
+	margin: 24px 0;
+}
+.beat,
+#pattern {
+	display: flex;
+	gap: 3vw;
+	align-items: center;
+	justify-content: center;
+}
+#pattern {
+	gap: 7px;
+	font: 400 clamp(26px, 3vw, 54px) / 1 var(--face);
+}
+#pattern b {
+	padding: 7px;
+	min-width: 1.5em;
+}
+#pattern .done {
+	background: var(--ink);
+	color: var(--yellow);
+	border-radius: 50%;
+	transform: rotate(-7deg);
+}
+#pattern .next {
+	box-shadow: 0 4px var(--ink);
+}
+[data-stage] {
+	aspect-ratio: 2.52;
+	max-width: min(1140px, 117vh);
+	margin: 2vw auto 12px;
+}
+#play output {
+	font-size: 21px;
+	font-weight: 700;
+}
+#approach {
+	--band: var(--orange);
+	background: var(--band);
+	padding-block: 10vw;
+}
+.lyrics {
+	font-size: 8vw;
+}
+.lyrics p:nth-child(2) {
+	color: #fff3ca;
+	transform: rotate(3deg);
+	text-shadow: 0 0.5vw var(--ink);
+	-webkit-text-stroke: 2px var(--ink);
+}
+.lyrics i {
+	font-style: normal;
+	color: var(--yellow);
+	-webkit-text-stroke: 0.18vw var(--ink);
+}
+#approach > p {
+	margin: 4vw auto 0;
+	max-width: 39ch;
+	font-size: clamp(20px, 2vw, 32px);
+	letter-spacing: -0.035em;
+	font-weight: 640;
+}
+#programmes {
+	--band: #fff3ca;
+	background: var(--band);
+}
+.parts {
+	display: flex;
+	justify-content: space-evenly;
+	align-items: start;
+	gap: 3vw;
+	margin-top: 6vw;
+}
+.parts details {
+	width: 30%;
+	text-align: left;
+}
+.parts summary {
+	cursor: pointer;
+	font-size: 4vw;
+}
+.parts summary:after {
+	content: "+";
+	margin-left: 10px;
+}
+.parts details[open] summary:after {
+	content: "−";
+}
+.parts p {
+	margin: 22px auto;
+	font-size: clamp(17px, 1.4vw, 24px);
+}
+.parts button {
+	border-bottom: 2px solid;
+	padding: 6px 0;
+}
+footer {
+	background: var(--ink);
+	--band: var(--ink);
+	color: var(--paper);
+	padding-bottom: 2vw;
+}
+footer h2 {
+	font-size: 11vw;
+	transform: rotate(-4deg);
+}
+footer .jump {
+	margin: 4vw 0 6vw;
+}
+@media (max-width: 950px) {
+	header {
+		font-size: 15px;
+		gap: 2vw;
+	}
+	.brand {
+		font-size: 28px;
+	}
+	.brand span {
+		font-size: 11px;
+	}
+	.enrol {
+		padding: 14px 20px;
+	}
+}
+@media (max-width: 800px) {
+	header {
+		padding: 8px 4vw;
+		gap: 2vw;
+	}
+	.brand {
+		margin-right: auto;
+		font-size: clamp(20px, 6.3vw, 36px);
+		gap: 7px;
+	}
+	.brand span {
+		font-size: 10px;
+	}
+	nav {
+		display: none;
+		position: absolute;
+		top: 100%;
+		left: 0;
+		right: 0;
+		background: var(--paper);
+		padding: 22px 6vw;
+		font-size: 20px;
+	}
+	nav.open {
+		display: grid;
+	}
+	.enrol {
+		padding: 12px 15px;
+		font-size: 14px;
+	}
+	#burger {
+		display: block;
+		width: 25px;
+	}
+	.gig {
+		min-height: 0;
+		padding: 8vw 0 13vw;
+		display: block;
+	}
+	h1 {
+		font-size: min(15vw, 94px);
+		line-height: 0.97;
+	}
+	h1 span:nth-child(2) {
+		-webkit-text-stroke: 1.4px var(--ink);
+		text-shadow: 0 3px var(--ink);
+	}
+	.gig button {
+		width: min(51%, 340px);
+		top: min(83vw, 520px);
+	}
+	#hats {
+		left: -3vw;
+		rotate: -6deg;
+	}
+	#snare {
+		right: -3vw;
+		rotate: 8deg;
+	}
+	.gig .call p {
+		margin: min(63vw, 425px) auto 24px;
+		font-size: 18px;
+	}
+	.jump {
+		padding: 16px 27px;
+		border-width: 2px;
+	}
+	#play,
+	#approach,
+	#programmes,
+	footer {
+		padding: 65px 5vw;
+	}
+	h2 {
+		font-size: 10vw;
+	}
+	#pattern {
+		gap: 3px;
+		font-size: 19px;
+	}
+	#pattern b {
+		padding: 5px;
+	}
+	.beat button {
+		font-size: 14px;
+		min-height: 44px;
+	}
+	#play [data-stage] {
+		aspect-ratio: 1.24;
+		margin: 25px auto;
+	}
+	.lyrics {
+		font-size: 8.65vw;
+		line-height: 1.14;
+	}
+	.lyrics p:nth-child(2) {
+		-webkit-text-stroke: 1px var(--ink);
+	}
+	#approach > p {
+		margin-top: 28px;
+		font-size: 18px;
+	}
+	.parts {
+		display: block;
+	}
+	.parts details {
+		width: 100%;
+		padding: 14px 0;
+	}
+	.parts summary {
+		font-size: 8vw;
+	}
+	.parts p {
+		margin: 13px 0;
+	}
+	.footnote {
+		margin-top: 34px;
+	}
+	footer .jump {
+		margin-top: 28px;
+	}
+	footer {
+		padding-bottom: 25px;
+	}
+}
+@media (max-width: 370px) {
+	.brand span {
+		display: none;
+	}
+	.gig .call p {
+		font-size: 16px;
+	}
+	.beat button {
+		font-size: 12px;
+	}
+	.beat {
+		gap: 2vw;
+	}
+}
+dialog h2 {
+	font: 400 clamp(23px, 4vw, 34px) var(--face);
+	letter-spacing: -0.045em;
+}
+dialog {
+	border-radius: 24px;
+	box-shadow: 6px 8px var(--ink);
+}
+dialog form button {
+	border-radius: 25px;
+}
+@media (min-width: 801px) {
+	#play {
+		padding-top: 4.5vw;
+	}
+}
+@media (max-width: 420px) {
+	.parts p {
+		max-width: 31ch;
+		margin-left: 0;
+	}
+	.jump {
+		margin-top: 6px;
+	}
+}
+@media (min-width: 801px) and (max-width: 1050px) {
+	.gig {
+		min-height: 74vw;
+	}
+}

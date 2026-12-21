@@ -1,0 +1,521 @@
+@import "../base.css";
+@import "@fontsource/anton/latin-400.css";
+@import "@fontsource/caveat/latin-700.css";
+@import "@fontsource-variable/archivo/wght.css";
+:root {
+	--paper: #fff2a3;
+	--ink: #102b9c;
+	--blue: #142ff3;
+	--flash: #ffad77;
+	--body: "Archivo Variable";
+}
+header {
+	position: sticky;
+	top: 0;
+	z-index: 9;
+	display: flex;
+	gap: 3vw;
+	align-items: center;
+	background: var(--paper);
+	padding: 14px 3vw;
+	font-size: 16px;
+	font-weight: 640;
+}
+.seal,
+nav,
+.apply {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+.seal {
+	font-size: 22px;
+	letter-spacing: -0.055em;
+	font-weight: 810;
+}
+.seal svg {
+	width: 47px;
+}
+nav {
+	margin: auto;
+	gap: 3.3vw;
+}
+.apply {
+	background: var(--ink);
+	padding: 12px 19px;
+	color: var(--paper);
+}
+#menu {
+	display: none;
+}
+.poster {
+	position: relative;
+	isolation: isolate;
+	height: calc(100svh - 72px);
+	min-height: 49vw;
+	max-height: 63vw;
+	overflow: hidden;
+}
+h1 {
+	margin: 0 2.3vw;
+	position: relative;
+	z-index: -2;
+	transform-origin: top;
+}
+h1 text {
+	font:
+		385px "Anton",
+		sans-serif;
+	fill: var(--ink);
+	letter-spacing: -0.019em;
+}
+.player {
+	position: absolute;
+	width: 69vw;
+	left: 26%;
+	bottom: -3%;
+	z-index: -1;
+	pointer-events: none;
+}
+.loop {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	fill: none;
+	stroke: #ff5736;
+	stroke-width: 16px;
+	stroke-linecap: round;
+	z-index: -2;
+}
+.edition {
+	position: absolute;
+	left: 3.2vw;
+	bottom: 7%;
+	width: 27%;
+}
+.edition p:first-child {
+	font-weight: 760;
+	font-size: clamp(27px, 2.61vw, 60px);
+	line-height: 1.01;
+	letter-spacing: -0.055em;
+}
+.edition p + p {
+	margin: 20px 0 25px;
+	max-width: 16em;
+	font-weight: 500;
+	font-size: clamp(16px, 1.35vw, 23px);
+}
+.edition a,
+.note a,
+.postscript button,
+details button {
+	display: inline-block;
+	font-weight: 710;
+	letter-spacing: -0.03em;
+	border-bottom: 2px solid;
+	padding: 6px 0;
+}
+.edition span {
+	margin-left: 8px;
+}
+#riff {
+	position: absolute;
+	right: 4%;
+	bottom: 21%;
+	transform: rotate(-9deg);
+	font:
+		700 2.65vw / 1 "Caveat",
+		cursive;
+}
+#riff svg {
+	position: absolute;
+	top: 31%;
+	right: 53%;
+	width: 73%;
+}
+#approach {
+	color: var(--paper);
+	background: var(--ink);
+	padding: 8vw 5vw 3vw;
+	display: grid;
+	grid-template-columns: 2fr 1fr;
+	gap: 5vw;
+	align-items: end;
+}
+.editor p,
+h2,
+footer > button {
+	font:
+		400 7.7vw / 1.03 "Anton",
+		sans-serif;
+	letter-spacing: -0.025em;
+	text-transform: uppercase;
+}
+.editor small {
+	font-size: 18px;
+	display: block;
+	margin-bottom: 32px;
+}
+.editor em {
+	font:
+		700 9.4vw / 0.7 "Caveat",
+		cursive;
+	color: #ff9361;
+	text-transform: none;
+	display: inline-block;
+	transform: rotate(-7deg);
+}
+.note {
+	max-width: 34ch;
+	font-size: clamp(18px, 1.53vw, 27px);
+}
+.note a {
+	margin-top: 18px;
+}
+#play {
+	background: var(--ink);
+	color: var(--paper);
+	position: relative;
+	padding: 5vw;
+	isolation: isolate;
+}
+#lesson,
+.postscript {
+	display: flex;
+	align-items: end;
+	justify-content: space-between;
+	gap: 16px;
+}
+#lesson p {
+	max-width: 32ch;
+	font-size: clamp(18px, 1.5vw, 24px);
+}
+.staff {
+	position: absolute;
+	top: 47%;
+	left: -10%;
+	width: 120%;
+	height: 6vw;
+	background: repeating-linear-gradient(#ffb383 0 1px, transparent 1px 1vw);
+	z-index: -1;
+	transform: rotate(-5deg);
+}
+#play [data-stage] {
+	margin: 3vw auto;
+	width: 95%;
+}
+.postscript {
+	align-items: center;
+	font-size: 17px;
+}
+.postscript output {
+	font:
+		700 34px / 1 "Caveat",
+		cursive;
+	min-height: 0;
+}
+#programmes {
+	display: grid;
+	grid-template-columns: 1fr 1.3fr;
+	gap: 7vw;
+	padding: 9vw 5vw;
+}
+#programmes h2 {
+	font-size: 8vw;
+}
+summary {
+	font-weight: 780;
+	font-size: clamp(32px, 4vw, 76px);
+	letter-spacing: -0.055em;
+	display: flex;
+	justify-content: space-between;
+}
+summary:after {
+	content: "+";
+}
+details[open] summary:after {
+	content: "−";
+}
+details p {
+	max-width: 43ch;
+	font-size: clamp(18px, 1.45vw, 25px);
+}
+details button {
+	margin: 10px 0 25px;
+}
+footer {
+	padding: 4vw 4vw 2vw;
+	background: #ff8060;
+	color: #121b71;
+}
+footer > button {
+	font-size: 13vw;
+	margin-bottom: 6vw;
+	white-space: nowrap;
+}
+footer span {
+	font-family: var(--body), sans-serif;
+}
+@media (max-width: 950px) {
+	header {
+		font-size: 14px;
+		gap: 2vw;
+	}
+	nav {
+		gap: 2vw;
+	}
+	.seal {
+		font-size: 19px;
+	}
+	.edition a {
+		font-size: 15px;
+	}
+	.edition p + p {
+		margin: 10px 0;
+	}
+	.apply {
+		padding: 10px;
+	}
+	.edition {
+		bottom: 5%;
+	}
+}
+@media (max-width: 800px) {
+	header {
+		padding: 9px 4vw;
+		gap: 2vw;
+	}
+	.seal {
+		font-size: clamp(15px, 4vw, 22px);
+		gap: 4px;
+		margin-right: auto;
+	}
+	.seal svg {
+		width: 30px;
+	}
+	.apply {
+		font-size: 13px;
+	}
+	#menu {
+		display: block;
+		font-size: 20px;
+		width: 28px;
+	}
+	nav {
+		display: none;
+		position: absolute;
+		top: 100%;
+		left: 0;
+		right: 0;
+		background: var(--paper);
+		padding: 25px 5vw;
+		font-size: 22px;
+	}
+	nav.open {
+		display: grid;
+	}
+	.poster {
+		height: auto;
+		min-height: 0;
+		max-height: none;
+		display: flex;
+		flex-direction: column;
+	}
+	h1 svg {
+		height: 41vw;
+		width: 100%;
+	}
+	h1 {
+		margin: 0 3vw;
+	}
+	.edition {
+		position: relative;
+		order: 3;
+		left: auto;
+		bottom: auto;
+		margin: -2px 0 0;
+		padding: 24px 6vw 32px;
+		width: 100%;
+		background: var(--paper);
+	}
+	.edition p:first-child {
+		font-size: clamp(31px, 8vw, 48px);
+	}
+	.edition p + p {
+		max-width: 22em;
+		font-size: 17px;
+	}
+	.player {
+		position: relative;
+		left: -1%;
+		width: 122%;
+		margin: -9vw 0 0;
+		bottom: auto;
+	}
+	.loop {
+		height: 113vw;
+		top: 0;
+		left: 0;
+	}
+	#riff {
+		right: 4%;
+		bottom: auto;
+		top: 82vw;
+		font-size: 5.3vw;
+		background: var(--paper);
+		padding: 8px;
+	}
+	#riff svg {
+		display: none;
+	}
+	#approach,
+	#programmes {
+		display: block;
+		padding: 60px 6vw;
+	}
+	.editor p,
+	h2 {
+		font-size: 11.5vw;
+	}
+	.editor em {
+		font-size: 14vw;
+	}
+	.note {
+		margin-top: 22px;
+	}
+	#lesson {
+		display: block;
+	}
+	#lesson p {
+		margin: 16px 0 26px;
+	}
+	#play {
+		padding: 10px 6vw 48px;
+	}
+	#play [data-stage] {
+		aspect-ratio: 1.18;
+		width: 100%;
+	}
+	.postscript {
+		font-size: 14px;
+	}
+	.postscript output {
+		font-size: 20px;
+	}
+	#programmes h2 {
+		font-size: 12vw;
+		margin-bottom: 22px;
+	}
+	footer {
+		padding: 10vw 5vw;
+	}
+	footer > button {
+		font-size: 12vw;
+	}
+	.staff {
+		display: none;
+	}
+}
+@media (max-width: 380px) {
+	.seal svg {
+		width: 20px;
+	}
+	.apply {
+		padding: 8px;
+	}
+	.postscript {
+		gap: 6px;
+		font-size: 13px;
+	}
+}
+@media (min-width: 801px) {
+	#play [data-stage] {
+		margin-bottom: 80px;
+	}
+	#play .hits .string {
+		justify-items: center;
+		min-height: 36px;
+	}
+	#play .string::before {
+		position: absolute;
+		content: "";
+		width: var(--full);
+		height: var(--h);
+		left: var(--x);
+		top: var(--y);
+	}
+	#play .string.lit:after {
+		width: var(--full);
+		left: var(--x);
+		top: calc(var(--y) + var(--h) / 2);
+	}
+	#play .hits span {
+		background: transparent;
+		color: var(--paper);
+		padding: 5px;
+		border-bottom: 1px solid #ffffff80;
+		font-size: 15px;
+	}
+	#play .hits .lit span,
+	#play .hits button:hover span {
+		background: var(--paper);
+		color: var(--ink);
+	}
+	#play .lite button:before {
+		background: linear-gradient(
+			transparent 40%,
+			currentColor 50%,
+			transparent 60%
+		);
+	}
+}
+@media (min-width: 801px) and (max-width: 1080px) {
+	.edition p:first-child {
+		font-size: 2.56vw;
+	}
+}
+dialog h2 {
+	font:
+		400 42px / 1 "Anton",
+		sans-serif;
+	letter-spacing: 0;
+	text-transform: uppercase;
+}
+#riff span {
+	background: var(--paper);
+	box-shadow: 0 0 0 0.06em var(--paper);
+}
+@media (min-width: 801px) and (max-width: 1080px) {
+	.poster {
+		min-height: 60vw;
+	}
+	.player {
+		left: 28%;
+		width: 68vw;
+	}
+	.edition p + p {
+		max-width: 23vw;
+	}
+	.edition {
+		bottom: 4%;
+	}
+}
+@media (max-width: 370px) {
+	header {
+		padding-inline: 3%;
+		gap: 4px;
+	}
+	.seal {
+		font-size: 14px;
+		white-space: nowrap;
+	}
+	.apply {
+		font-size: 12px;
+		white-space: nowrap;
+		padding: 10px 7px;
+	}
+	#menu {
+		width: 24px;
+	}
+}

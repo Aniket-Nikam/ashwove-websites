@@ -1,0 +1,396 @@
+@import "../base.css";
+@import "@fontsource/cormorant-garamond/latin-600.css";
+@import "@fontsource/cormorant-garamond/latin-600-italic.css";
+@import "@fontsource-variable/space-grotesk/wght.css";
+:root {
+	--paper: #fce5d9;
+	--ink: #222447;
+	--flash: #ffa486;
+	--body: "Space Grotesk Variable";
+	--title: "Cormorant Garamond", serif;
+}
+body {
+	background: var(--ink);
+	color: #fff9eb;
+}
+header,
+.lower,
+.echo {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+}
+header {
+	position: fixed;
+	z-index: 10;
+	width: 100%;
+	top: 0;
+	padding: 20px 4vw;
+	transition: background 0.3s;
+	font-size: 16px;
+	color: #fffaf2;
+	text-shadow: 0 1px 6px #302962a3;
+}
+header.filled {
+	background: #202140;
+}
+header > div,
+#index {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+}
+header > div {
+	gap: 36px;
+}
+.join {
+	border-bottom: 1px solid;
+	padding: 5px 0;
+}
+.logo {
+	position: absolute;
+	left: 50%;
+	top: 20px;
+	transform: translateX(-50%);
+	font: 600 42px / 0.82 var(--title);
+	text-align: center;
+	letter-spacing: -0.04em;
+}
+.logo small,
+section small {
+	display: block;
+	font:
+		500 11px / 1.3 var(--body),
+		sans-serif;
+	letter-spacing: 0.18em;
+	text-transform: uppercase;
+	white-space: nowrap;
+	margin-top: 9px;
+}
+nav {
+	position: absolute;
+	left: 3%;
+	top: 100%;
+	background: var(--ink);
+	padding: 25px 40px;
+	box-shadow: 0 16px 50px #10143930;
+}
+nav a,
+nav button {
+	display: block;
+	font: 600 34px var(--title);
+	padding: 6px 0;
+}
+.flight {
+	height: 155svh;
+	min-height: 950px;
+}
+main {
+	overflow: visible;
+}
+.overture {
+	height: 100svh;
+	min-height: 610px;
+	position: sticky;
+	top: 0;
+	isolation: isolate;
+	overflow: hidden;
+	background: #4357a0;
+}
+.sky,
+#theatre {
+	position: absolute;
+	inset: 0;
+}
+.sky {
+	background: center / cover url("./sky.webp");
+	z-index: -2;
+	filter: brightness(0.9) saturate(0.86);
+}
+#theatre {
+	z-index: -1;
+	pointer-events: none;
+}
+#theatre canvas {
+	width: 100%;
+	height: 100%;
+	filter: drop-shadow(0 2px 2px #25145118);
+}
+h1,
+h2,
+#approach p {
+	font: 600 clamp(64px, 7vw, 150px) / 0.95 var(--title);
+	letter-spacing: -0.055em;
+	text-align: center;
+}
+h1 {
+	position: absolute;
+	top: 15%;
+	width: 100%;
+	font-size: min(7.65vw, 12vh);
+	text-shadow: 0 3px 24px #3a398343;
+}
+#hear {
+	position: absolute;
+	bottom: 10.5%;
+	left: 50%;
+	transform: translateX(-50%);
+	font: 600 23px var(--title);
+	font-style: italic;
+	color: #17173e;
+	padding: 9px 20px;
+	background: #ffe9cd;
+	border-radius: 50% 50% 49% 51% / 62% 55% 45% 38%;
+}
+.lower {
+	position: absolute;
+	width: 100%;
+	bottom: 3.8%;
+	padding: 0 4vw;
+	color: #141332;
+	font-size: 16px;
+	font-weight: 650;
+}
+.lower > a:first-child {
+	border-bottom: 1px solid;
+}
+.descend {
+	position: absolute;
+	left: 50%;
+	transform: translateX(-50%);
+	white-space: nowrap;
+}
+.descend span {
+	margin-left: 7px;
+}
+#play {
+	text-align: center;
+	position: relative;
+	padding: 65px 7vw 8vw;
+	background: #222447;
+}
+section small {
+	font-size: 13px;
+	color: #ffcfa8;
+	margin: 0 0 24px;
+}
+#play h2 {
+	font-size: clamp(55px, 6vw, 100px);
+}
+#lesson p {
+	margin: 20px auto 3vw;
+	font-size: 18px;
+}
+[data-stage] {
+	aspect-ratio: 4;
+	max-width: 1110px;
+}
+.echo {
+	max-width: 1080px;
+	margin: 22px auto 0;
+	color: #ffd2ac;
+}
+.echo button {
+	min-height: 44px;
+}
+.echo output {
+	font: italic 600 30px / 1 var(--title);
+	min-height: 0;
+}
+#approach {
+	padding: 10vw 7vw;
+	position: relative;
+	isolation: isolate;
+}
+#approach p {
+	font-size: clamp(41px, 5.3vw, 110px);
+	max-width: 20ch;
+	margin: auto;
+}
+#approach p + p {
+	color: #ffc694;
+	margin-top: 18px;
+}
+#approach div:last-child,
+footer > p,
+.programme p {
+	max-width: 46ch;
+	margin: 36px auto 0;
+	text-align: center;
+	line-height: 1.65;
+}
+.orbits {
+	position: absolute;
+	inset: 0;
+	overflow: hidden;
+	z-index: -1;
+	opacity: 0.55;
+}
+.orbits i {
+	position: absolute;
+	width: 105vw;
+	height: 42vw;
+	border: 1px solid #ffb98255;
+	border-radius: 50%;
+	left: -3%;
+	top: 10%;
+}
+#programmes {
+	text-align: center;
+	background: #f9e0d4;
+	color: var(--ink);
+	padding: 7vw 5vw;
+	border-radius: 50% 50% 0 0 / 7vw 7vw 0 0;
+}
+#programmes small {
+	color: var(--ink);
+}
+.choices {
+	display: flex;
+	justify-content: center;
+	gap: 6vw;
+	margin: 50px auto 26px;
+	font: 600 clamp(30px, 4vw, 58px) var(--title);
+}
+.choices button[aria-pressed="true"] {
+	font-style: italic;
+	text-decoration: underline;
+	text-underline-offset: 0.16em;
+	text-decoration-thickness: 1px;
+}
+.programme h3 {
+	font-size: 16px;
+}
+.programme p {
+	margin: 15px auto;
+	min-height: 5em;
+}
+.programme button,
+footer > button {
+	font-weight: 650;
+	padding: 12px 0;
+	border-bottom: 1px solid;
+}
+footer {
+	background: url("./sky.webp") center 90% / cover;
+	color: #171937;
+	padding: 8vw 6vw 28px;
+	text-align: center;
+	background-blend-mode: screen;
+	background-color: #ffead47a;
+}
+footer > button {
+	background: var(--ink);
+	color: #fff0e1;
+	border: 0;
+	padding: 18px 25px;
+	margin: 28px auto 8vw;
+}
+@media (max-width: 800px) {
+	header {
+		padding: 16px 5%;
+		font-size: 14px;
+	}
+	.logo {
+		font-size: 32px;
+		top: 15px;
+	}
+	.logo small {
+		font-size: 9px;
+		margin-top: 5px;
+	}
+	#index {
+		gap: 5px;
+	}
+	#index svg {
+		width: 21px;
+	}
+	.join {
+		display: none;
+	}
+	h1 {
+		font-size: min(14vw, 9vh);
+		max-width: 10ch;
+		left: 50%;
+		translate: -50%;
+		top: 14%;
+	}
+	.sky {
+		background-size: 154% 100%;
+	}
+	.lower {
+		justify-content: space-between;
+		gap: 8px;
+		font-size: 14px;
+		padding: 0 6vw;
+	}
+	.descend {
+		position: static;
+		transform: none;
+	}
+	.lower > span {
+		display: none;
+	}
+	#play {
+		padding: 65px 5vw 60px;
+	}
+	#lesson p {
+		font-size: 16px;
+		margin: 22px auto 32px;
+		max-width: 32ch;
+	}
+	[data-stage] {
+		aspect-ratio: 1.9;
+	}
+	.echo {
+		font-size: 13px;
+		gap: 10px;
+	}
+	.echo output {
+		font-size: 23px;
+	}
+	#approach,
+	#programmes,
+	footer {
+		padding: 70px 6vw;
+	}
+	.orbits i {
+		width: 140vw;
+		height: 120vw;
+		left: -20%;
+		top: 9%;
+	}
+	.programme p {
+		min-height: 9em;
+	}
+	.footnote {
+		margin-top: 50px;
+	}
+	footer {
+		padding-bottom: 30px;
+	}
+	section small {
+		font-size: 11px;
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.flight {
+		height: 100svh;
+		min-height: 610px;
+	}
+}
+dialog h2 {
+	font: italic 600 47px / 0.95 var(--title);
+}
+dialog {
+	border-radius: 45% 45% 0 0 / 42px 42px 0 0;
+	padding-top: 55px;
+}
+dialog [aria-label="Close"] {
+	top: 30px;
+}
+@media (max-width: 480px) {
+	dialog h2 {
+		font-size: 38px;
+	}
+}
