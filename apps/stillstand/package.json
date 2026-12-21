@@ -1,0 +1,1 @@
+{"name":"stillstand","private":true,"type":"module","scripts":{"build":"node build.js","start":"node serve.js","test":"node --check app.js && node build.js"},"dependencies":{"@fontsource/barlow-condensed":"^5.3.1"}}
