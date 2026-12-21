@@ -192,24 +192,19 @@ export function Exhibition({ study }: { study?: Project }) {
 								Explore website
 							</a>
 						</div>
-						<figure>
+						<div className="dinerSign" aria-hidden="true">
 							<img
 								loading="lazy"
 								decoding="async"
-								src="/projects/burger-theory/art/double.webp"
-								alt="Double Theory smash burger"
+								src="/projects/burger-theory/mark.svg"
+								alt=""
 							/>
-							<figcaption>
-								Adapted from{" "}
-								<a href="https://sketchfab.com/3d-models/back-yard-burgers-classic-burger-6e13942ff76d4129b06e097cdd060adb">
-									Ehsan Abbasi’s burger
-								</a>{" "}
-								·{" "}
-								<a href="https://creativecommons.org/licenses/by-sa/4.0/">
-									CC BY-SA 4.0
-								</a>
-							</figcaption>
-						</figure>
+							<span>
+								Burger
+								<br />
+								Theory
+							</span>
+						</div>
 					</article>
 					<aside className="nextStudy">
 						<span className="eyebrow">In development</span>

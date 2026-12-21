@@ -73,6 +73,12 @@ try {
 			await page.waitForTimeout(1200);
 			await shot("project");
 			await jump("#burger-theory");
+			await page.evaluate(() => document.fonts.ready);
+			await page.locator(".dinerSign img").evaluate((img) => img.decode());
+			assert(
+				await page.evaluate(() => document.fonts.check('32px "Burger Shop"')),
+			);
+			assert.equal(await page.locator(".diner figcaption").count(), 0);
 			await shot("diner");
 			assert(
 				await page.evaluate(
