@@ -240,28 +240,116 @@ let current = -1,
   queued = false,
   previous = -1
 const story = (window.tour = { position: 0, render: null, go })
-// Only the footer action plays the mascot. Cut directly to the hero behind it.
+// Only the footer link starts this sequence. All poses use the SVG's 600-unit
+// coordinate system, including the offscreen start and the actual header mark.
 const splash = $('#home-run')
+let returnFrame = 0
 function stopReturn() {
   if (splash.hidden) return
+  cancelAnimationFrame(returnFrame)
   splash.hidden = true
-  for (const animation of splash.getAnimations({ subtree: true })) animation.cancel()
+  document.body.classList.remove('returning')
 }
-function backToTop(showLogo) {
-  stopReturn()
-  if (showLogo && !reduced.matches) splash.hidden = false
+function showOpening() {
   scrollTo({ top: 0, behavior: 'instant' })
   refresh()
   $('header .brand').focus({ preventScroll: true })
-  if (splash.hidden) return
-  const fade = splash.animate(
-    [{ opacity: 1 }, { opacity: 1, offset: 0.86 }, { opacity: 0 }],
-    { duration: 1400, fill: 'forwards' },
-  )
-  fade.onfinish = stopReturn
 }
-reduced.addEventListener('change', stopReturn)
-for (const type of ['wheel', 'touchstart', 'pointerdown', 'keydown', 'popstate'])
+function backToTop(showLogo) {
+  stopReturn()
+  if (!showLogo || reduced.matches) return showOpening()
+  splash.hidden = false
+  const part = (name) => splash.querySelector(name).style
+  const curtain = part('.curtain'),
+    title = part('span'),
+    runner = part('.runner')
+  const landing = part('.landing'),
+    bun = part('.mini-burger'),
+    rays = part('.impact')
+  const rear = part('.stride-a'),
+    front = part('.stride-b')
+  const stage = splash.querySelector('svg').getBoundingClientRect()
+  const unit = stage.width / 600
+  const startX = -stage.left / unit - 66
+  const runTime = Math.min(970, Math.max(560, (163 - startX) * 1.32))
+  const takeoff = 205 + runTime,
+    impact = takeoff + 455
+  const steps = Math.round(runTime / 155)
+  const ease = (v) => v * v * (3 - 2 * v)
+  let start, target
+  function frame(now) {
+    start ??= now
+    const time = now - start
+    const phase = (at, duration) =>
+      Math.min(1, Math.max(0, (time - at) / duration))
+    const cover = 1 - (1 - phase(0, 350)) ** 3
+    const reveal = ease(phase(impact + 160, 490))
+    curtain.transform = `translateY(${100 * (1 - cover)}%)`
+    curtain.opacity = 1 - reveal
+    // Switch pages only when completely covered. Keep the same character
+    // visible until its shoes and hat line up with the static header artwork.
+    if (cover === 1 && !target) {
+      showOpening()
+      document.body.classList.add('returning')
+      const mark = $('header .brand img').getBoundingClientRect()
+      target = {
+        x: (mark.left + mark.width / 2 - stage.left) / unit,
+        y: (mark.top + (mark.height * 157) / 164 - stage.top) / unit,
+        scale: mark.width / (180 * 0.68 * unit),
+      }
+    }
+    const enter = ease(phase(170, 310))
+    title.opacity = landing.opacity = enter * (1 - reveal)
+    title.transform = `translateY(${(1 - enter + reveal) * 24}px)`
+    landing.transform = `translateY(${(1 - enter + reveal) * 48}px)`
+    const run = phase(205, runTime)
+    const stride = steps * Math.PI * run
+    const jump = phase(takeoff, 455)
+    const arc = 4 * jump * (1 - jump)
+    const press = Math.sin(Math.PI * phase(impact, 155))
+    const spring = Math.sin(Math.PI * phase(impact + 155, 180))
+    const fly = ease(phase(impact + 180, 560))
+    const burst = phase(impact, 285)
+    rays.opacity = Math.sin(Math.PI * burst)
+    rays.transform = `scale(${0.7 + burst * 0.7})`
+    bun.transform = `scale(${1 + press * 0.14 - spring * 0.04},${1 - press * 0.21 + spring * 0.05})`
+    const swing = 36 * (1 - Math.cos(stride)) * (1 - jump)
+    rear.transform = `rotate(${-swing}deg)`
+    front.transform = `rotate(${swing}deg)`
+    let x = startX + (163 - startX) * run + 137 * jump
+    let y =
+      290 - 15 * Math.sin(stride) ** 2 - 82 * jump - 125 * arc + 17 * press
+    let scale = 1
+    if (target) {
+      x += (target.x - 300) * fly
+      // Ease vertically ahead of the horizontal motion without overshooting
+      // the top edge, even on a short landscape viewport.
+      const lift = Math.min(102, Math.max(0, (208 - target.y) * 0.26))
+      y += (target.y - 208) * fly - Math.sin(Math.PI * fly) * lift
+      scale += (target.scale - 1) * fly
+    }
+    const tilt =
+      8 * Math.sin(stride) ** 2 - 13 * arc - 16 * Math.sin(Math.PI * fly)
+    runner.transform = `translate(${x}px,${y}px) rotate(${tilt}deg) scale(${scale * (1 + press * 0.12)},${scale * (1 - press * 0.14)})`
+    if (fly === 1) stopReturn()
+    else returnFrame = requestAnimationFrame(frame)
+  }
+  frame(performance.now())
+}
+reduced.addEventListener('change', () => {
+  if (!splash.hidden) {
+    stopReturn()
+    showOpening()
+  }
+})
+for (const type of [
+  'wheel',
+  'touchstart',
+  'pointerdown',
+  'keydown',
+  'popstate',
+  'resize',
+])
   addEventListener(type, stopReturn, { passive: true })
 function go(i) {
   stopReturn()
