@@ -12,7 +12,7 @@ The server listens only at http://127.0.0.1:8099. Run `node standalone.mjs` to r
 ## What to try
 
 - Spin Sea Fries, Golden Bird and House Board and scroll slowly between them. The existing food scans now sit in custom turned ceramic dishes or on a beveled maple base. The dishes and corrected scan edges are built in burger.js. The three corresponding menu images are renders of those adaptations. Source credits remain in the artwork section.
-- From the footer, Back to top retraces the tour over at most 2.8 seconds. Wheel, touch, pointer or keyboard input cancels it. Reduced motion goes straight to the opening. A completed return focuses the header brand.
+- Only the footer Back to top link plays the 1.4-second mascot run and jump. The tour cuts to Double Theory behind the overlay and focuses the header brand. Wheel, touch, pointer or keyboard input dismisses the overlay. Reduced motion skips it. Manual scrolling and brand links never trigger it.
 
 - Scroll to orbit the burger and separate its ingredients. Scrolling back reassembles it. Continue past the chicken and bacon burgers to the fries, combo board, shake, cola, strawberry chocolate cake and miniature diner. Each product can be spun independently by dragging or using the arrow keys. Full menu bypasses the tour. Reduced motion jumps between poses.
 - Filter the menu, add the double and fries, and check the $12 subtotal. Change quantities and choose a pickup point. Simulation clears the bag. No orders, payments or personal details leave the page.

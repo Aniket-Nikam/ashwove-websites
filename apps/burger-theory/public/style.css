@@ -2246,3 +2246,74 @@ dialog button:hover {
     height: 36px;
   }
 }
+
+#home-run:not([hidden]) {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  background: var(--paper);
+  color: var(--red);
+  font: 400 min(10vw, 8vh, 58px)/1 Shop;
+  letter-spacing: -.065em;
+  pointer-events: none;
+}
+#home-run::before, #home-run::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 24px;
+  background: repeating-conic-gradient(var(--red) 0 25%, transparent 0 50%) 0 0 / 24px 24px;
+}
+#home-run::after { inset: auto 0 0 }
+#home-run svg { width: min(100vw, 108vh, 690px); height: auto }
+#home-run .runner { animation: bun-hop 1.14s linear both }
+#home-run .stride-a, #home-run .stride-b {
+  transform-origin: 90px 109px;
+  animation: stride .165s ease-in-out 3;
+}
+#home-run .stride-b { animation-direction: reverse; animation-name: other-stride }
+#home-run .mini-burger {
+  transform-origin: 300px 290px;
+  animation: squish .34s .828s ease-out both;
+}
+#home-run .impact {
+  transform-origin: 300px 210px;
+  animation: pop-lines .32s .83s ease-out both;
+}
+@keyframes stride {
+  50% { transform: rotate(-77deg) }
+}
+@keyframes other-stride {
+  50% { transform: rotate(77deg) }
+}
+@keyframes bun-hop {
+  0% { transform: translate(-64px, 289px) }
+  7% { transform: translate(-25px, 273px) rotate(9deg) }
+  14% { transform: translate(14px, 289px) }
+  21% { transform: translate(54px, 272px) rotate(9deg) }
+  28% { transform: translate(94px, 289px) }
+  35% { transform: translate(134px, 272px) rotate(9deg) }
+  42% { transform: translate(167px, 289px) scale(1.08,.84) }
+  47% { transform: translate(189px, 215px) rotate(-12deg) }
+  52% { transform: translate(211px, 164px) rotate(-16deg) }
+  57% { transform: translate(233px, 134px) rotate(-12deg) }
+  62% { transform: translate(255px, 127px) rotate(-5deg) }
+  67% { transform: translate(277px, 149px) rotate(5deg) }
+  73% { transform: translate(300px, 208px) }
+  78% { transform: translate(300px, 223px) scale(1.12,.85) }
+  86% { transform: translate(300px, 192px) rotate(-5deg) }
+  94%,100% { transform: translate(300px, 208px) }
+}
+@keyframes squish {
+  0%,100% { transform: scale(1) }
+  17% { transform: scale(1.13,.81) }
+  53% { transform: scale(.96,1.06) }
+}
+@keyframes pop-lines {
+  0% { opacity: 0; transform: scale(.64) }
+  24% { opacity: 1; transform: scale(1) }
+  100% { opacity: 0; transform: scale(1.42) }
+}
