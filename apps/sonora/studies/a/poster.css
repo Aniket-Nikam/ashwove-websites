@@ -107,7 +107,6 @@ h1 text {
 	font-size: clamp(16px, 1.35vw, 23px);
 }
 .edition a,
-.note a,
 .postscript button,
 details button {
 	display: inline-block;
@@ -116,9 +115,7 @@ details button {
 
 	padding: 6px 0;
 }
-.edition span {
-	margin-left: 8px;
-}
+
 #riff {
 	position: absolute;
 	right: 4%;
@@ -133,86 +130,295 @@ details button {
 	margin: 0 auto 4px;
 	transform: rotate(12deg);
 }
-#approach {
-	color: var(--paper);
-	background: var(--ink);
-	padding: 5vw 5vw 3vw;
-	display: grid;
-	grid-template-columns: 1.45fr 1fr;
-	gap: 5vw;
-	align-items: end;
-}
-.editor p,
 h2,
-footer > button {
+.editor h2 {
 	font:
-		400 6.1vw / 1.03 "Anton",
+		400 6.5vw / 1.07 Anton,
 		sans-serif;
 	letter-spacing: -0.025em;
 	text-transform: uppercase;
 }
-.editor small {
-	font-size: 18px;
-	display: block;
-	margin-bottom: 32px;
-}
-.editor em {
-	font:
-		700 7.6vw / 0.7 "Caveat",
-		cursive;
-	color: #ff9361;
-	text-transform: none;
-	display: inline-block;
-	transform: rotate(-7deg);
-}
-.note {
-	max-width: 34ch;
-	font-size: clamp(18px, 1.53vw, 27px);
-}
-.note a {
-	margin-top: 18px;
-}
+#approach,
 #play {
 	background: var(--ink);
 	color: var(--paper);
 	position: relative;
-	padding: 5vw;
+}
+#approach {
+	display: grid;
+	grid-template-columns: 44% 56%;
+	min-height: 50vw;
+	align-items: center;
+	isolation: isolate;
+	overflow: hidden;
+	padding: clamp(52px, 5.4vw, 104px) 0 clamp(38px, 4vw, 75px) 6vw;
+}
+.editor {
+	z-index: 1;
+}
+.editor h2 em {
+	font:
+		700 1.41em / 0.68 Caveat,
+		cursive;
+	color: #ffac84;
+	text-transform: none;
+	display: inline-block;
+	rotate: -9deg;
+	margin-left: 0.05em;
+}
+.editor p {
+	font-size: clamp(17px, 1.49vw, 24px);
+	line-height: 1.42;
+	max-width: 37ch;
+	margin: 26px 0 0;
+	text-wrap: pretty;
+}
+.takes {
+	display: flex;
+	align-items: center;
+	gap: clamp(26px, 4vw, 84px);
+	margin: 28px 0 30px;
+}
+.takes button {
+	display: grid;
+	text-align: left;
+	gap: 5px;
+	min-width: 8.5em;
+	font-size: clamp(16px, 1.31vw, 21px);
+	font-weight: 700;
+}
+.takes button:hover,
+.postscript button:hover,
+#riff:hover {
+	opacity: 1;
+}
+.takes span:before,
+#repeat:before {
+	display: inline-block;
+	content: "";
+	width: 0.74em;
+	height: 0.8em;
+	background: currentColor;
+	clip-path: polygon(0 0, 100% 50%, 0 100%);
+	margin-right: 0.45em;
+}
+.playing span:before,
+#repeat.playing:before {
+	clip-path: none;
+}
+.takes i {
+	display: block;
+	position: relative;
+	height: 36px;
+}
+.takes b {
+	position: absolute;
+	left: var(--x);
+	top: var(--y);
+	background: #ffae82;
+	border-radius: 50%;
+	height: 11px;
+	width: 16px;
+	rotate: -24deg;
+	transition: scale 0.14s;
+}
+.takes b:before {
+	content: "";
+	position: absolute;
+	right: 0;
+	bottom: 4px;
+	width: 2px;
+	height: 16px;
+	rotate: 24deg;
+	transform-origin: bottom;
+	background: inherit;
+}
+.takes b.struck {
+	background: var(--paper);
+	scale: 1.6;
+}
+.takes .playing span,
+.takes button:hover span {
+	color: #ffbd95;
+}
+.platter {
+	position: absolute;
+	inset: 0 2% 0 auto;
+	width: 48%;
+	height: 100%;
+	pointer-events: none;
+}
+.platter svg {
+	position: absolute;
+	left: 0;
+	width: 100%;
+	top: 50%;
+	translate: 0 -50%;
+}
+.vinyl {
+	overflow: visible;
+}
+.label {
+	transform-box: fill-box;
+	transform-origin: center;
+	transform: rotate(-15deg);
+	color: #080e3e;
+	fill: currentColor;
+	font: 760 10px var(--body);
+	letter-spacing: 1px;
+}
+.label .stamp {
+	font:
+		400 41px Anton,
+		sans-serif;
+	text-anchor: middle;
+	letter-spacing: -1.4px;
+}
+#side {
+	font:
+		700 25px Caveat,
+		cursive;
+	text-anchor: middle;
+	letter-spacing: -0.03em;
+}
+.lead,
+.cord path,
+.loop path {
+	stroke-dasharray: 1;
+}
+.arm {
+	overflow: visible;
+}
+.needle {
+	transform-origin: 522px 147px;
+	rotate: -36deg;
+	transition: rotate 0.32s cubic-bezier(0.25, 0.7, 0.34, 1);
+}
+.platter.on .needle {
+	rotate: -16deg;
+}
+.platter.on.second .needle {
+	rotate: -9deg;
+}
+#play {
+	padding: clamp(36px, 4vw, 80px) 5vw clamp(36px, 4vw, 72px);
 	isolation: isolate;
 }
 #lesson,
 .postscript {
 	display: flex;
-	align-items: end;
+	align-items: center;
+	gap: 24px;
 	justify-content: space-between;
-	gap: 16px;
+}
+#lesson h2 {
+	font:
+		700 clamp(46px, 5.5vw, 94px) / 1 Caveat,
+		cursive;
+	text-transform: none;
+	transform: rotate(-6deg);
+	color: #ffb58a;
 }
 #lesson p {
-	max-width: 32ch;
-	font-size: clamp(18px, 1.5vw, 24px);
+	font-size: clamp(17px, 1.4vw, 24px);
+	max-width: 35ch;
+	text-wrap: pretty;
+}
+#lesson b {
+	white-space: nowrap;
+}
+#repeat {
+	background: var(--paper);
+	color: var(--ink);
+	padding: 14px 20px;
+	font-size: 16px;
+	font-weight: 740;
+	white-space: nowrap;
+}
+#repeat.playing {
+	background: #ffae80;
+}
+.strings {
+	position: relative;
+	isolation: isolate;
+	margin: 1.6vw auto 0;
 }
 .staff {
 	position: absolute;
-	top: 47%;
-	left: -10%;
-	width: 120%;
-	height: 6vw;
-	background: repeating-linear-gradient(#ffb383 0 1px, transparent 1px 1vw);
+	top: 50%;
+	left: -15%;
+	width: 130%;
+	height: 10vw;
+	translate: 0 -50%;
+	stroke: #ffac78;
+	transform: rotate(-6deg);
 	z-index: -1;
-	transform: rotate(-5deg);
+	opacity: 0.87;
 }
 #play [data-stage] {
-	margin: 1vw auto;
 	width: 95%;
 }
 .postscript {
-	align-items: center;
+	display: grid;
+	grid-template-columns: 1fr auto 1fr;
 	font-size: 17px;
+}
+.postscript button {
+	width: fit-content;
+	min-height: 42px;
 }
 .postscript output {
 	font:
-		700 34px / 1 "Caveat",
+		700 32px / 1 Caveat,
 		cursive;
 	min-height: 0;
+	text-align: center;
+}
+#replay {
+	justify-self: end;
+}
+#replay:disabled {
+	cursor: default;
+	opacity: 0.79;
+}
+#replay:not(:disabled):before {
+	content: "";
+	display: inline-block;
+	width: 0.8em;
+	height: 0.8em;
+	border-radius: 50%;
+	background: #ff9169;
+	margin-right: 0.4em;
+}
+#replay.playing:before {
+	background: var(--paper);
+}
+.autograph {
+	text-align: center;
+}
+.autograph svg {
+	width: min(100%, 520px);
+	margin: auto;
+	overflow: visible;
+}
+.autograph svg:empty {
+	display: none;
+}
+.autograph g {
+	fill: var(--paper);
+}
+.autograph g.struck {
+	fill: var(--flash);
+}
+.autograph text {
+	font: 700 26px var(--body);
+	fill: var(--ink);
+	text-anchor: middle;
+}
+#hint {
+	font-size: 16px;
+	margin: 6px auto 0;
+	text-wrap: balance;
 }
 #programmes {
 	display: grid;
@@ -238,20 +444,19 @@ details[open] summary:after {
 }
 details p {
 	max-width: 43ch;
-	font-size: clamp(18px, 1.45vw, 25px);
+	font-size: clamp(17px, 1.34vw, 22px);
+	line-height: 1.46;
 }
 details button {
-	margin: 10px 0 25px;
+	margin: 18px 0;
 }
 footer {
-	padding: 4vw 4vw 2vw;
+	padding: clamp(22px, 3vw, 50px) 4vw 2vw;
 	background: #ff8060;
 	color: #121b71;
-}
-footer {
 	display: grid;
 	grid-template-columns: 1fr auto;
-	gap: 42px;
+	gap: clamp(24px, 2.6vw, 50px);
 	align-items: center;
 }
 footer p {
@@ -388,48 +593,88 @@ footer > button {
 	#riff svg {
 		display: inline-block;
 	}
-	#approach,
 	#programmes {
 		display: block;
 		padding: 42px 6vw;
 	}
-	.editor p,
-	h2 {
-		font-size: 11.5vw;
+	#approach {
+		display: flex;
+		flex-direction: column;
+		align-items: stretch;
+		padding: clamp(36px, 7vw, 60px) 6vw 0;
 	}
-	.editor em {
-		font-size: 14vw;
+	.editor h2 {
+		font-size: clamp(46px, 11.4vw, 80px);
 	}
-	.note {
-		margin-top: 22px;
+	.editor p {
+		margin-top: 16px;
+		max-width: 41ch;
+	}
+	.takes {
+		margin: 22px 0 20px;
+		gap: 6vw;
+	}
+	.takes button {
+		min-width: 0;
+		width: 40%;
+		max-width: 180px;
+	}
+	.platter {
+		position: relative;
+		overflow: visible;
+		width: 100%;
+		height: min(88vw, 510px);
+		inset: auto;
+		margin: 28px auto 0;
+		max-width: 510px;
+		display: grid;
+		place-items: center;
+	}
+	.platter svg {
+		width: 100%;
+		top: 0;
+		left: 50%;
+		translate: -50% 0;
 	}
 	#lesson {
-		display: block;
+		display: grid;
+		gap: 10px;
+		grid-template-columns: 1fr auto;
 	}
 	#lesson p {
-		margin: 16px 0 26px;
+		grid-area: 2 / 1 / 3 / -1;
+		font-size: 16px;
+	}
+	#repeat {
+		font-size: 14px;
+		padding: 10px 12px;
 	}
 	#play {
-		padding: 10px 6vw 48px;
+		padding: 30px 6vw 38px;
 	}
 	#play [data-stage] {
 		aspect-ratio: 1.18;
 		width: 100%;
 	}
+	.strings {
+		margin: 22px auto 12px;
+	}
 	.postscript {
+		gap: 8px;
+	}
+	.postscript button {
 		font-size: 14px;
 	}
-	.postscript output {
-		font-size: 20px;
+
+	#hint {
+		font-size: 14px;
 	}
 	#programmes h2 {
-		font-size: 12vw;
+		font-size: 9vw;
 		margin-bottom: 22px;
 	}
 	footer {
-		padding: 10vw 5vw;
-	}
-	footer {
+		padding: 24px 5vw;
 		display: block;
 		text-align: center;
 	}
@@ -461,7 +706,7 @@ footer > button {
 }
 @media (min-width: 801px) {
 	#play [data-stage] {
-		margin-bottom: 80px;
+		margin-bottom: 68px;
 	}
 	#play .hits .string {
 		justify-items: center;
@@ -550,47 +795,24 @@ dialog h2 {
 	}
 }
 .edition a,
-details button,
-.note a {
+details button {
 	background: var(--ink);
 	color: var(--paper);
 	padding: 11px 16px;
 	font-size: 16px;
 }
-.note a {
-	background: var(--paper);
-	color: var(--ink);
-}
-.edition a:hover,
-details button:hover,
-.note a:hover {
-	background: #ff8e62;
-	color: #11216d;
-	opacity: 1;
-}
-#lesson {
-	align-items: center;
-	justify-content: start;
-	gap: 4vw;
-}
-#lesson h2 {
-	font:
-		700 clamp(36px, 4.6vw, 76px) / 1 Caveat,
-		cursive;
-	text-transform: none;
-	transform: rotate(-5deg);
-	color: #ffae88;
-}
-#lesson p {
-	max-width: 42ch;
-	font-size: clamp(16px, 1.3vw, 21px);
-}
-#play {
-	padding-top: 2vw;
-}
-.course svg {
+
+.print {
 	width: 92%;
-	margin: 10px 0;
+	margin: 14px 0;
+}
+.print svg {
+	overflow: visible;
+	display: none;
+	width: 100%;
+}
+.print .selected {
+	display: block;
 }
 .course p {
 	font:
@@ -608,14 +830,7 @@ summary:after {
 details[open] summary:after {
 	color: var(--ink);
 }
-details p,
-.note {
-	font-size: clamp(17px, 1.34vw, 22px);
-	line-height: 1.46;
-}
-details button {
-	margin: 18px 0;
-}
+
 #drive:before {
 	content: "";
 	display: inline-block;
@@ -643,9 +858,6 @@ details button {
 	#lesson h2 {
 		display: inline-block;
 	}
-	#programmes h2 {
-		font-size: 9vw;
-	}
 	.course {
 		display: grid;
 		grid-template-columns: 1fr 33%;
@@ -654,7 +866,7 @@ details button {
 	.course p {
 		display: none;
 	}
-	.course svg {
+	.print {
 		width: 100%;
 	}
 	.edition p + p {
@@ -666,7 +878,304 @@ details button {
 	.postscript output {
 		font-size: 19px;
 	}
-	.editor small {
+}
+.cord {
+	grid-column: 1 / -1;
+	width: 110%;
+	height: clamp(40px, 5.5vw, 90px);
+	margin: 0 -5% 0;
+}
+.inverted {
+	background: var(--ink);
+	color: var(--paper);
+}
+.inverted .apply {
+	background: var(--paper);
+	color: var(--ink);
+}
+nav a,
+.apply,
+.edition a,
+details button,
+#repeat,
+footer button,
+.seal svg,
+#riff svg {
+	transition:
+		transform 0.24s,
+		box-shadow 0.24s;
+}
+nav a:hover,
+.seal:hover,
+#repeat:hover,
+.apply:hover,
+footer button:hover {
+	opacity: 1;
+}
+nav a:hover {
+	transform: rotate(-4deg);
+}
+.seal:hover svg {
+	transform: rotate(-24deg);
+}
+#riff:hover svg {
+	transform: rotate(-10deg) scale(1.1);
+}
+.apply:hover,
+#repeat:hover,
+footer button:hover,
+details button:hover,
+.edition a:hover {
+	opacity: 1;
+	transform: rotate(-2deg);
+	box-shadow: 3px 4px #0b1665;
+	background: #ff9e79;
+	color: #0a227f;
+}
+footer button:hover {
+	background: var(--paper);
+}
+.inverted nav.open {
+	background: var(--ink);
+}
+#riff.playing svg path:last-child {
+	transform-origin: center;
+	transform: scale(0.82);
+}
+#riff.playing svg path:first-child {
+	fill: #ff9e5f;
+}
+#play .hits .lit span {
+	background: #ffab78;
+	color: var(--ink);
+}
+#play .hits .string span {
+	white-space: nowrap;
+}
+#play [data-stage]:focus-within {
+	transform: none !important;
+}
+dialog {
+	box-shadow: 9px 10px #ff8458;
+	padding: clamp(22px, 3vw, 38px);
+}
+dialog h2 {
+	color: var(--ink);
+}
+dialog p {
+	max-width: 38ch;
+}
+dialog form button {
+	font-weight: 750;
+}
+dialog form button:hover {
+	background: #ff9d74;
+	color: #131e74;
+	opacity: 1;
+}
+dialog [role="status"] {
+	font:
+		700 29px / 1.2 Caveat,
+		cursive;
+}
+dialog input,
+dialog select {
+	border: 1px solid #102b9c52;
+	box-shadow: none;
+}
+@media (max-width: 800px) {
+	nav.open {
+		background: var(--paper);
+	}
+	.inverted nav.open {
+		background: var(--ink);
+	}
+	#lesson h2 {
+		font-size: clamp(32px, 9.3vw, 52px);
+	}
+	.cord {
 		margin-bottom: 18px;
+	}
+	#play .hits span {
+		font-size: 12px;
+		padding: 4px 6px;
+	}
+}
+@media (max-width: 370px) {
+	.takes button {
+		width: 46%;
+	}
+	#repeat {
+		padding: 9px;
+		font-size: 13px;
+	}
+	.postscript {
+		gap: 4px;
+	}
+	#drive:before {
+		width: 7px;
+		height: 7px;
+		margin-right: 3px;
+	}
+	.postscript button {
+		font-size: 12px;
+	}
+}
+@media (prefers-reduced-motion: no-preference) {
+	@keyframes impression {
+		from {
+			clip-path: inset(100% 0 0 0);
+			transform: translateY(4%);
+		}
+		to {
+			clip-path: inset(0);
+			transform: none;
+		}
+	}
+	@keyframes drawCord {
+		from {
+			stroke-dashoffset: 1;
+		}
+		to {
+			stroke-dashoffset: 0;
+		}
+	}
+	@keyframes placePlayer {
+		from {
+			transform: translate3d(2%, 7%, 0) rotate(2deg);
+		}
+		to {
+			transform: none;
+		}
+	}
+	@keyframes release {
+		from {
+			opacity: 0;
+			transform: translateY(12px);
+		}
+		to {
+			opacity: 1;
+			transform: none;
+		}
+	}
+	@keyframes menuIn {
+		from {
+			clip-path: inset(0 0 100% 0);
+		}
+		to {
+			clip-path: inset(0);
+		}
+	}
+	@keyframes layDown {
+		from {
+			opacity: 0.1;
+			transform: rotate(-3deg) translateY(34px);
+		}
+		to {
+			opacity: 1;
+			transform: none;
+		}
+	}
+	h1 svg {
+		animation: impression 0.62s cubic-bezier(0.2, 0.75, 0.2, 1) both;
+	}
+	.player {
+		animation: placePlayer 0.9s cubic-bezier(0.16, 0.83, 0.2, 1) both;
+	}
+	.loop path {
+		animation: drawCord 1.2s cubic-bezier(0.34, 0.62, 0.34, 1) both;
+	}
+	.edition {
+		animation: release 0.45s 0.16s both;
+	}
+	nav.open {
+		animation: menuIn 0.25s both;
+	}
+	dialog[open] {
+		animation: layDown 0.36s cubic-bezier(0.2, 0.76, 0.22, 1) both;
+	}
+	dialog[open]::backdrop {
+		animation: release 0.18s both;
+	}
+	dialog [role="status"]:not([hidden]) {
+		animation: release 0.26s both;
+	}
+}
+#turntable {
+	display: block;
+	position: absolute;
+	top: 50%;
+	left: 0;
+	width: 100%;
+	aspect-ratio: 1;
+	translate: 0 -50%;
+	pointer-events: auto;
+	border-radius: 50%;
+	cursor: pointer;
+}
+#turntable:hover {
+	opacity: 1;
+}
+.platter:not(.on):has(#turntable:hover) .needle {
+	rotate: -30deg;
+}
+.arm {
+	pointer-events: none;
+}
+.autograph .ghost.struck circle {
+	fill: var(--flash);
+}
+.autograph .ghost.struck text {
+	fill: var(--ink);
+}
+.autograph .ghost circle {
+	fill: var(--ink);
+	stroke: var(--paper);
+	stroke-width: 1.5;
+}
+.autograph .ghost text {
+	fill: var(--paper);
+}
+.autograph .ghost {
+	opacity: 0.75;
+}
+@media (max-width: 800px) {
+	/* The cable would sweep through the lesson while the disc turns below it. */
+	.platter .lead {
+		display: none;
+	}
+	.platter .arm,
+	#turntable {
+		top: 0;
+		translate: 0;
+		left: 0;
+	}
+	#turntable svg {
+		translate: 0;
+		left: 0;
+		top: 0;
+	}
+	.postscript output {
+		font-size: 18px;
+	}
+}
+@media (max-width: 370px) {
+	.postscript output {
+		font-size: 15px;
+	}
+}
+@media (prefers-reduced-motion: no-preference) {
+	.autograph g:not(.ghost) circle {
+		animation: hit 0.24s both;
+		transform-box: fill-box;
+		transform-origin: center;
+	}
+	@keyframes hit {
+		from {
+			scale: 0.75;
+		}
+		to {
+			scale: 1;
+		}
 	}
 }

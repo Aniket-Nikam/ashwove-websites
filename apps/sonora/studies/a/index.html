@@ -1,27 +1,79 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Sonora School of Music — The band starts here</title><link rel="stylesheet" href="./poster.css"></head>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Play a four-note guitar riff, discover what a pause can do and explore individual and ensemble lessons at Sonora School of Music."><title>Sonora School of Music — The band starts here</title><link rel="stylesheet" href="./poster.css"></head>
 <body><header><a href="#top" class="seal"><svg viewBox="0 0 54 45" aria-hidden="true"><path d="M4 15Q32 -4 48 10L6 34Q27 49 50 28M8 22Q29 2 44 18L10 29Q25 43 47 20" stroke-width="4" stroke="currentColor" fill="none"/></svg>School of Music</a>
-<nav><a href="#play">Play guitar</a><a href="#approach">Our approach</a><a href="#programmes">Programmes</a></nav>
-<button type="button" class="audio"></button><button type="button" class="apply" data-trial>Trial lesson</button><button type="button" id="menu" aria-label="Menu" aria-expanded="false">☰</button></header>
+<nav id="contents"><a href="#approach">Our approach</a><a href="#play">Play guitar</a><a href="#programmes">Programmes</a></nav>
+<button type="button" class="audio"></button><button type="button" class="apply" data-trial>Trial lesson</button><button type="button" id="menu" aria-controls="contents" aria-label="Menu" aria-expanded="false">☰</button></header>
 <main id="top">
 <section class="poster">
-<h1 aria-label="Sonora"><svg viewBox="0 0 1340 360" preserveAspectRatio="none" aria-hidden="true"><text textLength="1321" lengthAdjust="spacingAndGlyphs" x="7" y="347">SONORA</text></svg></h1>
-<svg class="loop" viewBox="0 0 1300 750" preserveAspectRatio="none" aria-hidden="true"><path d="M230 805Q362 511 673 558C1006 618 1392 386 1230 383C1078 381 927 804 1210 700L1404 633"/></svg>
-<img class="player" src="./player.webp" alt="A guitarist smiling down at the neck of an electric guitar">
+<h1 aria-label="Sonora"><svg viewBox="0 0 1340 360" preserveAspectRatio="none" aria-hidden="true"><text textLength="1321" lengthAdjust="spacingAndGlyphs" x="7" y="347"><tspan y="347">S</tspan><tspan y="347">O</tspan><tspan y="347">N</tspan><tspan y="347">O</tspan><tspan y="347">R</tspan><tspan y="347">A</tspan></text></svg></h1>
+<svg class="loop" viewBox="0 0 1300 750" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M230 805Q362 511 673 558C1006 618 1392 386 1230 383C1078 381 927 804 1210 700L1404 633"/></svg>
+<img class="player" fetchpriority="high" src="./player.webp" alt="A guitarist smiling down at the neck of an electric guitar">
 <div class="edition"><p>Learn an instrument.<br>Find your people.</p><p>One-to-one lessons and small ensembles for every level.</p><a href="#programmes">Explore programmes</a></div>
 <button type="button" id="riff"><svg viewBox="0 0 112 112" aria-hidden="true"><path fill="#ff6544" d="M11 15Q17 3 57 5Q106 6 107 31Q107 67 73 102Q62 113 48 103Q15 82 6 44Q1 25 11 15Z"/><path d="M45 31L76 54L45 74Z" fill="currentColor"/></svg><span>Hear the riff</span></button>
 </section>
-<section id="approach"><div class="editor"><small>Our approach</small><p>Start with <em>the bit</em><br>you keep humming.</p></div><div class="note"><p>Bring a song to your first lesson. We’ll take two bars, slow them down and play them together. By the end of the week, you’ll have a part you can bring to the band.</p><a href="#play">Try four notes</a></div></section>
-<section id="play"><div id="lesson"><h2>The first riff</h2><p>Try the electric guitar. Pluck a string or press <b>A D G D</b>. Let that last note ring.</p></div>
-<div class="staff" aria-hidden="true"></div>
-<div data-stage></div><div class="postscript"><button type="button" id="repeat">▶　Play it slowly</button><output aria-live="polite">Your turn</output><button type="button" id="drive" aria-pressed="false">Clean tone</button></div>
+<section id="approach" aria-labelledby="pause">
+  <div class="editor">
+    <h2 id="pause">The last note<br>can <em>wait.</em></h2>
+    <p>Listen to the same four notes twice. In the second take, we let a beat go by before the last note. Does it feel like a different song?</p>
+    <div class="takes">
+      <button type="button" id="straight"><span>Evenly</span><i aria-hidden="true"></i></button>
+      <button type="button" id="late"><span>With a pause</span><i aria-hidden="true"></i></button>
+    </div>
+    <p class="teacher">Bring a song you love to your first lesson. We’ll slow it down together until you can hear where you’d play it differently.</p>
+  </div>
+  <div class="platter"><button type="button" id="turntable" aria-label="Play the even take">
+    <svg class="vinyl" aria-hidden="true" viewBox="-305 -305 610 610">
+      <defs><path id="rim" d="M-99 0A99 99 0 1 1 99 0A99 99 0 1 1 -99 0"/></defs>
+      <circle r="303" fill="#080e3e"/><circle r="300" fill="none" stroke="#485495" stroke-width="2"/>
+      <g id="grooves"></g>
+      <g class="label">
+        <circle r="115" fill="#ff7850"/><circle r="88" stroke="#0b165d" fill="none"/>
+        <path d="M-86 -2Q-44 -44 2 -8T86 -12Q75 74 0 87Q-78 80 -86 -2" fill="var(--paper)"/>
+        <path d="M-85 2Q-33 -31 2 -2T85 -8M-82 9Q-34 -21 4 7T82 0M-81 16Q-33 -11 3 17T82 9" stroke="#101456" stroke-width="2" fill="none"/>
+        <text><textPath href="#rim" textLength="619">SONORA SCHOOL OF MUSIC   ✷   ELECTRIC GUITAR   ✷   THE LAST NOTE   ✷    </textPath></text>
+        <text class="stamp" x="0" y="-33">SONORA</text>
+        <text id="side" x="0" y="59">Take one</text>
+        <circle r="9" fill="#101656"/><circle r="4" fill="#fff4c1"/>
+      </g>
+    </svg></button>
+    <svg class="arm" aria-hidden="true" viewBox="0 0 600 600">
+      <path class="lead" pathLength="1" d="M673 -44C590 52 446 -30 520 29S691 134 584 147L522 147" fill="none" stroke="#ff7c4d" stroke-width="10"/>
+      <g fill="#fff29e" stroke="#080e3e" stroke-width="4">
+        <circle cx="522" cy="147" r="37"/><circle cx="522" cy="147" r="26" fill="#ffa67b"/>
+        <g class="needle"><path d="M522 147L466 316L427 346" stroke-width="17" stroke-linejoin="round" fill="none"/>
+        <path d="M522 147L466 316L427 346" stroke="#fff2a3" stroke-width="9" stroke-linejoin="round" fill="none"/>
+        <path d="M409 380L387 353L434 319L455 344Z" fill="#ff815e"/><circle cx="411" cy="355" r="4"/><circle cx="431" cy="339" r="4"/>
+        <circle cx="522" cy="147" r="10" fill="#080e3e"/></g>
+      </g>
+    </svg>
+  </div>
+</section>
+<section id="play" aria-labelledby="first">
+  <div id="lesson"><h2 id="first">Your turn.</h2><p>Pluck the strings or press <b>A D G D</b>. Leave a little space before the last D.</p>
+    <button type="button" id="repeat">Play it slowly</button>
+  </div>
+  <div class="strings"><svg class="staff" viewBox="0 0 1300 160" preserveAspectRatio="none" fill="none" aria-hidden="true"></svg>
+    <div data-stage></div>
+  </div>
+  <div class="postscript"><button type="button" id="drive" aria-pressed="false">Clean tone</button><output aria-live="polite" aria-label="Played note">Electric guitar</output>
+    <button type="button" id="replay" aria-pressed="false" disabled>Hear your take</button>
+  </div>
+  <div class="autograph"><svg viewBox="0 0 600 80" aria-hidden="true"></svg><p id="hint" role="status">Play four notes to hear your own timing.</p></div>
 </section>
 <section id="programmes"><div class="course"><h2>Programmes</h2>
-<svg viewBox="0 0 460 207" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3">
+<div class="print">
+<svg class="pickup" viewBox="0 0 460 207" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3">
 <g transform="rotate(-8 225 100)"><path d="M0 42H460V158H0" fill="#ff8462" stroke="none"/>
 <g fill="var(--paper)"><rect x="79" y="22" width="94" height="157" rx="16"/><rect x="291" y="22" width="94" height="157" rx="16"/></g>
 <g id="windings"></g><g stroke-width="2" id="copper"></g></g></svg>
-<p>One song, three ways in.</p></div><div><details open><summary>Guitar</summary><p>Acoustic or electric. Start with a two-chord song, then trade rhythm and lead with a partner. Weekly 45-minute lessons.</p><button type="button" data-trial="Electric guitar">Try guitar</button></details>
-<details><summary>Piano</summary><p>Build a bass line under a melody you know. Individual lessons include reading, improvisation and a five-minute daily exercise.</p><button type="button" data-trial="Piano">Try piano</button></details>
-<details><summary>Drums</summary><p>Learn a groove by ear. Start with one-to-one coaching, then keep time for a small band in a weekly hour-long rehearsal.</p><button type="button" data-trial="Drums">Try drums</button></details></div></section>
-<footer><p>Bring a song. <em>We’ll bring the band.</em></p><button type="button" data-trial>Try a lesson</button><div class="footnote"><a href="#top">Sonora School of Music</a><span>Fictional school · Demo enquiries</span><a href="/Samples.txt">Audio credits</a></div></footer></main>
+<svg class="keys" viewBox="0 0 460 207" aria-hidden="true"><g transform="rotate(-6 230 103)" stroke="currentColor" stroke-width="3"><rect x="12" y="27" width="436" height="152" fill="#ff8761"/><g id="keybed"></g></g></svg>
+<svg class="snare" viewBox="0 0 460 207" aria-hidden="true">
+<g transform="rotate(-5 230 103)" stroke="currentColor" stroke-width="3" fill="#ff8761"><path d="M77 65V151A150 36 0 0 0 377 151V65Z"/><g id="lugs"/>
+<ellipse cx="227" cy="64" rx="150" ry="36"/><ellipse cx="227" cy="64" rx="140" ry="30" fill="var(--paper)"/>
+<path d="M77 78a150 36 0 0 0 300 0M77 140a150 36 0 0 0 300 0" fill="none"/>
+<g class="sticks" fill="#ff8761"><path d="M15 16L189 61Q211 75 195 75L10 28Z"/><path d="M456 4L264 68Q249 78 268 80L457 19Z"/></g></g></svg>
+</div>
+<p>One song, three ways in.</p></div><div class="courses"><details name="subject" open><summary>Guitar</summary><p>Acoustic or electric. Start with a two-chord song, then trade rhythm and lead with a partner. Weekly 45-minute lessons.</p><button type="button" data-trial="Electric guitar">Try guitar</button></details>
+<details name="subject"><summary>Piano</summary><p>Build a bass line under a melody you know. Individual lessons include reading, improvisation and a five-minute daily exercise.</p><button type="button" data-trial="Piano">Try piano</button></details>
+<details name="subject"><summary>Drums</summary><p>Learn a groove by ear. Start with one-to-one coaching, then keep time for a small band in a weekly hour-long rehearsal.</p><button type="button" data-trial="Drums">Try drums</button></details></div></section>
+<footer><svg class="cord" viewBox="0 0 1280 115" aria-hidden="true" fill="none" preserveAspectRatio="none"><path pathLength="1" stroke="currentColor" stroke-width="7" d="M-10 24C232 25 393 99 544 49S526 9 536 60S762 114 926 60Q1027 26 1086 64T1300 70"/></svg><p>Bring a song. <em>We’ll bring the band.</em></p><button type="button" data-trial>Try a lesson</button><div class="footnote"><a href="#top">Sonora School of Music</a><span>Fictional school · Demo enquiries</span><a href="/Samples.txt">Audio credits</a></div></footer></main>
 <script type="module" src="./poster.ts"></script></body></html>
