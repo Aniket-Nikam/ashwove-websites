@@ -37,7 +37,7 @@ const products = [
   ],
   [
     'Berry Shake',
-    'Vanilla ice cream blended with strawberries, finished with syrup and a fresh berry.',
+    'Vanilla ice cream blended with strawberries, topped with whipped cream, a cherry and a wafer roll.',
     525,
     'shake',
     'Drinks',

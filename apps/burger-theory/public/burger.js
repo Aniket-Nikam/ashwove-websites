@@ -135,7 +135,94 @@ function start() {
   const legend = document.querySelector('.legend'),
     notes = [],
     cubes = []
+  function studioGlass(mesh) {
+    const mat = mesh.material
+    mat.transparent = true
+    mat.depthWrite = false
+    mat.roughness = 0.14
+    mat.side = T.FrontSide
+    mat.onBeforeCompile = (shader) => {
+      shader.fragmentShader = shader.fragmentShader.replace(
+        '#include <opaque_fragment>',
+        `
+        vec3 reflected=reflect(-normalize(vViewPosition),normal);
+        float edge=pow(1.-abs(dot(normal,normalize(vViewPosition))),3.);
+        float windowLight=smoothstep(.92,.97,dot(reflected,normalize(vec3(-.8,.26,.54))));
+        float strip=1.-smoothstep(.018,.057,abs(reflected.x-.82));
+        float gloss=windowLight*.48 + strip*.33 + edge*.64;
+        outgoingLight=vec3(.87,.92,1.)*(.62+gloss);
+        diffuseColor.a=clamp(.055+gloss,0.,.87);
+        #include <opaque_fragment>
+      `,
+      )
+    }
+  }
+  // Shared volume in ingredient space keeps the sear attached during rotation.
+  function finishStack(parts, soft = false) {
+    const noise = new Uint8Array(64 ** 3)
+    let seed = 9021
+    for (let i = 0; i < noise.length; i++) {
+      seed = (Math.imul(1664525, seed) + 1013904223) >>> 0
+      noise[i] = seed >>> 24
+    }
+    const grain = new T.Data3DTexture(noise, 64, 64, 64)
+    grain.format = T.RedFormat
+    grain.magFilter = T.LinearFilter
+    grain.minFilter = T.LinearMipmapLinearFilter
+    grain.generateMipmaps = true
+    grain.wrapS = grain.wrapT = grain.wrapR = T.RepeatWrapping
+    grain.needsUpdate = true
+    parts.forEach(({ material }, i) => {
+      const beef = i === 7 || i === 8,
+        bread = i === 6 || i === 0
+      material.roughness = beef ? 0.49 : bread ? 0.65 : i === 5 ? 0.42 : 0.5
+      const strength = soft
+        ? 0.16
+        : beef
+          ? 1.35
+          : bread
+            ? 0.46
+            : i === 9
+              ? 0.33
+              : 0.2
+      material.onBeforeCompile = (shader) => {
+        shader.uniforms.grainVolume = { value: grain }
+        shader.uniforms.relief = { value: strength }
+        shader.vertexShader =
+          'varying vec3 localPoint;\n' +
+          shader.vertexShader.replace(
+            '#include <begin_vertex>',
+            '#include <begin_vertex>\nlocalPoint=position;',
+          )
+        shader.fragmentShader =
+          'varying vec3 localPoint; uniform highp sampler3D grainVolume; uniform float relief;\n' +
+          shader.fragmentShader
+            .replace(
+              '#include <map_fragment>',
+              `
+          #include <map_fragment>
+          float fine=texture(grainVolume,localPoint*3.2).r-.5;
+          float crust=texture(grainVolume,localPoint*.88).r-.5;
+          float pores=(fine*.72+crust*.68)*relief;
+          diffuseColor.rgb*=clamp(1.+pores*1.5,.26,1.84);
+        `,
+            )
+            .replace(
+              '#include <normal_fragment_maps>',
+              `
+          #include <normal_fragment_maps>
+          vec3 dx=dFdx(-vViewPosition), dy=dFdy(-vViewPosition);
+          vec3 a=cross(dy,normal), b=cross(normal,dx);
+          float det=dot(dx,a);
+          vec3 slope=dFdx(pores)*a+dFdy(pores)*b;
+          normal=normalize(normal-.003*sign(det)*slope/max(abs(det),1e-9));
+        `,
+            )
+      }
+    })
+  }
   function stack(parts) {
+    finishStack(parts)
     // Centre each pivot on the ingredient, with a second seared layer below.
     function slice(ids, original, y, open, height, label, turn = 0, width = 1) {
       const g = layer(y, open),
@@ -209,12 +296,66 @@ function start() {
     else {
       const pivot = group(all[id])
       pivot.add(...parts)
-      if (id === 6) pivot.rotation.set(-1.57, 0, -0.16)
+      if (id === 6) {
+        pivot.remove(...parts.slice(9))
+        const axis = new T.Vector3(0.41, 1, -0.25).normalize()
+        const upright = new T.Quaternion().setFromUnitVectors(
+          axis,
+          new T.Vector3(0, 1, 0),
+        )
+        const offset = new T.Vector3(0.23, 0, 0.01).applyQuaternion(upright)
+        for (const mesh of pivot.children) {
+          mesh.quaternion.copy(upright)
+          mesh.position.copy(offset)
+        }
+        pivot.rotation.y = 2.18
+        pivot.position.y = -0.035
+        studioGlass(parts[0])
+        parts[5].position.add(new T.Vector3(-0.048, -0.11, 0.145))
+        // Fit the scoop inside the tapered glass below the fill line.
+        const scoop = parts[5]
+        scoop.updateMatrix()
+        const local = scoop.matrix.clone().invert()
+        const xyz = scoop.geometry.attributes.position
+        const point = new T.Vector3()
+        for (let n = 0; n < xyz.count; n++) {
+          point.fromBufferAttribute(xyz, n).applyMatrix4(scoop.matrix)
+          const radius = max(0.04, 0.264 + 0.28 * min(0.13, point.y))
+          const scale = min(
+            1,
+            radius / max(0.001, Math.hypot(point.x, point.z)),
+          )
+          point.x *= scale
+          point.z *= scale
+          point.applyMatrix4(local)
+          xyz.setXYZ(n, point.x, point.y, point.z)
+        }
+        parts[5].material.color.setHex(0xffadbb)
+        finishStack([parts[5], parts[6], parts[7]], true)
+        const berry = parts[5].material
+        const textured = berry.onBeforeCompile
+        berry.onBeforeCompile = (shader) => {
+          textured(shader)
+          shader.fragmentShader = shader.fragmentShader.replace(
+            '#include <roughnessmap_fragment>',
+            `
+            diffuseColor.rgb*=mix(vec3(1.),vec3(.54,.04,.085),smoothstep(.3,.46,fine));
+            #include <roughnessmap_fragment>
+          `,
+          )
+        }
+        parts[7].position.y -= 0.095
+        parts[8].position.y -= 0.095
+        const cream = new T.Mesh(
+          new T.CylinderGeometry(0.306, 0.115, 0.68, 64),
+          parts[5].material,
+        )
+        cream.position.y = -0.178
+        pivot.add(cream)
+      }
       if (id === 7) {
-        pivot.position.x = 0.28
-        parts[0].material.opacity = 0.22
-        parts[0].material.transparent = true
-        parts[0].material.depthWrite = false
+        pivot.position.x = 0.17
+        studioGlass(parts[0])
         cubes.push(parts[1], parts[4])
       }
     }
@@ -326,9 +467,8 @@ function start() {
   const banks = [0.17, 0, -0.12, 0.15, 0.17, -0.13, 0.07, -0.09, 0]
   const turns = new Float32Array(9)
   let frame = 0,
-    quality = 1,
-    last = 0,
-    slow = 0,
+    moving = false,
+    settleTimer,
     position = 0,
     disabled = false
   const shadow = document.querySelector('#shadow'),
@@ -456,25 +596,37 @@ function start() {
     if (!w || !h) return
     camera.aspect = w / h
     camera.updateProjectionMatrix()
-    renderer.setPixelRatio(
-      min(devicePixelRatio, 1.45, Math.sqrt(495000 / (w * h))) * quality,
+    // Supersample still frames, including on 1x desktop displays.
+    const limit = moving ? 880000 : 3200000
+    const ratio = min(
+      moving ? 1.4 : 2.5,
+      max(moving ? 1 : 2, devicePixelRatio),
+      Math.sqrt(limit / (w * h)),
     )
-    renderer.setSize(w, h, false)
+    if (
+      canvas.width !== Math.floor(w * ratio) ||
+      canvas.height !== Math.floor(h * ratio)
+    )
+      renderer.setDrawingBufferSize(w, h, ratio)
     draw()
   }
   new ResizeObserver(resize).observe(canvas)
   resize()
-  tour.render = (p) => {
-    position = p
-    const now = performance.now(),
-      delay = now - last
-    last = now
-    if (delay < 100 && delay > 30) slow++
-    else if (delay < 22) slow = max(0, slow - 1)
-    if (slow > 9 && quality > 0.75) {
-      quality = 0.74
+  function motion() {
+    if (reduce.matches || disabled) return
+    if (!moving) {
+      moving = true
       resize()
     }
+    clearTimeout(settleTimer)
+    settleTimer = setTimeout(() => {
+      moving = false
+      if (!disabled) resize()
+    }, 150)
+  }
+  tour.render = (p) => {
+    if (position !== p) motion()
+    position = p
     if (frame) cancelAnimationFrame(frame)
     pose()
   }
@@ -482,6 +634,7 @@ function start() {
     disabled = true
   })
   function rotate(delta) {
+    motion()
     const k = Math.round(position)
     turns[k === 1 ? 0 : k] += delta
     draw()
@@ -553,7 +706,7 @@ async function unpack(buffer) {
       tex.wrapS = tex.wrapT = T.RepeatWrapping
       tex.flipY = false
       tex.needsUpdate = true
-      tex.anisotropy = 2
+      tex.anisotropy = min(8, renderer.capabilities.getMaxAnisotropy())
       return tex
     }),
   )
