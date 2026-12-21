@@ -135,6 +135,231 @@ function start() {
   const legend = document.querySelector('.legend'),
     notes = [],
     cubes = []
+  // The photograph only captured patches of the paper container. Fit the
+  // scanned food inside a closed, turned diner bowl, including its underside.
+  function serveFries(pile) {
+    const { geometry, material } = pile
+    const pos = geometry.attributes.position
+    const tint = new Float32Array(pos.count * 3)
+    for (let i = 0; i < pos.count; i++) {
+      const x = pos.getX(i) + 0.105,
+        z = pos.getZ(i)
+      const r = Math.hypot(x, z)
+      const y = pos.getY(i) + 0.042 * z
+      // Tuck the irregular scanned edge below the glaze without flattening
+      // the chips which project above it. The original rim is slightly tilted.
+      const wall =
+        T.MathUtils.smoothstep(r, 0.76, 0.91) *
+        (1 - T.MathUtils.smoothstep(y, 0.035, 0.115))
+      const h = y + 0.052 - 0.14 * wall
+      const limit =
+        0.86 + 0.68 * min(0, h) + 0.24 * T.MathUtils.smoothstep(h, 0.035, 0.14)
+      const k = min(1, limit / max(r, 0.001))
+      pos.setXYZ(i, x * k, max(-0.41, h), z * k)
+      const ao = 0.47 + 0.53 * T.MathUtils.smoothstep(h, -0.13, 0.19)
+      tint.set([ao, ao * 0.87, ao * 0.68], i * 3)
+    }
+    geometry.setAttribute('color', new T.BufferAttribute(tint, 3))
+    material.vertexColors = true
+    finishStack([pile], true)
+    material.roughness = 0.54
+    // Neutral paper and blue-black capture gaps appear between fry ends.
+    // Bring only those pixels into the warm shadow cast by the food.
+    const crust = material.onBeforeCompile
+    material.onBeforeCompile = (shader) => {
+      crust(shader)
+      shader.fragmentShader = shader.fragmentShader.replace(
+        '#include <color_fragment>',
+        `
+        float warmth = (diffuseColor.r-diffuseColor.b)/max(.025,diffuseColor.r);
+        float paper = (1.-smoothstep(.12,.49,warmth)) *
+          (1.-smoothstep(.08,.24,localPoint.y)) * smoothstep(.48,.76,length(localPoint.xz));
+        vec3 shadow = vec3(.34,.161,.061)*(.57+diffuseColor.r+pores);
+        diffuseColor.rgb=mix(diffuseColor.rgb,shadow,paper);
+        #include <color_fragment>
+        `,
+      )
+    }
+
+    // Radii ascend from the recessed bottom across the foot, up the outer
+    // wall and over a rolled lip before returning along the inner surface.
+    const profile = [
+      [0, -0.518],
+      [0.39, -0.518],
+      [0.41, -0.527],
+      [0.42, -0.55],
+      [0.43, -0.556],
+      [0.477, -0.556],
+      [0.488, -0.55],
+      [0.494, -0.53],
+      [0.502, -0.519],
+      [0.555, -0.507],
+      [0.611, -0.48],
+      [0.68, -0.43],
+      [0.748, -0.36],
+      [0.808, -0.28],
+      [0.866, -0.19],
+      [0.91, -0.104],
+      [0.914, -0.095],
+      [0.92, -0.082],
+      [0.924, -0.073],
+      [0.934, -0.048],
+      [0.937, -0.041],
+      [0.958, 0.015],
+      [0.96, 0.027],
+      [0.955, 0.039],
+      [0.945, 0.046],
+      [0.931, 0.048],
+      [0.917, 0.043],
+      [0.907, 0.032],
+      [0.898, 0.011],
+      [0.885, -0.018],
+      [0.86, -0.08],
+      [0.8, -0.2],
+      [0.72, -0.308],
+      [0.62, -0.39],
+      [0.51, -0.449],
+      [0.4, -0.46],
+      [0, -0.46],
+    ]
+    serveCeramic(pile.parent, profile, true)
+  }
+  function serveCeramic(parent, profile, bowl) {
+    const shell = new T.LatheGeometry(
+      profile.map(([r, y]) => new T.Vector2(r, y)),
+      128,
+    )
+    const colors = new Float32Array(shell.attributes.position.count * 3)
+    const color = new T.Color()
+    for (let i = 0; i < colors.length / 3; i++) {
+      const j = i % profile.length
+      const band = j === 16 || j === 17 || (bowl && j >= 20 && j <= 23)
+      const shade =
+        bowl && j >= 27 ? max(0.12, 1 + 4 * profile[j][1]) : j < 8 ? 0.68 : 1
+      color
+        .set(band ? 0xc42817 : 0xfff2d8)
+        .multiplyScalar(shade)
+        .toArray(colors, i * 3)
+    }
+    shell.setAttribute('color', new T.BufferAttribute(colors, 3))
+    parent.add(
+      new T.Mesh(
+        shell,
+        new T.MeshStandardMaterial({
+          vertexColors: true,
+          roughness: 0.24,
+        }),
+      ),
+    )
+  }
+  function chickenPlate(pile) {
+    // The scan ends in a ragged skirt. Sink that skirt behind a glazed rim.
+    const pos = pile.geometry.attributes.position
+    for (let i = 0; i < pos.count; i++) {
+      const x = pos.getX(i),
+        z = pos.getZ(i),
+        y = pos.getY(i)
+      const r = Math.hypot(x, z)
+      const edge = T.MathUtils.smoothstep(r, 0.78, 0.96)
+      const amount =
+        T.MathUtils.smoothstep(r, 0.68, 0.84) *
+        (1 - T.MathUtils.smoothstep(y, -0.26, -0.18))
+      pos.setXYZ(
+        i,
+        x * (1 - 0.07 * amount),
+        max(y - 0.055 * amount, -0.39 + 0.066 * edge),
+        z * (1 - 0.07 * amount),
+      )
+    }
+    serveCeramic(
+      pile.parent,
+      [
+        [0, -0.413],
+        [0.54, -0.413],
+        [0.56, -0.434],
+        [0.61, -0.434],
+        [0.63, -0.418],
+        [0.72, -0.407],
+        [0.8, -0.387],
+        [0.89, -0.352],
+        [0.982, -0.314],
+        [1.005, -0.297],
+        [1.011, -0.282],
+        [1.005, -0.27],
+        [0.99, -0.264],
+        [0.965, -0.265],
+        [0.95, -0.267],
+        [0.928, -0.271],
+        [0.92, -0.273],
+        [0.909, -0.276],
+        [0.902, -0.278],
+        [0.88, -0.284],
+        [0.824, -0.305],
+        [0.756, -0.34],
+        [0.68, -0.36],
+        [0, -0.36],
+      ],
+      false,
+    )
+  }
+
+  function servingBoard(parts) {
+    // Keep the photographed top, flatten just its perimeter and add edge grain.
+    for (const part of parts) {
+      const pos = part.geometry.attributes.position
+      for (let i = 0; i < pos.count; i++) {
+        const x = pos.getX(i),
+          y = pos.getY(i),
+          z = pos.getZ(i)
+        const edge = max(Math.abs(x), Math.abs(z) / 0.706)
+        const blend =
+          T.MathUtils.smoothstep(edge, 0.9, 0.995) *
+          (1 - T.MathUtils.smoothstep(y, -0.3, -0.27))
+        pos.setY(i, mix(y, -0.313, blend))
+      }
+    }
+    const wood = new T.BoxGeometry(2.026, 0.094, 1.438, 64, 6, 46)
+    const a = wood.attributes.position
+    const core = new T.Vector3(0.994, 0.028, 0.7)
+    const lower = core.clone().negate()
+    const corner = new T.Vector3(),
+      v = new T.Vector3()
+    for (let i = 0; i < a.count; i++) {
+      v.fromBufferAttribute(a, i)
+      corner.copy(v).clamp(lower, core)
+      v.sub(corner).setLength(0.019).add(corner)
+      a.setXYZ(i, v.x, v.y, v.z)
+    }
+    wood.computeVertexNormals()
+    const maple = new T.MeshStandardMaterial({
+      color: 0xe7ae70,
+      roughness: 0.53,
+    })
+    maple.onBeforeCompile = (shader) => {
+      shader.vertexShader =
+        'varying vec3 boardPoint;\n' +
+        shader.vertexShader.replace(
+          '#include <begin_vertex>',
+          '#include <begin_vertex>\nboardPoint=position;',
+        )
+      shader.fragmentShader =
+        'varying vec3 boardPoint;\n' +
+        shader.fragmentShader.replace(
+          '#include <color_fragment>',
+          `
+        #include <color_fragment>
+        vec3 p = boardPoint;
+        float grain = p.z*120. + p.y*245. + 1.4*sin(p.x*6.+p.z*20.) + sin(p.x*16.+p.y*40.)*.4;
+        float stripe = pow(.5+.5*sin(grain), 4.);
+        diffuseColor.rgb *= .94 - stripe*.23 + .055*sin(2.3*grain) + .06*sin(46.*p.z);
+        `,
+        )
+    }
+    const base = new T.Mesh(wood, maple)
+    base.position.y = -0.365
+    parts[0].parent.add(base)
+  }
+
   function studioGlass(mesh) {
     const mat = mesh.material
     mat.transparent = true
@@ -158,7 +383,7 @@ function start() {
     }
   }
   // Shared volume in ingredient space keeps the sear attached during rotation.
-  function finishStack(parts, soft = false) {
+  function createGrain() {
     const noise = new Uint8Array(64 ** 3)
     let seed = 9021
     for (let i = 0; i < noise.length; i++) {
@@ -172,6 +397,10 @@ function start() {
     grain.generateMipmaps = true
     grain.wrapS = grain.wrapT = grain.wrapR = T.RepeatWrapping
     grain.needsUpdate = true
+    return grain
+  }
+  const grain = createGrain()
+  function finishStack(parts, soft = false) {
     parts.forEach(({ material }, i) => {
       const beef = i === 7 || i === 8,
         bread = i === 6 || i === 0
@@ -384,6 +613,9 @@ function start() {
     else {
       const pivot = group(all[id])
       pivot.add(...parts)
+      if (id === 2) chickenPlate(parts[0])
+      if (id === 4) serveFries(parts[0])
+      if (id === 5) servingBoard(parts)
       if (id === 6) {
         pivot.remove(...parts.slice(9))
         const axis = new T.Vector3(0.41, 1, -0.25).normalize()
@@ -550,7 +782,7 @@ function start() {
 
   const angles = [0.53, 3.95, 6.7, 7, 6.13, 5.91, 6.62, 6.39, 7.52, 5.83]
   const radii = [4.52, 10.62, 4.25, 4.2, 4.35, 4.55, 4.86, 4.98, 4.35, 9.15]
-  const tilt = [0.135, 0.12, 0.61, 0.15, 1.04, 0.61, 0.25, 0.21, 0.53, 0.24]
+  const tilt = [0.135, 0.12, 0.61, 0.15, 0.61, 0.61, 0.25, 0.21, 0.53, 0.24]
   const banks = [0.17, 0, -0.12, 0.15, 0.17, -0.13, 0.07, -0.09, 0.13, 0]
   const turns = new Float32Array(10)
   let frame = 0,

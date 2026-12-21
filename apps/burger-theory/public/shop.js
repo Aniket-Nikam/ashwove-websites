@@ -240,7 +240,42 @@ let current = -1,
   queued = false,
   previous = -1
 const story = (window.tour = { position: 0, render: null, go })
+// Let the footer retrace the tour, while distant menu selections stay direct.
+let returnFrame = 0
+function stopReturn() {
+  cancelAnimationFrame(returnFrame)
+  returnFrame = 0
+}
+function backToTop() {
+  stopReturn()
+  const from = scrollY
+  const start = performance.now()
+  const duration = Math.min(2800, 480 + (230 * from) / Math.max(1, span))
+  function step(now) {
+    const t =
+      reduced.matches || !from
+        ? 1
+        : Math.min(1, Math.max(0, (now - start) / duration))
+    const progress = t * t * (3 - 2 * t)
+    scrollTo({ top: from * (1 - progress), behavior: 'instant' })
+    if (t < 1) returnFrame = requestAnimationFrame(step)
+    else {
+      returnFrame = 0
+      $('header .brand').focus({ preventScroll: true })
+    }
+  }
+  step(start)
+}
+for (const type of [
+  'wheel',
+  'touchstart',
+  'pointerdown',
+  'keydown',
+  'popstate',
+])
+  addEventListener(type, stopReturn, { passive: true })
 function go(i) {
+  stopReturn()
   if ($('#menu').open) $('#menu').close()
   if (i === 10) {
     $('#locations').scrollIntoView({
@@ -369,14 +404,13 @@ document.addEventListener('click', (e) => {
   const link = e.target.closest('[data-scene],a[href="#theory"],a[href="#top"]')
   if (!link) return
   e.preventDefault()
+  if (link.hash === '#top') return backToTop()
   go(
     link.dataset.scene !== undefined
       ? Number(link.dataset.scene)
       : link.classList.contains('scroll')
         ? current + 1
-        : link.hash === '#top'
-          ? 0
-          : 1,
+        : 1,
   )
 })
 $('#prev').onclick = () => go(current - 1)
