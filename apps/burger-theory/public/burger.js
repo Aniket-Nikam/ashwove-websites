@@ -131,7 +131,7 @@ function start() {
     return label
   }
 
-  for (let i = 2; i <= 7; i++) dish()
+  for (let i = 2; i <= 8; i++) dish()
   const legend = document.querySelector('.legend'),
     notes = [],
     cubes = []
@@ -175,7 +175,8 @@ function start() {
     parts.forEach(({ material }, i) => {
       const beef = i === 7 || i === 8,
         bread = i === 6 || i === 0
-      material.roughness = beef ? 0.49 : bread ? 0.65 : i === 5 ? 0.42 : 0.5
+      if (material.roughnessMap || i >= 10) return
+      material.roughness = beef ? 0.64 : bread ? 0.65 : i === 5 ? 0.42 : 0.5
       const strength = soft
         ? 0.16
         : beef
@@ -221,6 +222,7 @@ function start() {
       }
     })
   }
+  const contact = { value: 1 }
   function stack(parts) {
     finishStack(parts)
     // Centre each pivot on the ingredient, with a second seared layer below.
@@ -242,7 +244,11 @@ function start() {
       }
     }
     for (const n of [7, 8]) parts[n].material.color.setRGB(0.39, 0.27, 0.21)
-    parts[9].material.color.setRGB(1.24, 1.88, 0.78)
+    parts[9].material.color.setRGB(0.93, 1.42, 0.57)
+    for (const i of [0, 6]) {
+      parts[i].material.color.setRGB(1.07, 0.71, 0.46)
+      parts[i].material.normalScale.setScalar(0.85)
+    }
     parts[5].material.color.setRGB(1, 0.78, 0.52)
     // Bake soft edge shading into the shared vertices once.
     parts.forEach(({ geometry, material }, i) => {
@@ -260,17 +266,50 @@ function start() {
           value *= 0.74 + 0.35 * T.MathUtils.smoothstep(r, 0.65, 0.98)
         shade.fill(value, k * 3, k * 3 + 3)
       }
+      // Fade occlusion as neighbouring ingredients lift away from one another.
+      const setup = material.onBeforeCompile
+      material.customProgramCacheKey = () => 'stack-' + setup.toString()
+      material.onBeforeCompile = (shader, gl) => {
+        setup.call(material, shader, gl)
+        shader.uniforms.stackContact = contact
+        shader.vertexShader =
+          'attribute float cover; varying float vCover;\n' +
+          shader.vertexShader.replace(
+            '#include <begin_vertex>',
+            '#include <begin_vertex>\nvCover=cover;',
+          )
+        shader.fragmentShader =
+          'uniform float stackContact; varying float vCover;\n' +
+          shader.fragmentShader.replace(
+            '#include <opaque_fragment>',
+            'outgoingLight*=1.-stackContact*vCover;\n#include <opaque_fragment>',
+          )
+      }
+      const cover = new Float32Array(a.count)
+      for (let n = 0; n < a.count; n++) {
+        const r = Math.hypot(a.getX(n), a.getZ(n)),
+          y = a.getY(n)
+        const inset = 1 - T.MathUtils.smoothstep(r, 0.63, 1.01)
+        if (i === 0 || i === 6) cover[n] = 0
+        else if (i >= 10) cover[n] = 0.18 + 0.73 * inset
+        else if (i === 7 || i === 8)
+          cover[n] =
+            inset * (0.25 + 0.51 * T.MathUtils.smoothstep(y, -0.28, -0.15))
+        else if (i === 5) cover[n] = inset * 0.69
+        else cover[n] = 0.1 + 0.58 * inset
+      }
+      geometry.setAttribute('cover', new T.BufferAttribute(cover, 1))
       material.vertexColors = true
       geometry.setAttribute('color', new T.BufferAttribute(shade, 3))
     })
-    slice([0], -0.57, -0.67, -1.91, 0.67, 'Toasted heel')
+    slice([0, 10], -0.57, -0.67, -1.91, 0.94, 'Toasted heel')
     slice([7, 8], -0.25, -0.43, -1.32, 0.8, 'Beef', 1.4, 1.05)
     slice([5], -0.18, -0.35, -0.89, 0.84, 'Cheddar', 1.06, 1.06)
     slice([7, 8], -0.25, -0.19, -0.36, 0.8, 'Beef', 0, 1.07)
     slice([5], -0.18, -0.105, 0.08, 0.95, 'Cheddar', 0, 1.08)
     slice([1, 2, 3, 4], 0, 0.08, 0.59, 1.14, 'Tomato', 0, 1.13)
-    slice([9], -0.03, 0.155, 1.13, 1.04, 'Greens', 0, 1.12)
-    slice([6], 0.43, 0.53, 1.87, 0.8, 'Brioche')
+    slice([9], -0.03, 0.163, 1.13, 0.72, 'Greens', 0, 1.07)
+    slice([6, 11], 0.43, 0.578, 1.87, 0.81, 'Golden bun', 0.42, 1.055)
   }
   const files = [
     'double',
@@ -281,6 +320,7 @@ function start() {
     'board',
     'shake',
     'cola',
+    'cake',
   ]
   const pending = new Map()
   async function load(id) {
@@ -292,6 +332,23 @@ function start() {
         ? Uint8Array.fromBase64(data).buffer
         : Uint8Array.from(atob(data), (x) => x.charCodeAt(0)).buffer,
     )
+    // Schedule background uploads in separate frames, before the first close-up.
+    if (id && !disabled) {
+      const maps = new Set(
+        parts.flatMap(({ material: m }) => [
+          m.map,
+          m.normalMap,
+          m.roughnessMap,
+        ]),
+      )
+      for (const map of maps) {
+        if (!map) continue
+        if (Math.abs(position - id) > 1)
+          await new Promise(requestAnimationFrame)
+        if (disabled) return
+        renderer.initTexture(map)
+      }
+    }
     if (!id) stack(parts)
     else {
       const pivot = group(all[id])
@@ -360,16 +417,15 @@ function start() {
       }
     }
     if (!disabled) {
-      for (const o of parts)
-        for (const tex of [o.material.map, o.material.normalMap])
-          if (tex) renderer.initTexture(tex)
+      if (id && Math.abs(position - id) > 1)
+        await renderer.compileAsync(all[id], camera, scene)
       if (all[Math.round(position)] === all[id] || Math.abs(id - position) < 1)
         draw()
     }
   }
   function prepare(id) {
     if (id === 1) id = 0
-    if (id === 8) return
+    if (id === 9) return
     if (!pending.has(id))
       pending.set(
         id,
@@ -378,9 +434,9 @@ function start() {
     return pending.get(id)
   }
   async function warm() {
-    for (const id of [0, 2, 3, 4, 5, 6, 7]) {
+    for (const id of [0, 2, 3, 4, 5, 6, 7, 8]) {
       await prepare(id)
-      await new Promise((resolve) => setTimeout(resolve, 130))
+      await new Promise((resolve) => setTimeout(resolve, 70))
     }
   }
   const diner = dish()
@@ -461,11 +517,11 @@ function start() {
   const ease = (t) => t * t * (3 - 2 * t)
   const clamp = (t) => min(1, max(0, t))
 
-  const angles = [0.53, 3.95, 6.7, 7, 6.13, 5.91, 6.62, 6.39, 5.83]
-  const radii = [4.52, 10.62, 4.25, 4.2, 4.35, 4.55, 4.86, 4.98, 9.15]
-  const tilt = [0.135, 0.12, 0.61, 0.15, 1.04, 0.61, 0.25, 0.21, 0.24]
-  const banks = [0.17, 0, -0.12, 0.15, 0.17, -0.13, 0.07, -0.09, 0]
-  const turns = new Float32Array(9)
+  const angles = [0.53, 3.95, 6.7, 7, 6.13, 5.91, 6.62, 6.39, 7.52, 5.83]
+  const radii = [4.52, 10.62, 4.25, 4.2, 4.35, 4.55, 4.86, 4.98, 4.35, 9.15]
+  const tilt = [0.135, 0.12, 0.61, 0.15, 1.04, 0.61, 0.25, 0.21, 0.53, 0.24]
+  const banks = [0.17, 0, -0.12, 0.15, 0.17, -0.13, 0.07, -0.09, 0.13, 0]
+  const turns = new Float32Array(10)
   let frame = 0,
     moving = false,
     settleTimer,
@@ -479,13 +535,14 @@ function start() {
     if (disabled) return
     const p = position,
       i = Math.floor(p),
-      j = min(8, i + 1),
+      j = min(9, i + 1),
       u = p - i,
       v = ease(u),
       travel = sin(v * PI)
     const blend = (a) => mix(a[i], a[j], v)
     const apart =
       ease(clamp((p - 0.05) / 0.81)) * (1 - ease(clamp((p - 1.16) / 0.31)))
+    contact.value = 1 - ease(clamp(apart * 3))
     for (const [n, g] of layers.entries()) {
       const { y, open } = g.userData
       g.position.y = mix(y, open, apart)
@@ -523,11 +580,14 @@ function start() {
         .copy(side)
         .multiplyScalar((offset + mobileShift) * radius * camera.aspect)
 
-      g.position.addScaledVector(up, (id === 2 ? 0.095 : 0.017) * radius)
+      g.position.addScaledVector(
+        up,
+        (id === 2 || id === 8 ? 0.095 : 0.017) * radius,
+      )
       g.scale.setScalar(1)
       g.rotation.set(0, turns[id === 1 ? 0 : id] + 0.27 * offset, 0)
     }
-    if (i === 0 || i === 8) place(i, 0)
+    if (i === 0 || i === 9) place(i, 0)
     else {
       const q = ease(
         clamp((u - (i === 1 ? 0.28 : 0.08)) / (i === 1 ? 0.65 : 0.84)),
@@ -553,7 +613,7 @@ function start() {
           )
         } else g.scale.setScalar(scale)
         g.position.addScaledVector(camera.position, -0.58 * f)
-        if (id === 8) {
+        if (id === 9) {
           g.rotation.y += f * 1.3
           g.position.addScaledVector(up, -radius * f)
         }
@@ -567,6 +627,7 @@ function start() {
     }
     const active = Math.round(p)
     prepare(active)
+    if (p >= 3) prepare(8)
     if (!all[active].children.length) {
       hero.classList.remove('ready')
       legend.hidden = true
@@ -702,7 +763,29 @@ async function unpack(buffer) {
         type: 'image/webp',
       })
       off += len
-      const tex = new T.Texture(await createImageBitmap(blob))
+      // Keep the 4K source on desktop. Limit oversized maps on constrained GPUs.
+      let bitmap = await createImageBitmap(blob)
+      const budget = min(
+        renderer.capabilities.maxTextureSize,
+        navigator.deviceMemory <= 4 || matchMedia('(max-width:760px)').matches
+          ? 2048
+          : 4096,
+      )
+      const scale = budget / max(bitmap.width, bitmap.height)
+      if (scale < 1) {
+        const source = bitmap
+        bitmap = await createImageBitmap(source, {
+          resizeWidth: Math.round(source.width * scale),
+          resizeHeight: Math.round(source.height * scale),
+          resizeQuality: 'high',
+        })
+        source.close()
+      }
+      const tex = new T.Texture(bitmap)
+      tex.onUpdate = () => {
+        bitmap.close()
+        tex.onUpdate = null
+      }
       tex.wrapS = tex.wrapT = T.RepeatWrapping
       tex.flipY = false
       tex.needsUpdate = true
@@ -710,14 +793,17 @@ async function unpack(buffer) {
       return tex
     }),
   )
-  return meta.map(({ name, color, map, normal }, i) => {
+  return meta.map(({ name, color, map, normal, arm }, i) => {
     const tex = textures[map]
     if (tex) tex.colorSpace = T.SRGBColorSpace
     const m = new T.MeshStandardMaterial({
       map: tex || null,
       normalMap: textures[normal] || null,
       color: new T.Color().fromArray(color),
-      roughness: 0.72,
+      roughnessMap: textures[arm] || null,
+      aoMap: textures[arm] || null,
+      aoMapIntensity: 0.67,
+      roughness: textures[arm] ? 1 : 0.72,
       side: T.DoubleSide,
     })
     if (color[3] < 1) {

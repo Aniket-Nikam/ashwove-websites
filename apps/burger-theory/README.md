@@ -1,6 +1,6 @@
 # Burger Theory
 
-A fictional NYC burger chain with a reversible nine-scene WebGL tour. Open the local Burger-Theory.html build directly in a modern WebGL2 browser or run the source from this directory with Node 22+.
+A fictional NYC burger chain with a reversible ten-scene WebGL tour. Open the local Burger-Theory.html build directly in a modern WebGL2 browser or run the source from this directory with Node 22+.
 
 ```sh
 npm ci --ignore-scripts
@@ -11,7 +11,7 @@ The server listens only at http://127.0.0.1:8099. Run `node standalone.mjs` to r
 
 ## What to try
 
-- Scroll to orbit the burger and separate its ingredients. Scrolling back reassembles it. Continue past the chicken and bacon burgers to the fries, combo board, shake, cola and miniature diner. Each product can be spun independently by dragging or using the arrow keys. Full menu bypasses the tour. Reduced motion jumps between poses.
+- Scroll to orbit the burger and separate its ingredients. Scrolling back reassembles it. Continue past the chicken and bacon burgers to the fries, combo board, shake, cola, strawberry chocolate cake and miniature diner. Each product can be spun independently by dragging or using the arrow keys. Full menu bypasses the tour. Reduced motion jumps between poses.
 - Filter the menu, add the double and fries, and check the $12 subtotal. Change quantities and choose a pickup point. Simulation clears the bag. No orders, payments or personal details leave the page.
 - Switch between Flatiron and Greenwich Village. The maps are original schematic illustrations of real intersections, not exact street surveys or actual restaurant addresses. The Maps action searches the selected intersection. The fictional 212-555-0147 number is in NANPA's 555-0100–0199 range.
 - Disable WebGL to see the pre-rendered fallback. The menu and bag require JavaScript. In the portable build only the external map and attribution links require connectivity.
@@ -28,7 +28,7 @@ A visitor wants to know what is under the bun before choosing lunch. The premise
 
 ## Models and rights
 
-The seven model files in public/models are adapted from Sketchfab GLBs obtained through [Objaverse](https://huggingface.co/datasets/allenai/objaverse). Each file header and the site credits identify the original author, title, source and license. The adapted meshes and corresponding WebP renders are offered under the same individual licenses. Double Theory uses CC BY-SA 4.0. The other six use CC BY 4.0. Preserve the authors, source links, license links and adaptation notices when sharing. No endorsement is implied.
+Seven dishes use Sketchfab GLBs obtained through [Objaverse](https://huggingface.co/datasets/allenai/objaverse). Each file header and the site credits identify the original author, title, source and license. The adapted meshes and corresponding WebP renders are offered under the same individual licenses. Double Theory uses CC BY-SA 4.0. The six other Sketchfab adaptations use CC BY 4.0. The new cake and the original bread assets are CC0. Preserve the authors, source links, license links and adaptation notices when sharing. No endorsement is implied.
 
 - [Back Yard Burgers - Classic Burger](https://sketchfab.com/3d-models/back-yard-burgers-classic-burger-6e13942ff76d4129b06e097cdd060adb) by Ehsan Abbasi · [CC-BY-SA-4.0](https://creativecommons.org/licenses/by-sa/4.0/)
 - [Crispy Chicken Burger](https://sketchfab.com/3d-models/crispy-chicken-burger-37007daa91f34701ac6165c553d59200) by ARtemis 3D · [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/)
@@ -38,9 +38,13 @@ The seven model files in public/models are adapted from Sketchfab GLBs obtained 
 - [Milkshake](https://sketchfab.com/3d-models/milkshake-73340281deae42639e4fc463b67842d2) by josephruotolo · [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/)
 - [Pepsi Glass - #3December2020 Day13](https://sketchfab.com/3d-models/pepsi-glass-3december2020-day13-36a874c792ca401e851faab0fe747bfa) by LordDiego · [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/)
 
+- [Hamburger Buns](https://polyhaven.com/a/hamburger_buns) by Alexander Shulha · [CC0](https://polyhaven.com/license)
+- [Food Cross Section Set 005](https://ambientcg.com/view?id=FoodCrossSectionSet005) by ambientCG · CC0
+- [Strawberry Chocolate Cake](https://polyhaven.com/a/strawberry_chocolate_cake) by Kuutti Siitonen · [CC0](https://polyhaven.com/license)
+
 The Double Theory model has independently transformable meshes. We duplicated the patty and cheese, adjusted the bun and greens, baked edge shading into vertex colors and pivoted each layer around its own center. Single-piece food scans retain their natural surface details but cannot be disassembled. Some undersides have capture artifacts. The earlier milkshake scan had gaps around the rim. A new modeled sundae glass uses a fitted filling, repositioned toppings and view-dependent reflections. The onion ring scans included too much of the table or wrapper for a clean fly-through. Two rotating product arcs now hand off the frame. The board replaces the rings and the bacon burger replaces the bean burger. The miniature diner is intentionally stylized.
 
-Processing comprised flattening the node transforms with glTF Transform, normalizing positions, simplifying geometry with meshoptimizer, quantizing vertex data and converting textures to WebP. The JS files export base64 data. See unpack() in public/burger.js for the little-endian JSON header length, metadata, aligned vertex streams, triangle indices and texture payloads. Each product loads independently on the server. The portable build embeds all seven. The menu and fallback use matching renders.
+Processing comprised flattening the node transforms with glTF Transform, normalizing positions, simplifying geometry with meshoptimizer, quantizing vertex data and converting textures to WebP. The JS files export base64 data. See unpack() in public/burger.js for the little-endian JSON header length, metadata, aligned vertex streams, triangle indices and texture payloads. Each product loads independently on the server. The portable build embeds all eight. The menu and fallback use matching renders.
 
 The face mark and street diagrams are original SVG. Three.js 0.180.0 uses MIT. Anton, DM Sans and Caveat Brush came from Fontsource under OFL with notices in public/fonts.
 
@@ -52,6 +56,10 @@ Headless Chrome with SwiftShader enabled and emulated viewports at 1440×900, 10
 
 The garage close-up and AUDIO-F01 pose evaluator in the design engineering index informed the comparison. Inspect the food at identical camera angles before and after motion. The previous 790 × 626 buffer was smaller than its 878 × 696 CSS display at 1440 × 900. The new renderer uses 1756 × 1392 at rest there, with a 3.2 megapixel cap. Both drag and scroll measured 878 × 696 during motion and returned to 1756 × 1392 after release. The target is a crisp crust and clean silhouette while preserving reversible motion. See the local before0.png and after0.png pair plus hd-desktop.png, hd-transition.png and hd-layers.png in evidence.
 
-The burger retains its original geometry and all nine 1024 × 1024 source texture dimensions. Ingredient-space shading adds fine surface variation. Other large meshes are simplified to about 36,000 triangles per primitive. Texture dimensions remain bounded by the originals. Higher geometry and texture detail increase transfer size. The portable file is about 17.5 MB. A warmed 97-position forward and reverse pass retained the 3D view at every sample. Physical device frame rates remain unverified.
+The 4K revision uses Poly Haven glTF files with verified 4096 × 4096 source color, OpenGL normal and packed material maps. The catalog describes the assets without confirming their capture method. The ambientCG API identifies the bread cross section as height field photogrammetry. The fillings and six other items retain their earlier materials.
+
+We isolated the first of three rolls, clipped its triangles against a horizontal plane, and closed each cut with a triangle fan using the crumb atlas. The material uses a 1232 × 4096 crop for color and normals, preserving the selected roll's source texels. Contact shading diminishes as the filling separates. The cake retains its 4096 × 4096 color texture with a 2048 normal and 1024 packed map. On narrow viewports or devices reporting at most 4 GB, the largest decoded dimension is capped at 2048. The original compressed files still transfer. The portable build is about 25.5 MB.
+
+The camera evaluator from the engineering index drives the new dessert orbit and contact shading. Background uploads are spread across frames and materials are prepared offscreen. Test a forward and reverse path through positions 0 to 9, check the dessert filter and $5.95 item, and confirm the diner leads to both pickup points. Local evidence includes 4k-desktop.png, 4k-transition.png, 4k-layers.png, bakery8.png and f320-8.jpg.
 
 Local review images under evidence include live.jpg, during.jpg, detail.jpg, f390-1.jpg, counter320.jpg and end.jpg. Recheck the double and fries at $12.00, then $20.50 with one more double. Confirm that the quick menu adds a $5.25 shake and that switching counters changes the Maps query.

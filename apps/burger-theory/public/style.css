@@ -458,7 +458,7 @@ nav button:hover {
   text-underline-offset: 5px;
 }
 .track {
-  height: 820svh;
+  height: 910svh;
 }
 .hero {
   --accent: #c73018;
@@ -1120,7 +1120,7 @@ article button {
     height: 540px;
   }
   .track {
-    height: calc(720svh + 540px);
+    height: calc(810svh + 540px);
   }
   .stage {
     height: 240px;
@@ -1350,7 +1350,7 @@ body:not(:has(.ready)) .view {
     height: 100svh;
   }
   .track {
-    height: 820svh;
+    height: 910svh;
   }
   .description {
     height: auto;
@@ -1589,5 +1589,19 @@ footer {
   #board button:last-child {
     width: 32px;
     min-height: 32px;
+  }
+}
+
+@media (min-width: 761px) and (max-width: 1250px) {
+  .scroll {
+    display: none;
+  }
+  #rail button {
+    padding-inline: 3px;
+  }
+}
+@media (min-width: 761px) and (max-width: 920px) {
+  #rail button {
+    font-size: 11px;
   }
 }

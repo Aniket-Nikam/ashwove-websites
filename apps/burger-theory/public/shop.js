@@ -2,7 +2,7 @@ const $ = (s) => document.querySelector(s)
 const products = [
   [
     'Double Theory',
-    'Two smashed beef patties, melted cheddar, tomato and crisp greens on toasted brioche.',
+    'Two smashed beef patties, melted cheddar, tomato and crisp greens on a toasted roll.',
     850,
     'double',
     'Burgers',
@@ -49,6 +49,13 @@ const products = [
     'cola',
     'Drinks',
   ],
+  [
+    'Berry Cake',
+    'Chocolate sponge with strawberries and cream. One slice, served chilled.',
+    595,
+    'cake',
+    'Dessert',
+  ],
 ]
 const places = [
   ['Flatiron', 'Broadway & W 23rd St, New York, NY 10010'],
@@ -61,13 +68,20 @@ let qty = products.map(() => 0),
 try {
   const stored = JSON.parse(localStorage.burgerTheoryV2)
   if (
-    stored.length === qty.length &&
+    (stored.length === qty.length || stored.length === qty.length - 1) &&
     stored.every((v) => Number.isInteger(v) && v >= 0 && v <= 99)
   )
-    qty = stored
+    qty = qty.map((_, i) => stored[i] ?? 0)
 } catch {}
 
-$('.filters').innerHTML = ['All', 'Burgers', 'Sides', 'Combos', 'Drinks']
+$('.filters').innerHTML = [
+  'All',
+  'Burgers',
+  'Sides',
+  'Combos',
+  'Drinks',
+  'Dessert',
+]
   .map(
     (name, i) =>
       '<button aria-pressed="' + (i === 0) + '">' + name + '</button>',
@@ -190,9 +204,10 @@ const slides = [
   ['House Board', 'The combo', '#542d79', '#fabb58', '#f1d8fe'],
   ['Berry Shake', 'Berry season', '#932039', '#fff4ce', '#ffbbcf'],
   ['House Cola', 'Ice cold', '#124563', '#79d8ec', '#e7f5ec'],
+  ['Berry Cake', 'By the slice', '#892439', '#ffd0d7', '#fff1dc'],
   ['Find us', 'Two NYC counters', '#b72917', '#ffc94d', '#fff4dc'],
 ]
-const itemAt = (i) => Math.min(6, Math.max(0, i - 1))
+const itemAt = (i) => Math.min(7, Math.max(0, i - 1))
 rail.innerHTML = products
   .map(
     ([name, , , art], i) =>
@@ -215,7 +230,7 @@ let current = -1,
 const story = (window.tour = { position: 0, render: null, go })
 function go(i) {
   if ($('#menu').open) $('#menu').close()
-  if (i === 9) {
+  if (i === 10) {
     $('#locations').scrollIntoView({
       behavior: reduced.matches ? 'instant' : 'smooth',
     })
@@ -247,6 +262,7 @@ function setSlide(i) {
       '#143e36',
       '#8b1e43',
       '#12374f',
+      '#611429',
       '#b92714',
     ][i],
   )
@@ -260,7 +276,7 @@ function setSlide(i) {
     heroView.style.setProperty('--' + key, value)
   $('#tag').textContent = tag
   $('#no').textContent =
-    i === 8 ? 'NYC' : String(index + 1).padStart(2, '0') + ' / 07'
+    i === 9 ? 'NYC' : String(index + 1).padStart(2, '0') + ' / 08'
   $('h1').innerHTML = name
     .split(' ')
     .map((word) => '<span>' + word + '</span>')
@@ -268,36 +284,36 @@ function setSlide(i) {
   $('#recipe').textContent =
     i === 1
       ? 'A crisp edge needs a soft bun. Rich cheese needs a bright tomato. Good things come in layers.'
-      : i === 8
+      : i === 9
         ? 'A long day needs a friend across the table stealing your fries. Meet us in Flatiron or Greenwich Village.'
         : product[1]
   $('#price').textContent = money(product[2])
-  $('#price').hidden = i === 1 || i === 8
+  $('#price').hidden = i === 1 || i === 9
   const add = $('.actions .dark')
   add.dataset.add = index
-  add.hidden = i === 8
-  $('#explode').hidden = i > 1 && i !== 8
+  add.hidden = i === 9
+  $('#explode').hidden = i > 1 && i !== 9
   $('#explode').innerHTML =
-    i === 8
+    i === 9
       ? 'Locations ↓'
       : '<svg><use href="#stack"/></svg>' + (i ? 'Rebuild' : 'Pull apart')
   $('#poster').src =
-    i === 8
+    i === 9
       ? $('.brand img').src
       : rail.children[index].querySelector('img').src
-  $('#poster').alt = i === 8 ? 'Burger Theory' : product[0]
+  $('#poster').alt = i === 9 ? 'Burger Theory' : product[0]
   const active = rail.children[index]
   for (const el of rail.children)
-    el.setAttribute('aria-current', i !== 8 && el === active)
+    el.setAttribute('aria-current', i !== 9 && el === active)
   rail.scrollLeft =
     active.offsetLeft + (active.offsetWidth - rail.clientWidth) / 2
   $('#prev').disabled = !i
   $('.scroll').textContent =
-    i === 8 ? 'Locations ↓' : i ? 'Keep scrolling ↓' : 'Scroll to explore ↓'
+    i === 9 ? 'Locations ↓' : i ? 'Keep scrolling ↓' : 'Scroll to explore ↓'
 }
 function refresh() {
   queued = false
-  const raw = Math.min(8, Math.max(0, scrollY / span))
+  const raw = Math.min(9, Math.max(0, scrollY / span))
   const fraction = raw - Math.floor(raw)
   const phase = Math.max(0, Math.min(1, (fraction - 0.115) / 0.77))
   const p = (story.position = reduced.matches
@@ -315,12 +331,12 @@ function refresh() {
   $('#price').style.opacity = reduced.matches ? 1 : Math.min(1, (0.5 - t) * 5)
   $('.sun').style.transform =
     'rotate(' + (reduced.matches ? 0 : p * 32) + 'deg)'
-  $('.meter').style.transform = 'scaleX(' + (1 + p) / 9 + ')'
+  $('.meter').style.transform = 'scaleX(' + (1 + p) / 10 + ')'
   story.render?.(reduced.matches ? i : p)
 }
 function measure() {
   previous = -1
-  span = ($('.track').offsetHeight - heroView.offsetHeight) / 8
+  span = ($('.track').offsetHeight - heroView.offsetHeight) / 9
   refresh()
 }
 function request() {
@@ -351,7 +367,7 @@ document.addEventListener('click', (e) => {
 })
 $('#prev').onclick = () => go(current - 1)
 $('#next').onclick = () => go(current + 1)
-$('#explode').onclick = () => go(current === 8 ? 9 : current ? 0 : 1)
+$('#explode').onclick = () => go(current === 9 ? 10 : current ? 0 : 1)
 measure()
 if (location.hash === '#theory') go(1)
 
