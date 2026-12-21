@@ -19,7 +19,7 @@ for i,o in enumerate(obs):
  o.parent=None
  o.matrix_world=Matrix.Identity(4)
  o.data.transform(m)
- k=next((name for name,ids in dict(lens=[351],ring=[353],shell=[352],paint=[388,4,0],seat=[387],front=[298,299,361,*range(10,153)],rear=[302,360,363,*range(153,296)],fork=[357],pipe=[393],drive=[380,381],fin=[*range(310,346),349,350],case=[383],clock=[354,398]).items() if i in ids),'base')
+ k=next((name for name,ids in dict(lens=[351],ring=[353],shell=[352],paint=[388,4,0],seat=[387],front=[298,299,361,6,7,*range(10,152)],rear=[302,360,363,*range(152,296)],fork=[357],pipe=[393],drive=[380,381],fin=[*range(310,346),349,350],case=[383],clock=[354,398]).items() if i in ids),'base')
  groups.setdefault(k,[]).append(o)
 for o in list(bpy.context.scene.objects):
  if o.type!='MESH':bpy.data.objects.remove(o,do_unlink=True)
@@ -33,4 +33,4 @@ for im in bpy.data.images:
  if im.size[0]>512:im.scale(512,im.size[1]//2)
  im.pack()
 bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath('Machine.blend'),compress=True)
-bpy.ops.export_scene.gltf(filepath=os.path.abspath('public/machine.glb'),export_image_format='JPEG',export_jpeg_quality=88)
+bpy.ops.export_scene.gltf(filepath=os.path.abspath('scratch/source.glb'),export_image_format='JPEG',export_jpeg_quality=88)

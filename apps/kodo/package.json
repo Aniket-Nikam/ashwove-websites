@@ -1,16 +1,16 @@
 {
   "name": "kodo",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "Kodo Motorworks interactive workshop",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "npm run build && node qa.cjs",
     "build": "vite build",
-    "dev": "vite"
+    "dev": "vite",
+    "preview": "vite preview"
   },
   "keywords": [],
   "author": "",
-  "license": "ISC",
+  "license": "UNLICENSED",
   "type": "module",
   "dependencies": {
     "@fontsource/anton": "^5.3.1",

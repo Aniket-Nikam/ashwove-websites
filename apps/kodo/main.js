@@ -1,57 +1,217 @@
-import '@fontsource/anton/latin-400.css'
-import '@fontsource/ibm-plex-mono/latin-400.css'
-import './style.css'
-import * as T from 'three'
-import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
-import {HDRLoader} from 'three/addons/loaders/HDRLoader.js'
-import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js'
-const canvas=document.querySelector('canvas'),scene=new T.Scene(),cam=new T.PerspectiveCamera(30,1,.02,50),v=T.Vector3
-const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true})
-renderer.toneMapping=T.ACESFilmicToneMapping
-const [hdr,{scene:bike}]=await Promise.all([new HDRLoader().loadAsync('/studio.hdr'),new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync('/bike.glb')])
-hdr.mapping=T.EquirectangularReflectionMapping
-scene.environment=hdr
-scene.environmentIntensity=1.6
-scene.add(bike)
-const part=k=>bike.getObjectByName(k)
-console.log(bike.children.map(o=>o.name).join(','))
-const key=new T.DirectionalLight(0xfff2df,3),rim=new T.DirectionalLight(0xd4eaff,5)
-key.position.set(3,5,-2);rim.position.set(-4,2,2);scene.add(key,rim)
-const paint=new T.MeshStandardMaterial({color:0xe53b11,metalness:.42,roughness:.24})
-part('paint').traverse(o=>{if(o.isMesh)o.material=paint})
-function shade(z,w,d,alpha){
-const c=document.createElement('canvas');c.width=c.height=128
-const ctx=c.getContext('2d'),g=ctx.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'black');g.addColorStop(1,'transparent');ctx.fillStyle=g;ctx.fillRect(0,0,128,128)
-const s=new T.Mesh(new T.PlaneGeometry(w,d),new T.MeshBasicMaterial({map:new T.CanvasTexture(c),transparent:true,opacity:alpha,depthWrite:false}));s.rotation.x=-Math.PI/2;s.position.set(0,-.789,z);scene.add(s)}
-shade(0,2,4.6,.94);shade(1.01,.6,1,1);shade(-1.055,.6,1,1)
-import {kit} from './assembly'
-const parts=kit(scene)
-bike.traverse(o=>{if(o.isMesh){
-let m=o.material
-if(m.name==='SoftBlack'||m.name==='Glossy_Black'){m.color.set(0x474849);m.map=null;m.metalness=.67;m.roughness=.37}
-if(m.name==='Chrome'){m.metalness=.82;m.roughness=.26}
-if(m.name==='Front_Lamp'){m.transparent=true;m.opacity=.6;m.side=T.DoubleSide}
-}})
-for(const k of ['fin','ring','fork'])part(k).traverse(o=>{if(o.isMesh){o.material=o.material.clone();o.material.color.set(0x999997)}})
-const lensZ=part('lens').position.z,ringZ=part('ring').position.z
-let view=location.search.slice(1),open=0,t=0
-document.body.className=view
-pin.onclick=()=>open=1-open
-function resize(){cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)}
-onresize=resize;resize()
-function tick(){
-t+=(open-t)*.24
-title.style.opacity=1-t;let a=view==='stock'?0:view==='red'?1.05:.48
-let r=Math.max(4.95,6.25/cam.aspect)
-cam.position.lerpVectors(new v(Math.cos(a)*r,r*.095,-Math.sin(a)*r),new v(1.68,.27,-.65).multiplyScalar(Math.max(1,1.15/cam.aspect)).add(new v(0,.51,-1.13)),t)
-cam.lookAt(0,.11+t*.4,-1.13*t)
-part('lens').position.z=lensZ-.68*t;parts.cup.position.z=-.745-.28*t;parts.bulb.position.z=-.784-.15*t;parts.seal.position.z=-.807-.54*t
-part('ring').position.z=ringZ-.43*t
-renderer.render(scene,cam)
-let p=new v(-.036,.527,-.85-.68*t).project(cam)
-pin.style.left=(1+p.x)*50+'%';pin.style.top=(1-p.y)*50+'%'
-document.body.dataset.ready='yes'
-requestAnimationFrame(tick)}
-tick()
-
-
+import "@fontsource/anton/latin-400.css";
+import "@fontsource/ibm-plex-mono/latin-400.css";
+import "./style.css";
+import { chapters as C, finishes as F } from "./chapters";
+const $ = (s) => document.querySelector(s),
+  body = document.body,
+  menu = $("#menu"),
+  options = $("#options"),
+  form = $("form"),
+  motion = matchMedia("(prefers-reduced-motion: reduce)");
+let index = -1,
+  finish = 0,
+  last = 0,
+  render = () => {},
+  skip = motion.matches || scrollY > 0;
+const num = (i) => String(i).padStart(2, "0");
+const dots = C.slice(1, 9).map(([name], j) => {
+  const b = document.createElement("button");
+  b.dataset.go = j + 1;
+  b.textContent = num(j + 1);
+  b.setAttribute("aria-label", name);
+  b.title = name;
+  $("#dots").append(b);
+  return b;
+});
+menu.innerHTML = C.map(
+  ([name], i) =>
+    '<button data-go="' + i + '">' + num(i) + "　" + name + "</button>",
+).join("");
+options.innerHTML =
+  F.map(
+    ([name, color]) =>
+      '<button style="--swatch:' +
+      color +
+      '" aria-label="' +
+      name +
+      '"></button>',
+  ).join("") + "<div></div>";
+function summary() {
+  $("#summary").textContent = F[finish][0] + "　/　" + C[last][0];
+}
+function select(i) {
+  finish = i;
+  body.style.setProperty("--paint", F[i][1]);
+  options.lastChild.textContent = F[i][0];
+  F.forEach((_, j) =>
+    options.children[j].setAttribute("aria-pressed", j === i),
+  );
+  summary();
+  render();
+}
+F.forEach((_, i) => (options.children[i].onclick = () => select(i)));
+select(0);
+function toggle(show) {
+  menu.hidden = !show;
+  $("#contents").setAttribute("aria-expanded", show);
+}
+function dismiss() {
+  skip = true;
+  $("#intro").hidden = true;
+  render();
+}
+$("#skip").onclick = dismiss;
+$("#contents").onclick = () => toggle(menu.hidden);
+function change(i) {
+  if (i === index) return;
+  if (i > 0) dismiss();
+  index = i;
+  body.dataset.page = i;
+  body.classList.toggle("plate", i === 9);
+  if (i >= 1 && i <= 9) last = i;
+  $("#number").textContent =
+    num(i) +
+    "　/　" +
+    (i === 9
+      ? "分解図　 EXPLODED VIEW"
+      : i === 10
+        ? "塗装　 PAINT"
+        : "機構　 MECHANISM");
+  $("#copy h2").textContent = C[i][0];
+  if (!motion.matches && i > 0 && i < 11)
+    $("#copy h2").animate(
+      [
+        { opacity: 0, transform: "translateY(12px)" },
+        { opacity: 1, transform: "none" },
+      ],
+      { duration: 420 },
+    );
+  $("#copy p").textContent = C[i][8] || "";
+  $("#copy").hidden = i < 1 || i > 10;
+  options.hidden = i !== 10;
+  $("#cover").hidden = i !== 0;
+  $("#dots").hidden = i !== 0;
+  $("#shop").hidden = i !== 11;
+  $("#order").hidden = i !== 12;
+  $("#prev").disabled = i === 0;
+  $("#next").textContent =
+    i === 12
+      ? "Return ↑"
+      : i === 0
+        ? "Inspect ↓"
+        : i === 11
+          ? "Enquire ↓"
+          : "Next ↓";
+  $("#service").textContent =
+    i === 10 ? "Use this finish ↗" : "Request service ↗";
+  for (let b of menu.children)
+    b.setAttribute("aria-current", +b.dataset.go === i);
+  summary();
+  render();
+}
+function go(i) {
+  toggle(false);
+  dismiss();
+  i = Math.max(0, Math.min(12, i));
+  scrollTo(0, innerHeight * i);
+  change(i);
+}
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-go]");
+  if (b) go(+b.dataset.go);
+  else if (!e.target.closest("#contents")) toggle(false);
+});
+$("#service").onclick = () => {
+  form.elements.Service.selectedIndex = C[index][7];
+  go(12);
+};
+$("#next").onclick = () => go(index === 12 ? 0 : index + 1);
+$("#prev").onclick = () => go(index - 1);
+addEventListener("keydown", (e) => {
+  if (e.key === "Escape") {
+    toggle(false);
+    dismiss();
+    return;
+  }
+  if (
+    e.target.closest("input,textarea,select") ||
+    e.altKey ||
+    e.ctrlKey ||
+    e.metaKey
+  )
+    return;
+  const n = {
+    ArrowLeft: index - 1,
+    ArrowRight: index + 1,
+    ArrowDown: index + 1,
+    ArrowUp: index - 1,
+    Home: 0,
+    End: 12,
+  }[e.key];
+  if (n !== undefined) {
+    e.preventDefault();
+    go(n);
+  }
+});
+form.onsubmit = (e) => {
+  e.preventDefault();
+  const field = form.elements.Brief;
+  if (!field.value.trim()) {
+    field.setCustomValidity("Describe the work");
+    field.reportValidity();
+    field.oninput = () => field.setCustomValidity("");
+    return;
+  }
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(
+    new Blob(
+      [
+        "KŌDO MOTORWORKS\n" +
+          $("#summary").textContent +
+          "\n" +
+          Array.from(new FormData(form), (p) => p.join(" — ")).join("\n"),
+      ],
+      { type: "text/plain" },
+    ),
+  );
+  link.download = "Kodo-build.txt";
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 5000);
+  $("form [role=status]").textContent = "Download requested. Nothing was sent.";
+};
+function size() {
+  body.style.height = 13 * innerHeight + "px";
+  if (index >= 0) scrollTo(0, index * innerHeight);
+}
+size();
+onscroll = () =>
+  change(Math.min(12, Math.max(0, Math.round(scrollY / innerHeight))));
+onscroll();
+addEventListener("resize", size);
+if (skip) dismiss();
+function failed() {
+  dismiss();
+  body.classList.add("failed");
+  $("#error").hidden = false;
+}
+import("./studio")
+  .then((m) =>
+    m.start({
+      C,
+      F,
+      dots,
+      motion,
+      get: () => ({ index, finish, skip }),
+      dismiss,
+      failed,
+      go,
+    }),
+  )
+  .then((f) => {
+    render = f;
+    render();
+  })
+  .catch((e) => {
+    console.error(e);
+    failed();
+  });
