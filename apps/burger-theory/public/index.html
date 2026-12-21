@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Burger Theory • NYC Smash Burgers</title><meta name="description" content="Explore the layers of our double smash burger, build a pickup bag and find our two demo NYC counters.">
+<link rel="icon" href="mark.svg"><link rel="preload" as="font" href="fonts/anton-latin-400-normal.woff2" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css"><script type="importmap">{"imports":{"three":"./three.module.min.js"}}</script><script defer src="shop.js"></script><script type="module" src="burger.js"></script></head>
+<body>
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+<symbol id="bag" viewBox="0 0 24 24"><path d="M4 7h16l1 14H3L4 7ZM8 9V6a4 4 0 0 1 8 0v3"/></symbol>
+<symbol id="stack" viewBox="0 0 24 24"><path d="m2 7 10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h18m-8-8 8 8-8 8"/></symbol>
+</svg>
+<header><a class="brand" href="#top"><img alt="" src="mark.svg">Burger Theory</a>
+<nav><a href="#menu">Menu</a><a href="#theory">Our theory</a><a href="#locations">Locations</a></nav>
+<button id="open" class="dark"><svg><use href="#bag"/></svg> Bag <span id="count">0</span></button></header>
+<main id="top">
+<section class="hero" aria-label="Signature burger">
+<h1>Burger Theory</h1>
+<div class="stage">
+<div id="shadow"></div>
+<img id="poster" src="art/double.webp" alt="Two smashed beef patties, American cheese, lettuce and pickles on a sesame bun">
+<canvas tabindex="0" aria-label="3D Double Theory. Drag or use left and right arrows to rotate. Press Enter to separate the ingredients."></canvas>
+<div class="rays" aria-hidden="true"><svg viewBox="0 0 90 80"><path d="M59 39 38 4M43 53 4 40M75 29l3-21"/></svg></div>
+<div id="price">$8.50</div>
+</div>
+<div class="description"><span class="scribble">Our signature</span><h2>Double Theory</h2><p>Two smashed patties, melty American cheese, pickles, lettuce &amp; house sauce.</p>
+<button class="dark" data-add="0">Add to bag <span>+</span></button></div>
+<div class="explore"><span class="scribble">What’s inside?</span><svg viewBox="0 0 130 94" class="curve"><path d="M3 9Q67 10 63 43C60 72 29 53 51 42S103 40 111 85m-17-12 18 13 10-19"/></svg>
+<button id="explode" aria-pressed="false"><svg><use href="#stack"/></svg><span>Pull apart</span></button></div>
+<div class="hint"><svg viewBox="0 0 42 22"><path d="M14 6C-7 9 1 18 21 18S49 9 28 6M13 1l3 5-5 5"/></svg>Drag to rotate</div>
+<div class="legend" hidden></div>
+</section>
+<div class="strip" aria-hidden="true"></div>
+<section id="menu"><div class="row"><h2>On the menu</h2><div class="filters" role="group" aria-label="Menu category"></div></div>
+<div id="food"></div></section>
+<section id="theory"><div class="soul"><img src="mark.svg" alt=""><span>Our theory</span></div><h2>Good things<br>come in <em>layers.</em></h2><p>A crisp edge needs a soft bun. Rich cheese needs a sharp pickle. And a long day needs a friend across the table stealing your fries.</p></section>
+<section id="locations"><div><h2>Find us</h2><div id="places"></div><p>Every day · 11 am – 10 pm</p>
+<a class="phone" href="tel:+12125550147">(212) 555-0147</a><small>Demo locations and fictional phone number</small></div>
+<div id="map">
+<svg viewBox="0 0 500 450" role="img" aria-label="Illustrated cross streets, not to scale" class="plan">
+<g id="flat">
+<path class="roads" d="M-20 36H510M-20 91H510M-20 150H510M-20 213H510M-20 275H510M-20 340H510M-20 405H510M54-30V500M255-30V500M467-30V500M130-20L418 480"/>
+<path class="park" d="M267 -15H455V201H267Z"/>
+<path class="paths" d="M272 0L450 198M270 200L450 0M275 109Q365 40 450 109T275 180Z"/>
+<text x="116" y="219">W 23RD ST</text><text x="114" y="347">W 21ST ST</text><text transform="translate(259 46) rotate(-90)">5TH AVE</text>
+<text transform="translate(307 290) rotate(60)">BROADWAY</text>
+<text x="384" y="105" class="parkname">Madison Sq.</text><text x="384" y="132" class="parkname">Park</text>
+</g>
+<g id="village">
+<path class="roads" d="M-10 18H510M-10 83H510M-10 148H510M-10 213H510M-10 422H510M38-30V480M255-30V213M463-30V480"/>
+<path class="park" d="M50 225H451V410H50Z"/><path class="paths" d="M54 229L447 408M54 408L448 229M254 225V410M54 318H448"/><circle class="paths" cx="254" cy="318" r="50"/>
+<text x="127" y="89">W 9TH ST</text><text x="383" y="154">W 8TH ST</text>
+<text x="144" y="219">WASHINGTON SQ N</text><text transform="translate(259 46) rotate(-90)">5TH AVE</text><text x="250" y="308" class="parkname">Washington Square Park</text>
+</g>
+<g class="pin"><path d="M255 213Q193 161 200 128A56 56 0 1 1 310 128Q310 165 255 213Z" fill="#cf321c" stroke-width="4"/><image href="mark.svg" x="218" y="86" width="74" height="68"/></g>
+</svg>
+<a id="directions" target="_blank" rel="noopener">Open in Google Maps <svg><use href="#arrow"/></svg></a></div></section></main>
+<footer>© Burger Theory NYC <a href="#top">Back to top ↑</a></footer>
+<dialog aria-labelledby="title"><div class="row"><h2 id="title">Your bag</h2><button id="close" aria-label="Close bag">×</button></div><div id="contents"></div><p id="status" role="status"></p></dialog><div role="status" id="toast"></div></body></html>
