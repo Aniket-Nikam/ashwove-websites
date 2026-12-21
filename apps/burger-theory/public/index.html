@@ -10,29 +10,33 @@
 <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h18m-8-8 8 8-8 8"/></symbol>
 </svg>
 <header><a class="brand" href="#top"><img alt="" src="mark.svg">Burger Theory</a>
-<nav><a href="#menu">Menu</a><a href="#theory">Our theory</a><a href="#locations">Locations</a></nav>
+<nav><button id="list">Full menu</button><a href="#theory">Our theory</a><a href="#locations">Locations</a></nav>
 <button id="open" class="dark"><svg><use href="#bag"/></svg> Bag <span id="count">0</span></button></header>
 <main id="top">
-<section class="hero" aria-label="Signature burger">
-<h1>Burger Theory</h1>
-<div class="stage">
-<div id="shadow"></div>
-<img id="poster" src="art/double.webp" alt="Two smashed beef patties, American cheese, lettuce and pickles on a sesame bun">
-<canvas tabindex="0" aria-label="3D Double Theory. Drag or use left and right arrows to rotate. Press Enter to separate the ingredients."></canvas>
-<div class="rays" aria-hidden="true"><svg viewBox="0 0 90 80"><path d="M59 39 38 4M43 53 4 40M75 29l3-21"/></svg></div>
+<div class="track">
+<section class="hero" aria-label="Scroll through the 3D menu">
+<div class="sky" aria-hidden="true"><div class="sun"></div><div class="halftone"></div><div class="floor"></div></div>
+<div class="stage"><div id="shadow"></div>
+<img id="poster" src="art/double.webp" alt="">
+<canvas tabindex="0" aria-label="Rotate the dish using drag or left and right arrows"></canvas>
+<svg class="sparks" viewBox="0 0 600 500" preserveAspectRatio="none" aria-hidden="true">
+<path d="M83 139 36 97 52 89ZM99 121 82 60 96 65ZM66 158 17 151 21 137ZM495 372 557 398 544 412ZM511 354 575 351 567 369Z"/>
+<path d="M60 318q0 28-25 29 25 2 25 29 1-27 25-29-25-1-25-29M471 40q0 24-21 25 21 1 21 25 1-24 21-25-21-1-21-25"/>
+</svg>
 <div id="price">$8.50</div>
-</div>
-<div class="description"><span class="scribble">Our signature</span><h2>Double Theory</h2><p>Two smashed patties, melty American cheese, pickles, lettuce &amp; house sauce.</p>
-<button class="dark" data-add="0">Add to bag <span>+</span></button></div>
-<div class="explore"><span class="scribble">What’s inside?</span><svg viewBox="0 0 130 94" class="curve"><path d="M3 9Q67 10 63 43C60 72 29 53 51 42S103 40 111 85m-17-12 18 13 10-19"/></svg>
-<button id="explode" aria-pressed="false"><svg><use href="#stack"/></svg><span>Pull apart</span></button></div>
-<div class="hint"><svg viewBox="0 0 42 22"><path d="M14 6C-7 9 1 18 21 18S49 9 28 6M13 1l3 5-5 5"/></svg>Drag to rotate</div>
 <div class="legend" hidden></div>
-</section>
-<div class="strip" aria-hidden="true"></div>
-<section id="menu"><div class="row"><h2>On the menu</h2><div class="filters" role="group" aria-label="Menu category"></div></div>
-<div id="food"></div></section>
-<section id="theory"><div class="soul"><img src="mark.svg" alt=""><span>Our theory</span></div><h2>Good things<br>come in <em>layers.</em></h2><p>A crisp edge needs a soft bun. Rich cheese needs a sharp pickle. And a long day needs a friend across the table stealing your fries.</p></section>
+<div class="hint"><svg viewBox="0 0 42 22"><path d="M14 6C-7 9 1 18 21 18S49 9 28 6M13 1l3 5-5 5"/></svg>Drag to spin</div>
+</div>
+<div class="description">
+<div class="kicker"><span id="no">01 / 07</span><span id="tag">House classic</span></div>
+<h1>Double<br>Theory</h1>
+<p id="recipe"></p>
+<div class="actions"><button class="dark" data-add="0">Add to bag <span>+</span></button><button id="explode"><svg><use href="#stack"/></svg>Pull apart</button></div>
+</div>
+<div class="dock"><button id="prev" aria-label="Previous scene"><svg><use href="#arrow"/></svg></button><div id="rail"></div><button id="next" aria-label="Next scene"><svg><use href="#arrow"/></svg></button>
+<a class="scroll" href="#theory">Scroll to explore <span>↓</span></a></div>
+<div class="meter"></div>
+</section></div>
 <section id="locations"><div><h2>Find us</h2><div id="places"></div><p>Every day · 11 am – 10 pm</p>
 <a class="phone" href="tel:+12125550147">(212) 555-0147</a><small>Demo locations and fictional phone number</small></div>
 <div id="map">
@@ -55,4 +59,4 @@
 </svg>
 <a id="directions" target="_blank" rel="noopener">Open in Google Maps <svg><use href="#arrow"/></svg></a></div></section></main>
 <footer>© Burger Theory NYC <a href="#top">Back to top ↑</a></footer>
-<dialog aria-labelledby="title"><div class="row"><h2 id="title">Your bag</h2><button id="close" aria-label="Close bag">×</button></div><div id="contents"></div><p id="status" role="status"></p></dialog><div role="status" id="toast"></div></body></html>
+<dialog aria-labelledby="title"><div class="row"><h2 id="title">Your bag</h2><button id="close" aria-label="Close bag">×</button></div><div id="contents"></div><p id="status" role="status"></p></dialog><div role="status" id="toast"></div><dialog id="menu" aria-label="Full menu"><div class="row"><h2>Full menu</h2><button id="dismiss" aria-label="Close menu">×</button></div><div class="filters" role="group" aria-label="Category"></div><div id="food"></div></dialog></body></html>
