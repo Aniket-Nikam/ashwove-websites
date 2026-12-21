@@ -1,1 +1,81 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Sonora — School of Music</title></head><body><main></main><script type="module" src="/src/main.ts"></script></body></html>
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sonora — School of Music</title>
+<meta name="description" content="Play a sculptural piano, strum a guitar and make a first recording. Explore lessons at Sonora, a fictional school of music.">
+<link rel="icon" href="/mark.svg"><link rel="stylesheet" href="/src/style.css">
+</head><body>
+<a class="skip" href="#room">Skip to instruments</a>
+<header>
+<a href="#home" class="brand"><img src="/mark.svg" alt="">Sonora<small>School of<br>Music</small></a>
+<nav id="menu"><a href="#room">Music room</a><a href="#programmes">Programmes</a><a href="#school">Our school</a></nav>
+<div class="actions">
+<button id="sound" aria-label="Sound settings" aria-expanded="false" aria-controls="volume"><svg width="23" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path d="M2 10v4m5-8v12m5-16v20m5-15v10m5-8v6"/></svg><span>Sound</span></button>
+<div id="volume" hidden><button id="mute">Mute</button><label>Volume <input id="level" type="range" value="65"></label></div>
+<button class="trial dark">Trial lesson <i class="arrow">↗</i></button>
+<button id="toggle" aria-label="Menu" aria-expanded="false" aria-controls="menu"><svg width="24" height="22" stroke="currentColor" stroke-width="2"><path d="M1 7H23M1 15H23"/></svg></button>
+</div></header>
+<main>
+<section id="home">
+<div class="intro">
+<h1>Find your<br><em>own sound<span>.</span></em></h1>
+<p>Learn piano, guitar and drums in personal and small-group lessons, from your first note to your first performance.</p>
+<a class="cta" href="#room">Enter music room <i class="arrow">↗</i></a>
+</div>
+<div id="exhibit">
+<div id="sculpture" aria-hidden="true"></div>
+<button id="strike" aria-label="Play the highlighted piano key"><span>Play a key</span></button>
+</div>
+<div class="legend">
+<a href="#room"><span class="down">↓</span> Scroll to explore</a>
+<div class="signal"><svg viewBox="0 0 140 36" aria-hidden="true"><path id="wave"/></svg><output id="pitch">C4　261.63 Hz</output></div>
+</div></section>
+<section id="room" tabindex="-1">
+<div class="row"><h2>Music room</h2><div id="tabs"></div></div>
+<div class="row instructions"><p id="instruction"></p><button id="guide">Guide me</button></div>
+<div id="deck">
+<div id="model" aria-hidden="true"></div><div id="pads" role="group" aria-label="Play the instrument"></div>
+</div>
+<div class="row tools"><div id="controls"></div><button id="angle">Side view ↗</button></div>
+<div class="row readout"><output id="note">Play a key</output><svg viewBox="0 0 320 48" preserveAspectRatio="none" aria-hidden="true"><path id="toneWave"/></svg><a id="lesson" href="#programmes">Piano lessons ↓</a></div>
+<div class="recorder"><div class="row"><h3>Your first loop</h3><button id="record">● Record</button><button id="listen">▶ Play loop</button></div>
+<p id="status" role="status">Record eight beats, switch instruments and play along. Your music stays in this tab.</p>
+<div id="score"></div></div>
+</section>
+<section id="octaves">
+<div class="experiment"><div><small>Listening study　 /　 01</small><h2>Half a string.<br><em>Twice the pitch.</em></h2></div>
+<div><p>Play the open A string. Now press it at the twelfth fret. The vibrating length halves and the frequency doubles. It’s still an A, one octave higher.</p>
+<button id="low">▶　Open A</button><button id="high">▶　Fret 12</button><button id="both">▶　Together</button></div></div>
+<svg viewBox="0 0 1000 238" role="img" aria-label="A full A string over its half-length octave, with a bridge and twelve fret positions"><g id="ruler"></g><path d="M10 64H990 M10 174H990" stroke="currentColor" opacity=".25"/><path id="long" d="M10 64H990"/><path id="short" d="M500 174H990"/><circle id="finger" cx="500" cy="174" r="10"/></svg>
+<div class="row"><span>A2　110 Hz</span><span>A3　220 Hz</span></div>
+</section>
+<section id="programmes">
+<div class="row"><h2>Programmes</h2><small>Illustrative lessons · Ages 8 to adult</small></div>
+<div id="courses"></div>
+</section>
+<section id="school">
+<div><h2>Our school</h2><p>Bring a song you’d love to play. We’ll listen together, pick out one part by ear and use it to build a practice routine that fits your week.</p><button class="trial cta">Try a lesson <i class="arrow">↗</i></button></div>
+<div><h3>How lessons progress</h3>
+<ol><li><b>Beginner</b> Echo a short rhythm, find the notes and play a phrase slowly. Practise for five minutes a day.</li>
+<li><b>Intermediate</b> Read a lead sheet, name the chords and trade parts with another player. Record one take a week.</li>
+<li><b>Advanced</b> Arrange a piece for an ensemble. Lead a rehearsal and decide how dynamics and silence shape the performance.</li></ol>
+<h3>Before you begin</h3>
+<details><summary>Do I need my own instrument?</summary><p>Use a school instrument at the trial. Your teacher can suggest rental options and quiet ways to practise at home.</p></details>
+<details><summary>Can I start as an adult?</summary><p>Yes. Start at any level. For children aged eight and up, a parent or guardian should make the enquiry.</p></details>
+<details><summary>Individual or group lessons?</summary><p>Choose 45 minutes one-to-one for close work on technique, or an hour with up to four players at a similar level for ensemble practice.</p></details>
+<details><summary>What happens at the trial?</summary><p>In a 20-minute session you’ll try an instrument, play a few notes with a teacher and take home a short exercise. No audition or commitment.</p></details></div>
+</section></main>
+<footer><a class="brand" href="#home"><img src="/mark.svg" alt="">Sonora</a><span>A fictional school by Ashwove Studio</span><a href="/Samples.txt">Audio credits ↗</a></footer>
+<dialog aria-labelledby="formTitle"><button id="close" aria-label="Close enquiry">×</button>
+<h2 id="formTitle">Trial lesson</h2>
+<form><p>Portfolio demo. Use fictional adult details only. Nothing is sent or saved.</p>
+<label>Instrument<select id="choice"><option>Piano</option><option>Acoustic guitar</option><option>Electric guitar</option><option>Drums</option><option>Help me choose</option></select></label>
+<label>Experience<select><option>New to music</option><option>Intermediate</option><option>Advanced</option></select></label>
+<label>Learning interest<select><option>Play a favourite song</option><option>Read music</option><option>Compose</option><option>Perform with others</option></select></label>
+<label>Lesson format<select><option>Individual</option><option>Small group</option><option>Undecided</option></select></label>
+<label>Availability<select><option>Weekday mornings</option><option>Weekday afternoons</option><option>Evenings</option><option>Weekends</option></select></label>
+<label>Adult contact name<input required pattern=".*\S.*" autocomplete="off" placeholder="Alex Example" maxlength="60"></label>
+<label class="wide">Demo email · use example.com<input required type="email" pattern="[^@ ]+@example\.com" title="Use a demo address ending in @example.com" placeholder="alex@example.com" autocomplete="off"></label>
+<button class="cta wide">Simulate enquiry <i class="arrow">↗</i></button></form>
+<p id="confirmation" role="status" hidden></p></dialog>
+<script type="module" src="/src/main.ts"></script></body></html>

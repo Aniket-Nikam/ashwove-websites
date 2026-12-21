@@ -14,3 +14,9 @@ Rendered fold, orbit and strings at 1440×900, 390×844 and 320×844, files in l
 - Archive 02 rejected Halcyon separates the object below a panel of claims. Avoid the detached second panel. Stillstand rejection also warns against presenting a single model on a gradient with interchangeable controls. Make the opening itself sound, then unfold the mechanism into an exercise.
 
 Proof checkpoint contains the original studies and recording script. Generated room images aren't used or committed.
+
+## Integration and review
+
+The first mobile grid centred an absolutely positioned child in a zero-height row. Explicit stretch restored the fold. The phone keyboard then showed fifteen white meshes under eight white touch zones. Computing both counts at the same breakpoint fixed it. A front-facing reflection washed out the keys and soundhole. Rotating the environment and lowering its contribution made the fretboard readable. The first ten black keys overlapped adjacent white hit areas. Raising their hit layer resolved the axe finding. The full guitar now offers button equivalents for narrow strings and close-up opens first on phones.
+
+The recording exposed a lower-edge crop when the hero canvas scrolled above the viewport in Chromium. Compared five compositing variants. The small canvas shadow kept the lower face of the fold visible, verified in transition.png, reverse.png and the new MP4. The octave study marks the twelfth fret on scroll and plays both frequencies on demand. Slow connection review led to keeping a local vector drawing in place while WebGL loads. The selected design uses none of the rejected photos.
