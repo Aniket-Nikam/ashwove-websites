@@ -227,8 +227,9 @@ dialog input,
 dialog select {
 	width: 100%;
 	min-width: 0;
-	padding: 10px 5px;
-	border-bottom: 1px solid currentColor;
+	padding: 10px;
+	background: #ffffff80;
+	box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 24%, transparent);
 }
 dialog option {
 	background: var(--paper);

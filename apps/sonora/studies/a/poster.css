@@ -113,7 +113,7 @@ details button {
 	display: inline-block;
 	font-weight: 710;
 	letter-spacing: -0.03em;
-	border-bottom: 2px solid;
+
 	padding: 6px 0;
 }
 .edition span {
@@ -122,24 +122,23 @@ details button {
 #riff {
 	position: absolute;
 	right: 4%;
-	bottom: 21%;
+	bottom: 12%;
 	transform: rotate(-9deg);
 	font:
 		700 2.65vw / 1 "Caveat",
 		cursive;
 }
 #riff svg {
-	position: absolute;
-	top: 31%;
-	right: 53%;
-	width: 73%;
+	width: clamp(44px, 5.8vw, 102px);
+	margin: 0 auto 4px;
+	transform: rotate(12deg);
 }
 #approach {
 	color: var(--paper);
 	background: var(--ink);
-	padding: 8vw 5vw 3vw;
+	padding: 5vw 5vw 3vw;
 	display: grid;
-	grid-template-columns: 2fr 1fr;
+	grid-template-columns: 1.45fr 1fr;
 	gap: 5vw;
 	align-items: end;
 }
@@ -147,7 +146,7 @@ details button {
 h2,
 footer > button {
 	font:
-		400 7.7vw / 1.03 "Anton",
+		400 6.1vw / 1.03 "Anton",
 		sans-serif;
 	letter-spacing: -0.025em;
 	text-transform: uppercase;
@@ -159,7 +158,7 @@ footer > button {
 }
 .editor em {
 	font:
-		700 9.4vw / 0.7 "Caveat",
+		700 7.6vw / 0.7 "Caveat",
 		cursive;
 	color: #ff9361;
 	text-transform: none;
@@ -202,7 +201,7 @@ footer > button {
 	transform: rotate(-5deg);
 }
 #play [data-stage] {
-	margin: 3vw auto;
+	margin: 1vw auto;
 	width: 95%;
 }
 .postscript {
@@ -219,14 +218,14 @@ footer > button {
 	display: grid;
 	grid-template-columns: 1fr 1.3fr;
 	gap: 7vw;
-	padding: 9vw 5vw;
+	padding: clamp(40px, 5vw, 85px) 5vw;
 }
 #programmes h2 {
-	font-size: 8vw;
+	font-size: 4.5vw;
 }
 summary {
 	font-weight: 780;
-	font-size: clamp(32px, 4vw, 76px);
+	font-size: clamp(29px, 2.8vw, 50px);
 	letter-spacing: -0.055em;
 	display: flex;
 	justify-content: space-between;
@@ -249,13 +248,33 @@ footer {
 	background: #ff8060;
 	color: #121b71;
 }
-footer > button {
-	font-size: 13vw;
-	margin-bottom: 6vw;
-	white-space: nowrap;
+footer {
+	display: grid;
+	grid-template-columns: 1fr auto;
+	gap: 42px;
+	align-items: center;
 }
-footer span {
-	font-family: var(--body), sans-serif;
+footer p {
+	font:
+		400 4.6vw / 1 "Anton",
+		sans-serif;
+	text-transform: uppercase;
+}
+footer em {
+	font:
+		700 5.1vw / 1 "Caveat",
+		cursive;
+	text-transform: none;
+}
+footer .footnote {
+	grid-column: 1 / -1;
+}
+footer > button {
+	font: 710 19px var(--body);
+	text-transform: none;
+	background: var(--ink);
+	color: var(--paper);
+	padding: 16px 26px;
 }
 @media (max-width: 950px) {
 	header {
@@ -361,18 +380,18 @@ footer span {
 	#riff {
 		right: 4%;
 		bottom: auto;
-		top: 82vw;
+		top: 83vw;
 		font-size: 5.3vw;
 		background: var(--paper);
 		padding: 8px;
 	}
 	#riff svg {
-		display: none;
+		display: inline-block;
 	}
 	#approach,
 	#programmes {
 		display: block;
-		padding: 60px 6vw;
+		padding: 42px 6vw;
 	}
 	.editor p,
 	h2 {
@@ -410,8 +429,19 @@ footer span {
 	footer {
 		padding: 10vw 5vw;
 	}
+	footer {
+		display: block;
+		text-align: center;
+	}
+	footer p {
+		font-size: 9vw;
+	}
+	footer em {
+		display: block;
+		font-size: 11vw;
+	}
 	footer > button {
-		font-size: 12vw;
+		margin: 20px auto 36px;
 	}
 	.staff {
 		display: none;
@@ -454,7 +484,7 @@ footer span {
 		background: transparent;
 		color: var(--paper);
 		padding: 5px;
-		border-bottom: 1px solid #ffffff80;
+
 		font-size: 15px;
 	}
 	#play .hits .lit span,
@@ -517,5 +547,126 @@ dialog h2 {
 	}
 	#menu {
 		width: 24px;
+	}
+}
+.edition a,
+details button,
+.note a {
+	background: var(--ink);
+	color: var(--paper);
+	padding: 11px 16px;
+	font-size: 16px;
+}
+.note a {
+	background: var(--paper);
+	color: var(--ink);
+}
+.edition a:hover,
+details button:hover,
+.note a:hover {
+	background: #ff8e62;
+	color: #11216d;
+	opacity: 1;
+}
+#lesson {
+	align-items: center;
+	justify-content: start;
+	gap: 4vw;
+}
+#lesson h2 {
+	font:
+		700 clamp(36px, 4.6vw, 76px) / 1 Caveat,
+		cursive;
+	text-transform: none;
+	transform: rotate(-5deg);
+	color: #ffae88;
+}
+#lesson p {
+	max-width: 42ch;
+	font-size: clamp(16px, 1.3vw, 21px);
+}
+#play {
+	padding-top: 2vw;
+}
+.course svg {
+	width: 92%;
+	margin: 10px 0;
+}
+.course p {
+	font:
+		700 clamp(29px, 2.55vw, 48px) / 1 Caveat,
+		cursive;
+	rotate: -4deg;
+}
+summary {
+	padding: 6px 0;
+	align-items: center;
+}
+summary:after {
+	font-size: 28px;
+}
+details[open] summary:after {
+	color: var(--ink);
+}
+details p,
+.note {
+	font-size: clamp(17px, 1.34vw, 22px);
+	line-height: 1.46;
+}
+details button {
+	margin: 18px 0;
+}
+#drive:before {
+	content: "";
+	display: inline-block;
+	width: 10px;
+	height: 10px;
+	border-radius: 50%;
+	border: 2px solid;
+	vertical-align: middle;
+	margin-right: 6px;
+}
+#drive[aria-pressed="true"]:before {
+	background: #ff8564;
+}
+@media (max-width: 800px) {
+	#riff {
+		display: flex;
+		align-items: center;
+		gap: 5px;
+		padding: 5px 9px;
+	}
+	#riff svg {
+		width: 32px;
+		margin: 0;
+	}
+	#lesson h2 {
+		display: inline-block;
+	}
+	#programmes h2 {
+		font-size: 9vw;
+	}
+	.course {
+		display: grid;
+		grid-template-columns: 1fr 33%;
+		align-items: center;
+	}
+	.course p {
+		display: none;
+	}
+	.course svg {
+		width: 100%;
+	}
+	.edition p + p {
+		margin: 14px 0;
+	}
+	.postscript button {
+		font-size: 13px;
+	}
+	.postscript output {
+		font-size: 19px;
+	}
+	.editor small {
+		margin-bottom: 18px;
 	}
 }

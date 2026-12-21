@@ -1,6 +1,7 @@
 import { media, stopMedia } from "./media";
 import { play, hush, warm, volume, settings, nameOf } from "../src/audio";
-import { drums, studio } from "../src/models";
+import type { studio } from "../src/models";
+let drums: number[][] = [];
 export const $ = <T extends HTMLElement = HTMLElement>(s: string) =>
 	document.querySelector<T>(s)!;
 export const reduced = matchMedia("(prefers-reduced-motion:reduce)");
@@ -21,7 +22,18 @@ export function scrollFrame(fn: () => void) {
 	schedule();
 }
 export const clamp = (v: number) => Math.min(1, Math.max(0, v));
-export function school(i: 0 | 2 | 3, response: (j: number) => void) {
+export interface Grand {
+	layout: (buttons: HTMLElement[]) => void;
+	strike: (j: number, held: boolean) => void;
+	lift: (j: number) => void;
+	reset: () => void;
+}
+export function school(
+	i: 0 | 2 | 3,
+	response: (j: number) => void,
+	createGrand?: (mesh: HTMLElement, fail: () => void) => Grand,
+	onStop?: () => void,
+) {
 	const names = ["Piano", "Acoustic guitar", "Electric guitar", "Drums"];
 	const pieces = [
 		"Kick",
@@ -77,7 +89,7 @@ export function school(i: 0 | 2 | 3, response: (j: number) => void) {
  <label>Availability<select><option>Weekdays</option><option>Evenings</option><option>Weekends</option></select></label>
  <label>What would you like to learn?<input placeholder="An opening riff" maxlength="80"></label><label>Adult contact<input required autocomplete="off" pattern=".*\\S.*" placeholder="Alex Example"></label>
  <label>Demo email · use example.com<input required type="email" autocomplete="off" pattern="[^@ ]+@example\\.com" placeholder="alex@example.com" title="Use an address ending in @example.com"></label>
- <button>Preview enquiry ↗</button></form><p hidden role="status">Preview complete. No information was saved or sent.</p></dialog>`,
+ <button>Preview enquiry</button></form><p hidden role="status">Preview complete. No information was saved or sent.</p></dialog>`,
 	);
 	const dialog = $<HTMLDialogElement>("dialog"),
 		form = $<HTMLFormElement>("dialog form"),
@@ -105,6 +117,8 @@ export function school(i: 0 | 2 | 3, response: (j: number) => void) {
 		names[i] +
 		'"></div>';
 	const hits = $(".hits");
+	let grand: Grand | undefined;
+	const pressed = new Map<string, number>();
 	let model: ReturnType<typeof studio> | undefined,
 		loaded = false;
 	const released = new Set<() => void>();
@@ -122,7 +136,9 @@ export function school(i: 0 | 2 | 3, response: (j: number) => void) {
 		timers = new Set<number>();
 	function fail() {
 		model = undefined;
+		grand = undefined;
 		stage.classList.add("lite");
+		layout();
 		$(".mesh").replaceChildren();
 	}
 	function layout() {
@@ -211,17 +227,23 @@ export function school(i: 0 | 2 | 3, response: (j: number) => void) {
 				});
 			}
 		}
+		grand?.layout(Array.from(hits.querySelectorAll("button")));
 		model?.build(i, i === 2 && small.matches);
 	}
 	new ResizeObserver(layout).observe(stage);
 	new IntersectionObserver(
-		([e], o) => {
+		async ([e], o) => {
 			if (!e.isIntersecting) return;
 			warm(i);
 			if (!loaded) {
 				loaded = true;
 				try {
-					model = studio($(".mesh"), fail);
+					if (createGrand) grand = createGrand($(".mesh"), fail);
+					else {
+						const shapes = await import("../src/models");
+						drums = shapes.drums;
+						model = shapes.studio($(".mesh"), fail);
+					}
 					layout();
 				} catch {
 					fail();
@@ -229,19 +251,28 @@ export function school(i: 0 | 2 | 3, response: (j: number) => void) {
 			}
 			o.disconnect();
 		},
-		{ rootMargin: "300px" },
+		{ rootMargin: createGrand ? "300px" : "130px" },
 	).observe(stage);
 	const buttons = () => Array.from(hits.children);
-	function hit(j: number, id = "") {
+	function hit(j: number, id = "", duration = 0.68) {
 		if (j < 0 || held.has(id)) return;
 		const release = native
-			? play(i, midi(j), 0, i === 0 && !id ? 0.68 : 0)
+			? play(i, midi(j), 0, i === 0 && !id ? duration : 0)
 			: can && !settings.muted
 				? media(i, midi(j), () => {
 						out.textContent = "Playback unavailable in this browser.";
 					})
 				: () => {};
+		if (!native && !id && !i) {
+			const cutoff = window.setTimeout(() => {
+				release();
+				timers.delete(cutoff);
+			}, duration * 1000);
+			timers.add(cutoff);
+		}
 		if (id && !i) held.set(id, release);
+		if (grand && id) pressed.set(id, j);
+		grand?.strike(j, !!id);
 		model?.pulse(j);
 		const b = buttons()[j];
 		b?.classList.add("lit");
@@ -255,6 +286,10 @@ export function school(i: 0 | 2 | 3, response: (j: number) => void) {
 		response(j);
 	}
 	function lift(id: string) {
+		const j = pressed.get(id);
+		pressed.delete(id);
+		if (j !== undefined && !Array.from(pressed.values()).includes(j))
+			grand?.lift(j);
 		const end = held.get(id);
 		if (!end) return;
 		if (
@@ -265,6 +300,9 @@ export function school(i: 0 | 2 | 3, response: (j: number) => void) {
 		held.delete(id);
 	}
 	function stop() {
+		pressed.clear();
+		grand?.reset();
+		onStop?.();
 		released.clear();
 		held.clear();
 		drag.clear();
@@ -337,6 +375,7 @@ export function school(i: 0 | 2 | 3, response: (j: number) => void) {
 		const rect = stage.getBoundingClientRect(),
 			j = keys.indexOf(e.key.toLowerCase());
 		if (
+			!stage.inert &&
 			rect.bottom > 50 &&
 			rect.top < innerHeight &&
 			j >= 0 &&

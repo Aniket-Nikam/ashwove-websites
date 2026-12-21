@@ -61,7 +61,7 @@ for (const engine of (process.argv[2] || "chromium,webkit,firefox").split(
 					}
 				});
 				await p.goto(base + "/" + id + "/", { waitUntil: "load" });
-				await p.waitForSelector(".hits button");
+				if (id === "b") await p.waitForSelector("#theatre canvas");
 				await p.click(sound);
 				await p.waitForTimeout(1150);
 				entry.audio = await p.evaluate(() => ({
@@ -77,6 +77,7 @@ for (const engine of (process.argv[2] || "chromium,webkit,firefox").split(
 						.querySelector("#play")
 						.scrollIntoView({ behavior: "instant" }),
 				);
+				await p.waitForSelector(".hits button");
 				await p.waitForTimeout(600);
 				const targets = p.locator(".hits button");
 				assert.equal(await targets.count(), num);

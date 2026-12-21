@@ -1,4 +1,5 @@
 @import "../base.css";
+@import "@fontsource/caveat/latin-700.css";
 @import "@fontsource/bowlby-one-sc/latin-400.css";
 @import "@fontsource-variable/space-grotesk/wght.css";
 :root {
@@ -75,7 +76,7 @@ h1,
 h2,
 .lyrics,
 .parts summary {
-	font: 400 9.1vw / 1.01 var(--face);
+	font: 400 8vw / 1.01 var(--face);
 	letter-spacing: -0.046em;
 	text-transform: uppercase;
 }
@@ -86,13 +87,21 @@ h1 span {
 	transform: rotate(-4deg);
 }
 h1 span:nth-child(2) {
-	transform: rotate(3deg);
-	color: #bc311e;
-	-webkit-text-stroke: 0.22vw var(--ink);
-	text-shadow: 0 0.48vw var(--ink);
+	font:
+		700 12vw / 0.73 Caveat,
+		cursive;
+	letter-spacing: -0.06em;
+	text-transform: lowercase;
+	color: #ad2f19;
+	transform: rotate(-9deg) translate(-8%, -6%);
 }
 h1 span:nth-child(3) {
-	transform: rotate(-3deg);
+	transform: rotate(-2deg);
+	font-size: 1.23em;
+	color: var(--ink);
+	text-shadow:
+		0.18vw 0.44vw var(--yellow),
+		0.22vw 0.54vw var(--ink);
 }
 .call p {
 	font-size: clamp(17px, 1.54vw, 27px);
@@ -169,7 +178,7 @@ h1 span:nth-child(3) {
 footer {
 	text-align: center;
 	position: relative;
-	padding: 7vw 6vw;
+	padding: clamp(40px, 4vw, 75px) 6vw;
 }
 #play:before,
 #approach:before,
@@ -190,11 +199,11 @@ footer:before {
 	background: var(--band);
 }
 h2 {
-	font-size: 7vw;
+	font-size: clamp(33px, 4.4vw, 75px);
 }
 #lesson p {
 	font-size: clamp(18px, 1.55vw, 28px);
-	margin: 24px 0;
+	margin: 12px 0 14px;
 }
 .beat,
 #pattern {
@@ -218,12 +227,14 @@ h2 {
 	transform: rotate(-7deg);
 }
 #pattern .next {
-	box-shadow: 0 4px var(--ink);
+	border-radius: 50%;
+	background: var(--paper);
+	transform: rotate(9deg);
 }
 [data-stage] {
 	aspect-ratio: 2.52;
 	max-width: min(1140px, 117vh);
-	margin: 2vw auto 12px;
+	margin: 0 auto;
 }
 #play output {
 	font-size: 21px;
@@ -232,10 +243,10 @@ h2 {
 #approach {
 	--band: var(--orange);
 	background: var(--band);
-	padding-block: 10vw;
+	padding-block: clamp(55px, 6vw, 94px);
 }
 .lyrics {
-	font-size: 8vw;
+	font-size: 5.5vw;
 }
 .lyrics p:nth-child(2) {
 	color: #fff3ca;
@@ -249,9 +260,9 @@ h2 {
 	-webkit-text-stroke: 0.18vw var(--ink);
 }
 #approach > p {
-	margin: 4vw auto 0;
+	margin: 2vw auto 0;
 	max-width: 39ch;
-	font-size: clamp(20px, 2vw, 32px);
+	font-size: clamp(18px, 1.4vw, 23px);
 	letter-spacing: -0.035em;
 	font-weight: 640;
 }
@@ -264,7 +275,7 @@ h2 {
 	justify-content: space-evenly;
 	align-items: start;
 	gap: 3vw;
-	margin-top: 6vw;
+	margin-top: 2.4vw;
 }
 .parts details {
 	width: 30%;
@@ -272,7 +283,8 @@ h2 {
 }
 .parts summary {
 	cursor: pointer;
-	font-size: 4vw;
+	font: 700 clamp(26px, 2.35vw, 39px) / 1 var(--body);
+	text-transform: none;
 }
 .parts summary:after {
 	content: "+";
@@ -283,11 +295,13 @@ h2 {
 }
 .parts p {
 	margin: 22px auto;
-	font-size: clamp(17px, 1.4vw, 24px);
+	font-size: clamp(17px, 1.28vw, 21px);
 }
 .parts button {
-	border-bottom: 2px solid;
-	padding: 6px 0;
+	background: var(--ink);
+	color: #fff4ca;
+	padding: 10px 16px;
+	transform: rotate(-2deg);
 }
 footer {
 	background: var(--ink);
@@ -296,11 +310,14 @@ footer {
 	padding-bottom: 2vw;
 }
 footer h2 {
-	font-size: 11vw;
+	font:
+		700 clamp(42px, 7vw, 98px) / 1 Caveat,
+		cursive;
+	text-transform: none;
 	transform: rotate(-4deg);
 }
 footer .jump {
-	margin: 4vw 0 6vw;
+	margin: 2vw 0 4vw;
 }
 @media (max-width: 950px) {
 	header {
@@ -361,12 +378,17 @@ footer .jump {
 		line-height: 0.97;
 	}
 	h1 span:nth-child(2) {
-		-webkit-text-stroke: 1.4px var(--ink);
-		text-shadow: 0 3px var(--ink);
+		font-size: min(21vw, 128px);
+	}
+	h1 span:nth-child(3) {
+		text-shadow:
+			1px 3px var(--yellow),
+			1.5px 4px var(--ink);
+		font-size: 1.1em;
 	}
 	.gig button {
 		width: min(51%, 340px);
-		top: min(83vw, 520px);
+		top: min(84vw, 526px);
 	}
 	#hats {
 		left: -3vw;
@@ -388,7 +410,7 @@ footer .jump {
 	#approach,
 	#programmes,
 	footer {
-		padding: 65px 5vw;
+		padding: 42px 5vw;
 	}
 	h2 {
 		font-size: 10vw;
@@ -406,7 +428,7 @@ footer .jump {
 	}
 	#play [data-stage] {
 		aspect-ratio: 1.24;
-		margin: 25px auto;
+		margin: 0 auto;
 	}
 	.lyrics {
 		font-size: 8.65vw;
@@ -484,5 +506,124 @@ dialog form button {
 @media (min-width: 801px) and (max-width: 1050px) {
 	.gig {
 		min-height: 74vw;
+	}
+}
+.gig button svg {
+	transition: scale 0.18s;
+}
+.gig button:hover svg {
+	scale: 1.045;
+}
+#approach .claps {
+	position: absolute;
+	left: 7vw;
+	width: 16vw;
+	top: 25%;
+	rotate: -8deg;
+}
+#approach .lyrics {
+	rotate: -3deg;
+	margin-left: 10vw;
+}
+#approach > p {
+	margin-left: 44%;
+	text-align: left;
+	max-width: 37ch;
+}
+#programmes h2 {
+	font:
+		700 clamp(36px, 4.6vw, 78px) / 0.98 Caveat,
+		cursive;
+	text-transform: none;
+	transform: rotate(-3deg);
+}
+.parts summary {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+}
+.parts summary svg {
+	width: 34%;
+	rotate: -6deg;
+	transition: rotate 0.18s;
+}
+.parts summary:hover svg,
+.parts details[open] svg {
+	rotate: 6deg;
+}
+.parts summary:after {
+	margin-left: 0;
+	font-size: 24px;
+}
+.parts p {
+	margin: 12px auto;
+}
+@media (min-width: 801px) {
+	.parts {
+		position: relative;
+		padding-bottom: 170px;
+	}
+	.parts details[open] p {
+		position: absolute;
+		left: 50%;
+		translate: -50%;
+		width: 48ch;
+		max-width: 90%;
+		text-align: center;
+		top: 48%;
+		margin: 0;
+	}
+	.parts button {
+		position: absolute;
+		left: 50%;
+		translate: -50%;
+		bottom: 12px;
+	}
+	.parts summary {
+		justify-content: center;
+	}
+	.parts summary svg {
+		width: min(10vw, 149px);
+	}
+	.parts details[open] summary {
+		color: #952d1e;
+	}
+}
+@media (max-width: 800px) {
+	#approach .claps {
+		width: 20vw;
+		left: 3vw;
+		top: 13%;
+	}
+	#approach .lyrics {
+		margin-left: 17vw;
+		font-size: 7.1vw;
+	}
+	#approach > p {
+		margin: 28px auto 0;
+		text-align: center;
+	}
+	.parts summary {
+		font-size: 26px;
+	}
+	.parts summary svg {
+		width: 70px;
+	}
+	.parts summary:after {
+		margin-left: auto;
+	}
+	.parts details {
+		padding: 6px 0;
+	}
+	.parts p {
+		margin: 10px auto 15px 0;
+	}
+	.parts button {
+		margin-bottom: 18px;
+	}
+}
+@media (min-width: 801px) {
+	.parts:not(:has(details[open])) {
+		padding-bottom: 24px;
 	}
 }

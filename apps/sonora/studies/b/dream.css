@@ -32,7 +32,8 @@ header {
 	text-shadow: 0 1px 6px #302962a3;
 }
 header.filled {
-	background: #202140;
+	/* Avoid opaque occlusion bands over the WebGL canvas during the zoom. */
+	background: #202140fa;
 }
 header > div,
 #index {
@@ -44,8 +45,10 @@ header > div {
 	gap: 36px;
 }
 .join {
-	border-bottom: 1px solid;
-	padding: 5px 0;
+	background: #ffe9cd;
+	color: var(--ink);
+	text-shadow: none;
+	padding: 8px 16px;
 }
 .logo {
 	position: absolute;
@@ -82,8 +85,9 @@ nav button {
 	padding: 6px 0;
 }
 .flight {
-	height: 155svh;
-	min-height: 950px;
+	position: relative;
+	height: 220svh;
+	min-height: 1342px;
 }
 main {
 	overflow: visible;
@@ -95,7 +99,7 @@ main {
 	top: 0;
 	isolation: isolate;
 	overflow: hidden;
-	background: #4357a0;
+	background: #201e2f;
 }
 .sky,
 #theatre {
@@ -108,13 +112,85 @@ main {
 	filter: brightness(0.9) saturate(0.86);
 }
 #theatre {
-	z-index: -1;
-	pointer-events: none;
-}
-#theatre canvas {
+	max-width: none;
+	margin: 0;
 	width: 100%;
 	height: 100%;
-	filter: drop-shadow(0 2px 2px #25145118);
+	aspect-ratio: auto;
+	pointer-events: none;
+	z-index: 0;
+}
+#theatre .mesh {
+	filter: none;
+}
+#theatre .hits {
+	pointer-events: none;
+}
+#theatre[inert] .hits {
+	visibility: hidden;
+}
+#theatre .hits button {
+	pointer-events: auto;
+	touch-action: none;
+	min-width: 0;
+	padding: 0 0 max(9px, 1.55vh);
+	align-items: end;
+}
+#theatre .hits span {
+	background: none;
+	color: #352337;
+	font: 600 clamp(13px, 1.08vw, 18px) var(--body);
+	padding: 2px;
+}
+#theatre .black span {
+	color: #fff6de;
+}
+#theatre .hits .cue:after {
+	content: "";
+	width: 16px;
+	height: 23px;
+	position: absolute;
+	bottom: 29%;
+	background: #9a471b;
+	clip-path: polygon(
+		50% 0,
+		60% 37%,
+		100% 50%,
+		60% 58%,
+		50% 100%,
+		40% 58%,
+		0 50%,
+		40% 37%
+	);
+}
+#theatre .hits .cue span {
+	color: #963211;
+}
+#theatre .hits .lit {
+	box-shadow: none;
+}
+#theatre .hits button:hover span {
+	color: #a44520;
+}
+#theatre .hits .black:hover span {
+	color: #ffcf64;
+}
+#theatre.lite {
+	background: var(--ink);
+}
+#theatre.lite:before {
+	content: "♫";
+	font: 150px var(--title);
+	position: absolute;
+	inset: 40% 0;
+	text-align: center;
+}
+.ready #theatre.lite:before {
+	display: none;
+}
+#theatre.lite .hits {
+	top: 21%;
+	height: 47%;
 }
 h1,
 h2,
@@ -124,10 +200,11 @@ h2,
 	text-align: center;
 }
 h1 {
+	z-index: 1;
 	position: absolute;
-	top: 15%;
+	height: 27%;
 	width: 100%;
-	font-size: min(7.65vw, 12vh);
+	font-size: min(6.6vw, 10.4vh);
 	text-shadow: 0 3px 24px #3a398343;
 }
 #hear {
@@ -151,9 +228,7 @@ h1 {
 	font-size: 16px;
 	font-weight: 650;
 }
-.lower > a:first-child {
-	border-bottom: 1px solid;
-}
+
 .descend {
 	position: absolute;
 	left: 50%;
@@ -163,53 +238,178 @@ h1 {
 .descend span {
 	margin-left: 7px;
 }
-#play {
+#play,
+#lesson {
+	position: absolute;
+	inset: auto 0 0;
+	height: max(610px, 100svh);
+	pointer-events: none;
+}
+.lesson {
+	opacity: 0;
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+	--night: #191932;
 	text-align: center;
-	position: relative;
-	padding: 65px 7vw 8vw;
-	background: #222447;
+	color: #fff4df;
 }
-section small {
-	font-size: 13px;
-	color: #ffcfa8;
-	margin: 0 0 24px;
+.piece {
+	position: absolute;
+	top: 0;
+	height: 26%;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	padding-top: 76px;
+	background: #201e2ffd;
+	left: 0;
+	right: 0;
+	pointer-events: none;
+	text-shadow: 0 1px 8px #14132d;
 }
-#play h2 {
-	font-size: clamp(55px, 6vw, 100px);
+.engraving svg {
+	width: 132px;
+	margin: auto;
+	stroke: currentColor;
+	fill: none;
+	color: #edbe7a;
 }
-#lesson p {
-	margin: 20px auto 3vw;
-	font-size: 18px;
+.piece h2 {
+	font-size: clamp(32px, min(4vw, 6.25vh), 72px);
+	letter-spacing: -0.035em;
+	margin: 0 0 13px;
 }
-[data-stage] {
-	aspect-ratio: 4;
-	max-width: 1110px;
+#instruction {
+	font-size: clamp(15px, 1.26vw, 20px);
+	color: #ffe2bc;
 }
-.echo {
-	max-width: 1080px;
-	margin: 22px auto 0;
-	color: #ffd2ac;
+.music {
+	position: absolute;
+	bottom: 0;
+	left: 0;
+	right: 0;
+	height: 30%;
+	background: #191932fd;
+	display: grid;
+	align-content: center;
+	gap: 1vh;
+	padding: 0 max(5vw, (100vw - 980px) / 2);
 }
-.echo button {
-	min-height: 44px;
+.measure {
+	display: grid;
+	align-items: center;
+	grid-template-columns: 1fr auto 1fr;
+	font-size: clamp(14px, 1.1vw, 19px);
 }
-.echo output {
-	font: italic 600 30px / 1 var(--title);
+.measure button:first-child {
+	text-align: left;
+	justify-self: start;
+}
+.measure button:last-child {
+	text-align: right;
+	justify-self: end;
+}
+.measure button {
+	pointer-events: auto;
+	min-height: 42px;
+	padding: 0 3px;
+}
+.measure button[aria-pressed="true"] {
+	color: #ffca78;
+}
+.measure output,
+#verse {
+	color: #ffdcad;
+	font: italic 600 clamp(21px, 1.95vw, 32px) / 1 var(--title);
 	min-height: 0;
 }
+#staff {
+	display: flex;
+	position: relative;
+	width: 100%;
+	height: 134px;
+	align-items: end;
+}
+.stave {
+	position: absolute;
+	inset: 24px 0 auto;
+	height: 33px;
+	background: repeating-linear-gradient(#91819c 0 1px, transparent 1px 8px);
+	border-inline: 1px solid #91819c;
+}
+.stave:after {
+	content: "";
+	position: absolute;
+	left: 50%;
+	height: 100%;
+	border-left: 1px solid #91819c;
+}
+.tone {
+	flex: 1;
+	display: grid;
+	justify-items: center;
+	gap: 2px;
+	color: #fff6ed;
+}
+.tone:last-child {
+	flex: 2;
+}
+.tone svg {
+	width: 30px;
+	position: absolute;
+	top: calc(18px - 4px * var(--rise));
+	stroke: currentColor;
+	stroke-width: 1.5px;
+}
+.tone span {
+	font: 600 24px / 1 var(--title);
+}
+.tone b {
+	font-size: 14px;
+	font-weight: 500;
+}
+.tone.now {
+	color: #ffcb77;
+}
+.tone.now:after {
+	content: "";
+	position: absolute;
+	bottom: 0;
+	height: 54px;
+	width: 42px;
+	border: 1px solid;
+	border-radius: 50% 50% 48% 48%;
+	transform: rotate(20deg);
+}
+.tone.past {
+	color: #cbb2bf;
+}
+.tone.past svg {
+	opacity: 0.6;
+}
+#staff.silent .tone {
+	visibility: hidden;
+}
+#staff.silent::after {
+	content: "The space between two notes is yours.";
+	position: absolute;
+	inset: auto 0 0;
+	font: italic 600 24px var(--title);
+}
 #approach {
-	padding: 10vw 7vw;
+	padding: clamp(52px, 6vw, 102px) 7vw;
 	position: relative;
 	isolation: isolate;
 }
 #approach p {
-	font-size: clamp(41px, 5.3vw, 110px);
-	max-width: 20ch;
+	font-size: clamp(32px, 3.9vw, 70px);
+	max-width: 32ch;
 	margin: auto;
 }
 #approach p + p {
 	color: #ffc694;
-	margin-top: 18px;
+	margin-top: 5px;
 }
 #approach div:last-child,
 footer > p,
@@ -239,7 +439,7 @@ footer > p,
 	text-align: center;
 	background: #f9e0d4;
 	color: var(--ink);
-	padding: 7vw 5vw;
+	padding: 72px 5vw 54px;
 	border-radius: 50% 50% 0 0 / 7vw 7vw 0 0;
 }
 #programmes small {
@@ -249,32 +449,35 @@ footer > p,
 	display: flex;
 	justify-content: center;
 	gap: 6vw;
-	margin: 50px auto 26px;
-	font: 600 clamp(30px, 4vw, 58px) var(--title);
+	margin: 26px auto 16px;
+	font: 600 clamp(25px, 2.6vw, 41px) var(--title);
 }
 .choices button[aria-pressed="true"] {
 	font-style: italic;
-	text-decoration: underline;
-	text-underline-offset: 0.16em;
-	text-decoration-thickness: 1px;
+	color: #90371d;
+}
+.choices button[aria-pressed="true"]:before {
+	content: "✦";
+	font: 18px serif;
+	margin-right: 7px;
 }
 .programme h3 {
 	font-size: 16px;
 }
 .programme p {
 	margin: 15px auto;
-	min-height: 5em;
 }
 .programme button,
 footer > button {
 	font-weight: 650;
-	padding: 12px 0;
-	border-bottom: 1px solid;
+	background: var(--ink);
+	color: var(--paper);
+	padding: 13px 24px;
 }
 footer {
 	background: url("./sky.webp") center 90% / cover;
 	color: #171937;
-	padding: 8vw 6vw 28px;
+	padding: 62px 6vw 28px;
 	text-align: center;
 	background-blend-mode: screen;
 	background-color: #ffead47a;
@@ -284,7 +487,7 @@ footer > button {
 	color: #fff0e1;
 	border: 0;
 	padding: 18px 25px;
-	margin: 28px auto 8vw;
+	margin: 22px auto 58px;
 }
 @media (max-width: 800px) {
 	header {
@@ -309,7 +512,7 @@ footer > button {
 		display: none;
 	}
 	h1 {
-		font-size: min(14vw, 9vh);
+		font-size: min(12vw, 8vh);
 		max-width: 10ch;
 		left: 50%;
 		translate: -50%;
@@ -331,24 +534,6 @@ footer > button {
 	.lower > span {
 		display: none;
 	}
-	#play {
-		padding: 65px 5vw 60px;
-	}
-	#lesson p {
-		font-size: 16px;
-		margin: 22px auto 32px;
-		max-width: 32ch;
-	}
-	[data-stage] {
-		aspect-ratio: 1.9;
-	}
-	.echo {
-		font-size: 13px;
-		gap: 10px;
-	}
-	.echo output {
-		font-size: 23px;
-	}
 	#approach,
 	#programmes,
 	footer {
@@ -361,7 +546,6 @@ footer > button {
 		top: 9%;
 	}
 	.programme p {
-		min-height: 9em;
 	}
 	.footnote {
 		margin-top: 50px;
@@ -375,8 +559,8 @@ footer > button {
 }
 @media (prefers-reduced-motion: reduce) {
 	.flight {
-		height: 100svh;
-		min-height: 610px;
+		height: 190svh;
+		min-height: 1160px;
 	}
 }
 dialog h2 {
@@ -392,5 +576,153 @@ dialog [aria-label="Close"] {
 @media (max-width: 480px) {
 	dialog h2 {
 		font-size: 38px;
+	}
+}
+#programmes h2,
+footer h2 {
+	font-size: clamp(37px, 4.3vw, 70px);
+}
+#programmes small {
+	font-size: 13px;
+	margin-bottom: 16px;
+}
+@media (max-width: 800px) {
+	.piece h2 {
+		font-size: clamp(25px, 7vw, 40px);
+	}
+	.piece {
+		height: 30%;
+		padding-top: 68px;
+	}
+	.music {
+		padding: 0 4vw;
+	}
+	.measure {
+		font-size: 13px;
+		grid-template-columns: auto 1fr auto;
+	}
+	.measure output,
+	#verse {
+		font-size: 18px;
+	}
+	.measure button {
+		padding: 0;
+	}
+	#theatre .hits span {
+		font-size: 13px;
+	}
+	#instruction {
+		font-size: 14px;
+	}
+	#staff.silent::after {
+		font-size: 19px;
+	}
+}
+@media (max-width: 370px) {
+	#verse {
+		font-size: 16px;
+	}
+	.measure {
+		font-size: 12px;
+	}
+}
+@media (max-height: 730px) {
+	.engraving {
+		display: none;
+	}
+	.piece {
+		top: 15%;
+	}
+	.music {
+		gap: 0;
+	}
+	#staff {
+		margin-top: -10px;
+		height: 122px;
+	}
+	.measure button {
+		min-height: 34px;
+	}
+}
+.entrance {
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+}
+.entrance a,
+.entrance button {
+	pointer-events: auto;
+}
+.ready .sky {
+	visibility: hidden;
+}
+.music {
+	pointer-events: auto;
+}
+#theatre .hits span {
+	text-shadow: 0 1px 3px #fff2;
+}
+#theatre .black span {
+	text-shadow: 0 1px 4px #000;
+}
+.ready #theatre {
+	background: #201e2f;
+}
+.measure button:hover {
+	opacity: 1;
+	color: #ffd292;
+}
+.engraving svg {
+	margin-bottom: 6px;
+}
+#theatre .hits .lit span {
+	color: #26162b;
+}
+#theatre .hits .black.lit span {
+	color: #fff;
+}
+#instruction {
+	text-shadow: none;
+}
+#staff .tone.now svg {
+	filter: drop-shadow(0 0 4px #ffca7360);
+}
+#staff .tone.now:after {
+	height: 52px;
+	bottom: -3px;
+}
+@media (min-width: 801px) {
+	.piece h2 {
+		margin-bottom: 8px;
+	}
+}
+@media (max-height: 660px) {
+	.piece h2 {
+		font-size: 27px;
+		margin-bottom: 5px;
+	}
+	.music {
+		height: 31%;
+	}
+	#instruction {
+		font-size: 14px;
+	}
+}
+@media (prefers-reduced-motion: no-preference) {
+	.listening .tone.now:after {
+		animation: markBeat 0.6s ease-out both;
+	}
+	.listening .tone.now:last-child:after {
+		animation-iteration-count: 2;
+	}
+	@keyframes markBeat {
+		from {
+			transform: rotate(15deg) scale(0.82);
+			background: #ffd29244;
+		}
+		to {
+			transform: rotate(20deg) scale(1);
+			background: transparent;
+		}
 	}
 }
