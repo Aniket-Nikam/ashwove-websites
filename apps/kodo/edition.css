@@ -1,0 +1,412 @@
+/* Cover, inspection spreads and the work order share one print grid. */
+#press {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    90deg,
+    transparent 0 8.3vw,
+    #e8d8c810 8.3vw calc(8.3vw + 1px)
+  );
+  mask-image: linear-gradient(transparent, #000 27%, #000 66%, transparent);
+}
+#cover:before {
+  content: "";
+  width: min(47vw, 67vh);
+  aspect-ratio: 1;
+  position: absolute;
+  left: 50%;
+  top: 48%;
+  border-radius: 50%;
+  transform: translate(-50%, -50%) scale(var(--reveal, 0));
+  background:
+    radial-gradient(#180e0780 0.7px, transparent 1px) 0 0/4px 4px,
+    #ed4a1c;
+  mask-image: linear-gradient(black 55%, transparent 99%);
+}
+h1 {
+  top: 14.5%;
+  font-size: min(31vw, 35vh);
+  transform: scaleX(1.51) translateY(calc((1 - var(--reveal, 0)) * 30%));
+  text-shadow: 0 1px #cbc5af;
+}
+#folio {
+  position: absolute;
+  right: var(--edge);
+  top: 28%;
+  text-align: right;
+  line-height: 1.8;
+  letter-spacing: 0.13em;
+  font-size: 11px;
+  border-top: 3px solid var(--accent);
+  padding-top: 8px;
+}
+#rail {
+  display: flex;
+  flex: 1;
+}
+#rail button {
+  display: grid;
+  gap: 4px;
+  text-align: left;
+  padding: 5px 1.05vw 5px 0.65vw;
+  border-left: 1px solid #9998;
+  flex: 1;
+  font-size: clamp(10px, 0.82vw, 13px);
+}
+#rail small {
+  opacity: 0.76;
+  font-size: 10px;
+}
+#rail [aria-current="true"],
+#rail button:hover {
+  background: var(--accent);
+  color: #101112;
+}
+#edition {
+  display: none;
+}
+footer {
+  gap: 0.55vw;
+}
+footer > button {
+  font-size: clamp(11px, 0.95vw, 14px);
+  padding: 10px;
+}
+#dots button {
+  background: #101112de;
+  border: 1px solid #fff;
+  color: white;
+  box-shadow: 0 0 0 4px #1116;
+}
+#dots button:is(:hover, :focus-visible):after {
+  content: attr(data-system);
+  position: absolute;
+  background: var(--accent);
+  color: #111;
+  bottom: 130%;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 7px;
+}
+#fig {
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  font-size: 23px;
+  border-top: 2px solid currentColor;
+  padding: 9px 0 6px;
+}
+#number {
+  font-weight: bold;
+  margin-bottom: 12px;
+}
+#copy h2 {
+  transform-origin: left;
+  letter-spacing: -0.02em;
+}
+#copy p {
+  line-height: 1.42;
+}
+#adjust {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 350px;
+  margin: 14px 0;
+  text-transform: uppercase;
+  font-size: 11px;
+}
+#dial {
+  accent-color: var(--accent);
+  cursor: ew-resize;
+  flex: 1;
+  padding: 0;
+  min-width: 60px;
+  border: 0;
+  height: 30px;
+}
+#service {
+  font-weight: bold;
+  letter-spacing: 0.07em;
+}
+#copy {
+  width: 31%;
+  max-height: 73vh;
+  overflow: auto;
+  padding-right: 1vw;
+}
+#tags span {
+  background: var(--ink);
+  border-left: 4px solid var(--accent);
+  letter-spacing: 0.04em;
+}
+.plate #tags span {
+  background: #171716;
+  color: var(--ink);
+}
+[data-page="4"] #tags span:nth-child(2) {
+  margin-top: 18vh;
+}
+#shop {
+  background: #e8e2d1;
+  color: #191817;
+}
+#shop small {
+  border-top: 3px solid #151516;
+  padding-top: 12px;
+}
+#shop h2 {
+  font-size: min(9.2vw, 15vh);
+}
+#shop img {
+  object-position: 50% 68%;
+}
+#shop > div {
+  padding: 3vw;
+}
+[data-page="12"] main {
+  background:
+    radial-gradient(#17171730 0.6px, transparent 1px) 0 0/4px 4px,
+    #d4441d;
+}
+[data-page="12"] main:after {
+  background: linear-gradient(
+    #19141199,
+    transparent 18%,
+    transparent 77%,
+    #17100bc9
+  );
+}
+form {
+  border-top: 6px solid #171717;
+  box-shadow: 0 12px 40px #31150733;
+}
+form h2 {
+  border-bottom: 2px solid;
+  padding-bottom: 1vh;
+}
+#summary {
+  padding: 9px 0;
+  border-top: 1px dashed;
+  font-weight: bold;
+}
+@media (min-width: 761px) {
+  .right #copy {
+    left: auto;
+    right: var(--edge);
+  }
+  .right main:before {
+    transform: scaleX(-1);
+  }
+  #copy h2 {
+    font-size: min(5.92vw, 10.2vh);
+  }
+  [data-page="5"] #copy h2,
+  [data-page="7"] #copy h2 {
+    font-size: min(5.1vw, 9vh);
+  }
+  #copy p {
+    max-width: 34ch;
+  }
+}
+@media (max-width: 1120px) {
+  #rail {
+    display: none;
+  }
+  footer {
+    justify-content: flex-end;
+  }
+  #edition {
+    display: flex;
+  }
+}
+@media (max-width: 760px) {
+  #edition,
+  #folio {
+    display: none;
+  }
+  footer {
+    justify-content: space-between;
+  }
+  footer > button {
+    padding: 2px;
+    font-size: 10px;
+  }
+  #copy {
+    width: 93%;
+    max-height: 38%;
+    padding-right: 0;
+  }
+  #copy h2 {
+    font-size: min(11.3vw, 5vh);
+  }
+  #copy p {
+    font-size: 14px;
+    margin: 7px 0;
+  }
+  #adjust {
+    margin: 0;
+  }
+  #fig {
+    float: right;
+    font-size: 14px;
+    border: 0;
+    padding: 0;
+  }
+  #number {
+    margin-bottom: 6px;
+  }
+  #cover:before {
+    width: 85vw;
+    top: 41%;
+  }
+  h1 {
+    font-size: 35vw;
+    top: 19%;
+    transform: scaleX(1.33);
+  }
+  #shop > div {
+    padding: 5vw;
+  }
+  #tags span {
+    font-size: 9px;
+    padding: 4px;
+  }
+  .plate #tags span {
+    font-size: 8px;
+  }
+}
+@media (max-width: 360px) {
+  footer > button {
+    font-size: 9px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #shop img {
+    animation: bench 1.5s ease-out;
+  }
+  @keyframes bench {
+    from {
+      object-position: 50% 37%;
+    }
+  }
+}
+#drawing {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: #ff642f;
+  stroke-width: 1.15px;
+  pointer-events: none;
+}
+#drawing .dotted {
+  stroke-dasharray: 4 4;
+}
+#drawing .axis {
+  stroke-width: 1.6px;
+}
+#copy {
+  scrollbar-width: thin;
+}
+#adjust span {
+  white-space: nowrap;
+}
+[data-page="12"] #press:before {
+  content: "KŌDO";
+  position: absolute;
+  top: 15%;
+  left: 4%;
+  font: 18vw/1 Anton;
+  letter-spacing: -0.03em;
+  color: #f3ead7;
+}
+[data-page="12"] #press {
+  mask-image: none;
+}
+[data-page="12"] #press:after {
+  content: "製作記録    /    YOUR BUILD";
+  position: absolute;
+  left: 4%;
+  bottom: 18%;
+  letter-spacing: 0.16em;
+}
+@media (max-width: 760px) {
+  [data-page="12"] #press {
+    display: none;
+  }
+}
+@media (min-width: 761px) and (max-width: 1120px) {
+  #copy {
+    width: 34%;
+  }
+  #copy p {
+    font-size: 15px;
+  }
+  #fig {
+    font-size: 17px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #press:before {
+    animation: ink 0.65s ease-out both;
+  }
+  @keyframes ink {
+    from {
+      transform: translateY(10vh);
+      opacity: 0;
+    }
+  }
+  #dots button {
+    transition: background-color 0.2s;
+  }
+  #rail button {
+    transition:
+      color 0.25s,
+      background-color 0.25s;
+  }
+}
+@media (min-width: 761px) {
+  #stage {
+    isolation: isolate;
+  }
+  #tags {
+    position: absolute;
+    inset: 0;
+  }
+  #tags span {
+    box-shadow: 0 1px 2px #14121020;
+  }
+  [data-page="5"] main:before {
+    background: linear-gradient(
+      90deg,
+      #101112 0%,
+      #101112fa 24%,
+      transparent 43%
+    );
+  }
+  [data-page="12"] #press:before {
+    font-size: min(18vw, 29vh);
+  }
+}
+@media (max-width: 760px) {
+  #adjust {
+    gap: 6px;
+  }
+  #dial {
+    height: 38px;
+    margin: 0;
+  }
+  #copy {
+    bottom: 13%;
+  }
+  #copy #service {
+    min-height: 36px;
+  }
+}
+@media (max-width: 360px) {
+  #copy #service {
+    font-size: 10px;
+  }
+}

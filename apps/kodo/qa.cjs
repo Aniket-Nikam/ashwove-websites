@@ -48,11 +48,36 @@ const { chromium } = require("playwright"),
     for (let i = 1; i <= 12; i++) {
       if (i === 1) await p.click('[aria-label="Heart"]');
       else await p.click("#next");
-      if (i === 9) {
+      if ([1, 4, 5, 9].includes(i)) {
         await p.waitForTimeout(470);
-        await snap("transition");
+        await snap(i === 9 ? "transition" : "move-" + i);
       }
       await wait(i);
+      if ([1, 4, 5, 9].includes(i)) {
+        const d = p.locator("#dial");
+        if (!process.env.FILM || [4, 9].includes(i)) {
+          if (process.env.FILM) await p.waitForTimeout(680);
+          await d.focus();
+          if (process.env.FILM) {
+            for (let n = 0; n < 10; n++) {
+              await p.keyboard.press("PageDown");
+              await p.waitForTimeout(42);
+            }
+          }
+          await p.keyboard.press("Home");
+          await p.waitForTimeout(160);
+          assert.strictEqual(await d.inputValue(), "0");
+          if (i === 4 || i === 9) await snap("closed-" + i);
+          for (let n = 1; n <= 10; n++) {
+            await p.keyboard.press("PageUp");
+            if (process.env.FILM) await p.waitForTimeout(55);
+          }
+          await p.keyboard.press("End");
+          await p.waitForTimeout(250);
+          assert.strictEqual(await d.inputValue(), "100");
+          await d.blur();
+        }
+      }
       if (i === 10) {
         for (let tone of [
           "Midnight Graphite",
@@ -64,9 +89,10 @@ const { chromium } = require("playwright"),
         }
         await p.waitForTimeout(500);
       }
-      if (process.env.FILM) await p.waitForTimeout(i === 9 ? 2600 : 1150);
+      if (process.env.FILM)
+        await p.waitForTimeout(i === 1 || i === 5 ? 1850 : 1050);
       await snap("s" + i);
-      console.log(i);
+      console.log(i, await p.evaluate(() => Math.round(performance.now())));
     }
     console.log(
       "stats",
@@ -141,6 +167,8 @@ const { chromium } = require("playwright"),
     await check.mouse.down();
     await check.mouse.move(600, 350, { steps: 6 });
     await check.mouse.up();
+    await check.mouse.click(640, 350);
+    await check.waitForFunction(() => document.body.dataset.page !== "0");
     await check.click("#contents");
     await check.click('#menu [data-go="4"]');
     await check.click("#service");
@@ -163,7 +191,7 @@ const { chromium } = require("playwright"),
       await wait(0);
       await snap(width);
       console.log(width);
-      for (let i of [4, 9, 10, 11, 12]) {
+      for (let i of [1, 4, 5, 9, 10, 11, 12]) {
         await p.tap("#contents");
         await p.tap('#menu [data-go="' + i + '"]');
         await wait(i);

@@ -1,3 +1,5 @@
+import { drafting } from "./drafting";
+import { section, drive, livery } from "./mechanics";
 import * as T from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { HDRLoader } from "three/addons/loaders/HDRLoader.js";
@@ -72,7 +74,7 @@ export async function start({ C, F, dots, motion, get, dismiss, failed, go }) {
     if (o.isMesh) {
       let m = o.material;
       if (m.name === "SoftBlack" || m.name === "Glossy_Black") {
-        m.color.set(0x474849);
+        m.color.set(0x373b40);
         m.map = null;
         m.metalness = 0.67;
         m.roughness = 0.37;
@@ -92,9 +94,29 @@ export async function start({ C, F, dots, motion, get, dismiss, failed, go }) {
     part(k).traverse((o) => {
       if (o.isMesh) {
         o.material = o.material.clone();
-        o.material.color.set(0x999997);
+        o.material.color.set(0x888783);
       }
     });
+  const moveEngine = section(scene, bike);
+  await livery(part("paint"), paint);
+  const turn = drive(
+    scene,
+    part("rear"),
+    parts.sprocket,
+    parts.small,
+    parts.oxide,
+    parts.copper,
+  );
+  const disc = new T.Group();
+  hub.add(disc);
+  for (const o of [parts.rotor, parts.carrier, parts.studs]) disc.attach(o);
+  const drawPlate = drafting(document.querySelector("#stage"));
+  const dial = document.querySelector("#dial");
+  dial.oninput = () => wake();
+  let phase = 0,
+    travel = 0,
+    phaseStart = 0,
+    travelStart = 0;
   const lensZ = part("lens").position.z,
     ringZ = part("ring").position.z;
   const tags = document.querySelector("#tags"),
@@ -116,7 +138,7 @@ export async function start({ C, F, dots, motion, get, dismiss, failed, go }) {
       hub,
       parts.rotor,
       parts.sprocket,
-      parts.links,
+      parts.clampGroup,
       parts.bulb,
     ])[0];
     if (!hit) return;
@@ -187,6 +209,7 @@ export async function start({ C, F, dots, motion, get, dismiss, failed, go }) {
     if (previous && !skip) ignitionTime += Math.min(70, now - previous);
     if (timing.length < 10 && previous && now - previous < 170)
       timing.push(now - previous);
+    const dt = Math.max(0, Math.min(65, now - previous)) / 1000;
     previous = now;
     if (
       timing.length === 10 &&
@@ -236,8 +259,26 @@ export async function start({ C, F, dots, motion, get, dismiss, failed, go }) {
             : -0.023,
       phone ? (inspect ? -0.146 : i === 0 ? 0.035 : 0) : 0,
     ];
+    if (!phone && [2, 5, 7].includes(i)) dest[8] = -0.184;
+    if (i === 5 && !phone && cam.aspect < 1.3) {
+      dest[5] *= 1.32;
+      dest[8] = -0.2;
+    }
+    if (i === 12 && !phone) {
+      dest[5] *= Math.max(1.38, 1.98 / cam.aspect);
+      dest[8] = -0.254;
+    }
+    dest.push(i === 1 ? 1 : 0, i === 4 ? 1 : 0);
+    if (i === 4) dest[11] = current === 4 ? dial.value / 100 : 1;
+    if (i === 9) dest[6] = current === 9 ? dial.value / 100 : 1;
     if (current !== i || dirty) {
-      from = pose || dest;
+      from = pose ? pose.slice() : dest;
+      if (pose) from[3] += drag;
+      if (current !== i) {
+        phaseStart = phase;
+        travelStart = travel;
+        dial.value = [4, 9].includes(i) ? 100 : 0;
+      }
       begin = now;
       drag = 0;
       if (current === i || current === -1) begin -= 2000;
@@ -246,15 +287,22 @@ export async function start({ C, F, dots, motion, get, dismiss, failed, go }) {
       tags.replaceChildren();
       for (const s of i === 9
         ? ["01 Shell", "02 Bulb", "03 Mirror", "04 Ring", "05 Seal", "06 Lens"]
-        : label
-          ? [label]
-          : []) {
+        : i === 4
+          ? ["Caliper", "Disc", "Pad"]
+          : label
+            ? [label]
+            : []) {
         let el = document.createElement("span");
         el.textContent = s;
         tags.append(el);
       }
     }
-    let t = reduced() ? 1 : clamp((now - begin) / 1150),
+    let t = reduced()
+        ? 1
+        : clamp(
+            (now - begin) /
+              ([1, 4, 9].includes(i) ? 1650 : [5, 7].includes(i) ? 1480 : 1040),
+          ),
       u = ease(t);
     let ignition = skip || reduced() ? 1 : clamp(ignitionTime / 2850);
     if (ignition === 1 && !skip) dismiss();
@@ -267,7 +315,52 @@ export async function start({ C, F, dots, motion, get, dismiss, failed, go }) {
           u,
     );
     let [x, y, z, yaw, pitch, r, split, breath, dx, dy] = pose;
-    hub.rotation.x = i === 4 ? Math.PI * 2 * (1 - u) : 0;
+    // Pull back on long transfers before diving into the next assembly.
+    const arc = Math.sin(Math.PI * u);
+    const separation = Math.hypot(
+      ...dest.slice(0, 3).map((p, k) => p - from[k]),
+    );
+    r += arc * separation * 1.07;
+    pitch += arc * separation * 0.22;
+    const sweepTime = ease(clamp((pose[11] - 0.24) / 0.76));
+    const brake = sweepTime;
+    const lift = ease(clamp(brake * 2.7));
+    const lateral = ease(clamp((brake - 0.35) / 0.65));
+    parts.clampGroup.position.set(0.46 * lateral, 0.126 * lift, 0.092 * lift);
+    parts.pads.forEach((p, j) =>
+      p.position.set(
+        0.164 + (j ? 1 : -1) * (0.012 + 0.083 * lateral) + 0.21 * lateral,
+        -0.082 + 0.126 * lift,
+        -0.931 + 0.092 * lift,
+      ),
+    );
+    disc.position.x = 0.21 * lateral;
+    hub.rotation.x = -Math.PI * 2 * ease(clamp(pose[11] * 3.2));
+    const manual = dial.dataset.manual === "yes";
+    if (i === 1) {
+      if (manual) phase = (dial.value * Math.PI) / 50;
+      else if (!reduced() && phase - phaseStart < Math.PI * 4) {
+        phase += dt * 3.2;
+        dial.value = ((phase * 50) / Math.PI) % 100;
+        wake();
+      }
+    }
+    if (i === 5) {
+      if (manual) travel = dial.value * 0.00182 * Math.PI * 2;
+      else if (!reduced() && travel - travelStart < 1.15) {
+        travel += dt * 0.2;
+        dial.value = (travel / (0.00182 * Math.PI * 2)) % 100;
+        wake();
+      }
+    }
+    const pin = moveEngine(ease(clamp((pose[10] - 0.34) / 0.66)), phase);
+    turn(travel);
+    const brakeTags = [
+      [0.192 + 0.46 * lateral, -0.082 + 0.126 * lift, -0.931 + 0.092 * lift],
+      [0.166 + 0.21 * lateral, -0.32, -1.24],
+      parts.pads[1].position.toArray(),
+    ];
+
     let flash = Math.sin(Math.PI * clamp((ignition - 0.12) * 3.5));
     lamp.intensity = 1.3 * flash;
     part("lens").traverse((o) => {
@@ -281,7 +374,7 @@ export async function start({ C, F, dots, motion, get, dismiss, failed, go }) {
     sweep.position.set(0.62, 0.59 - ignition * 0.86, ignition * 3 - 1.7);
     sweep.intensity = 3 * Math.sin(ignition * Math.PI);
     renderer.toneMappingExposure =
-      0.07 + 0.93 * ease(clamp((ignition - 0.16) / 0.79));
+      0.055 + 0.85 * ease(clamp((ignition - 0.16) / 0.79));
     intro.style.background =
       "rgba(8,9,10," + 0.98 * (1 - ease(clamp(ignition * 3.1))) + ")";
     document.querySelector("#cover").style.opacity = clamp(
@@ -338,24 +431,54 @@ export async function start({ C, F, dots, motion, get, dismiss, failed, go }) {
           o.userData.own = true;
         }
         o.material.emissive.setRGB(
-          0.23 * breath,
-          0.055 * breath,
+          (0.07 + 0.3 * arc) * breath,
+          (0.014 + 0.06 * arc) * breath,
           0.01 * breath,
         );
       }
     });
-    scene.environmentIntensity = 1.42 + split * 0.6;
+    if ([2, 7, 8, 10].includes(i)) {
+      const passes = clamp((now - begin) / 2150);
+      if (passes < 1 && !reduced()) {
+        sweep.position.set(
+          i === 7 ? -0.1 : 0.43,
+          i === 7 ? 0.88 : i === 2 ? -0.29 : 0.7,
+          i === 7 ? -0.68 : passes * 1.44 - 0.92,
+        );
+        sweep.intensity = (i === 7 ? 0.18 : 0.84) * Math.sin(passes * Math.PI);
+        wake();
+      }
+    }
+    scene.environmentIntensity = 1.02 + split * 0.6;
     key.position.set(3, 4, Math.sin(yaw) * -3);
+    document.documentElement.style.setProperty(
+      "--reveal",
+      ease(clamp((ignition - 0.26) / 0.67)),
+    );
+    drawPlate(cam, i, t, lateral, phase);
     renderer.render(scene, cam);
     if (!skip && ignitionTime === 0) previous = performance.now();
-    if (!i) dots.forEach((el, j) => project(el, C[j + 1][5]));
-    tags.style.opacity = clamp((t - 0.68) * 4);
+    if (!i)
+      dots.forEach((el, j) =>
+        project(el, j === 7 ? [0.14, 0.52, -0.007] : C[j + 1][5]),
+      );
+    tags.style.opacity =
+      clamp((t - 0.68) * 4) *
+      (i === 9
+        ? clamp((split - 0.82) * 6)
+        : i === 4
+          ? clamp((brake - 0.62) * 3)
+          : 1);
     Array.from(tags.children).forEach((el, j) =>
       project(
         el,
         i === 9
           ? [-0.036, 0.527, [-0.74, -0.934, -1.025, -1.216, -1.347, -1.5][j]]
-          : anchor,
+          : i === 1
+            ? pin
+            : i === 4
+              ? brakeTags[j]
+              : anchor,
       ),
     );
     document.body.dataset.ready = "yes";

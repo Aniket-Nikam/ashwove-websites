@@ -14,12 +14,40 @@ let index = -1,
   render = () => {},
   skip = motion.matches || scrollY > 0;
 const num = (i) => String(i).padStart(2, "0");
+const systems = [
+  "",
+  "Engine",
+  "Exhaust",
+  "Forks",
+  "Brakes",
+  "Drive",
+  "Tyres",
+  "Electrics",
+  "Body",
+];
+const rail = $("#rail");
+rail.innerHTML = systems
+  .slice(1)
+  .map(
+    (s, j) =>
+      '<button data-go="' +
+      (j + 1) +
+      '"><small>' +
+      num(j + 1) +
+      "</small>" +
+      s +
+      "</button>",
+  )
+  .join("");
+const dial = $("#dial");
+dial.addEventListener("input", () => (dial.dataset.manual = "yes"));
 const dots = C.slice(1, 9).map(([name], j) => {
   const b = document.createElement("button");
   b.dataset.go = j + 1;
   b.textContent = num(j + 1);
   b.setAttribute("aria-label", name);
-  b.title = name;
+  b.title = systems[j + 1];
+  b.dataset.system = systems[j + 1];
   $("#dots").append(b);
   return b;
 });
@@ -67,7 +95,51 @@ function change(i) {
   if (i > 0) dismiss();
   index = i;
   body.dataset.page = i;
-  body.classList.toggle("plate", i === 9);
+  body.classList.toggle("plate", [4, 7, 9].includes(i));
+  body.classList.toggle("right", [2, 5, 7].includes(i));
+  body.classList.toggle("reading", i >= 1 && i <= 8);
+  for (const b of rail.children)
+    b.setAttribute("aria-current", +b.dataset.go === i);
+  $("#fig").textContent =
+    [
+      "",
+      "燃焼",
+      "排気",
+      "操舵",
+      "制動",
+      "駆動",
+      "接地",
+      "電装",
+      "造形",
+      "分解",
+      "塗装",
+    ][i] || "";
+  $("#adjust").hidden = ![1, 4, 5, 9].includes(i);
+  $("#adjust span").textContent =
+    {
+      1: "Turn crank",
+      4: "Separate brake",
+      5: "Turn rear wheel",
+      9: "Separate lens",
+    }[i] || "";
+  dial.dataset.manual = "no";
+  if (!motion.matches) {
+    for (const el of [$("#copy"), $("#shop"), $("#order")]) {
+      el.getAnimations().forEach((a) => a.cancel());
+      el.animate(
+        [
+          { opacity: 0, clipPath: "inset(0 0 100% 0)" },
+          { opacity: 1, clipPath: "inset(0 0 0 0)" },
+        ],
+        {
+          duration: 520,
+          delay: 120,
+          fill: "backwards",
+          easing: "cubic-bezier(.2,.72,.2,1)",
+        },
+      );
+    }
+  }
   if (i >= 1 && i <= 9) last = i;
   $("#number").textContent =
     num(i) +
@@ -215,3 +287,4 @@ import("./studio")
     console.error(e);
     failed();
   });
+import "./edition.css";

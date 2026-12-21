@@ -13,8 +13,10 @@
         <span>＋　 KŌDO　 /　 IGNITION</span
         ><button id="skip">Skip intro ↗</button>
       </div>
+      <div id="press" aria-hidden="true"></div>
       <div id="cover">
         <h1>KŌDO</h1>
+        <div id="folio">VOL. 01　/　横浜<br />CAFÉ RACER</div>
         <span>機械の解剖　 /　 ANATOMY OF A MACHINE</span>
       </div>
       <div id="stage">
@@ -33,9 +35,14 @@
       </header>
       <nav id="menu" hidden></nav>
       <aside id="copy" aria-live="polite">
+        <div id="fig"></div>
         <div id="number"></div>
         <h2></h2>
         <p></p>
+        <label id="adjust"
+          ><span></span
+          ><input id="dial" type="range" min="0" max="100" step=".1"
+        /></label>
         <div id="options" hidden></div>
         <button id="service">Request service ↗</button>
       </aside>
@@ -107,6 +114,7 @@
         </form>
       </section>
       <footer>
+        <nav id="rail" aria-label="Inspection chapters"></nav>
         <div id="edition">
           <strong>01</strong>
           <div>CAFÉ RACER<br /><small>製作記録　 /　 BUILD SERIES</small></div>

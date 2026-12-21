@@ -127,7 +127,14 @@ export function kit(scene) {
     [-0.055, 0.018],
   ])
     outline.lineTo(x, y);
-  let jaw = add(
+  const clampGroup = new T.Group();
+  scene.add(clampGroup);
+  const addClamp = (...args) => {
+    const part = add(...args);
+    clampGroup.add(part);
+    return part;
+  };
+  let jaw = addClamp(
     new T.ExtrudeGeometry(outline, {
       depth: 0.045,
       bevelSegments: 4,
@@ -141,7 +148,7 @@ export function kit(scene) {
   );
   jaw.rotation.x = 0.61;
   for (let i of [-1, 1])
-    add(
+    addClamp(
       new T.CylinderGeometry(0.021, 0.021, 0.014, 24).rotateZ(Math.PI / 2),
       oxide,
       0.192,
@@ -158,49 +165,78 @@ export function kit(scene) {
     0.014,
     steel,
   );
-  plate(-0.16, -0.26, 0.285, 0.104, 0.035, [[6, 0.074, 0.014]], 0.014, oxide);
-  const chain = [];
-  for (let i = 0; i < 32; i++) {
-    for (let s of [-1, 1])
-      chain.push([
-        0.285 + (i * 0.73) / 32,
-        -0.26 + s * (0.104 + (i * 0.078) / 32),
-        s * 0.106,
-      ]);
-  }
-  for (let [n, z, r, start] of [
-    [25, 1.015, 0.182, 0],
-    [14, 0.285, 0.104, Math.PI],
-  ])
-    for (let i = 0; i < n; i++) {
-      let a = start + (i * Math.PI) / n;
-      chain.push([z + r * Math.sin(a), -0.26 + r * Math.cos(a), -a]);
-    }
-  const links = add(
-    mergeGeometries(
-      chain.map(([z, y, a]) =>
-        new T.BoxGeometry(0.018, 0.021, 0.024)
-          .rotateX(-a)
-          .translate(-0.153, y, z),
-      ),
-    ),
+  const small = plate(
+    -0.16,
+    -0.26,
+    0.285,
+    0.104,
+    0.035,
+    [[6, 0.074, 0.014]],
+    0.014,
     oxide,
-    0,
-    0,
-    0,
   );
-  const pins = add(
-    mergeGeometries(
-      chain.map(([z, y]) =>
-        new T.CylinderGeometry(0.007, 0.007, 0.025, 10)
-          .rotateZ(Math.PI / 2)
-          .translate(-0.153, y, z),
-      ),
-    ),
+  for (const [gear, r, n] of [
+    [sprocket, 0.182, 51],
+    [small, 0.104, 29],
+  ]) {
+    const teeth = [];
+    for (let j = 0; j < n; j++) {
+      let a = (j * Math.PI * 2) / n;
+      teeth.push(
+        new T.BoxGeometry(0.012, 0.014, 0.012)
+          .rotateX(a)
+          .translate(0.007, r * Math.cos(a), r * Math.sin(a)),
+      );
+    }
+    gear.add(new T.Mesh(mergeGeometries(teeth), steel));
+    for (let j = 0; j < 6; j++) {
+      let bolt = new T.Mesh(
+        new T.CylinderGeometry(0.009, 0.009, 0.024, 6).rotateZ(Math.PI / 2),
+        copper,
+      );
+      bolt.position.set(
+        0.006,
+        r * 0.42 * Math.cos((j * Math.PI) / 3),
+        r * 0.42 * Math.sin((j * Math.PI) / 3),
+      );
+      gear.add(bolt);
+    }
+  }
+  const pads = [];
+  for (const side of [-1, 1]) {
+    const pad = add(
+      new T.BoxGeometry(0.009, 0.058, 0.116),
+      copper,
+      0.164 + 0.012 * side,
+      -0.082,
+      -0.931,
+    );
+    for (const gap of [-1, 1]) {
+      const face = new T.Mesh(new T.BoxGeometry(0.007, 0.048, 0.048), oxide);
+      face.position.set(-0.006 * side, 0, 0.026 * gap);
+      pad.add(face);
+      const rivet = new T.Mesh(
+        new T.CylinderGeometry(0.006, 0.006, 0.016, 16).rotateZ(Math.PI / 2),
+        steel,
+      );
+      rivet.position.set(0, 0, 0.042 * gap);
+      pad.add(rivet);
+    }
+    pad.rotation.x = 0.61;
+    pads.push(pad);
+  }
+  return {
+    cup,
+    bulb,
+    seal,
+    rotor,
+    carrier,
+    studs,
+    sprocket,
+    small,
+    clampGroup,
+    pads,
+    oxide,
     copper,
-    0,
-    0,
-    0,
-  );
-  return { cup, bulb, seal, rotor, carrier, studs, sprocket, links, pins };
+  };
 }
