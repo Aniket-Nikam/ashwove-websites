@@ -16,11 +16,15 @@ let css = text('public/style.css').replace(
   (_, path) => 'url(' + asset('public/' + path, 'font/woff2') + ')',
 )
 const art = Object.fromEntries(
-  readdirSync('public/art').map((f) => [
-    f.slice(0, -5),
-    asset('public/art/' + f, 'image/webp'),
-  ]),
+  readdirSync('public/art')
+    .filter((f) => !['bean.webp', 'rings.webp'].includes(f))
+    .map((f) => [f.slice(0, -5), asset('public/art/' + f, 'image/webp')]),
 )
+const dishes = {}
+for (const f of readdirSync('public/models'))
+  dishes[f.slice(0, -3)] = JSON.parse(
+    text('public/models/' + f).split('export default ')[1],
+  )
 const imports = {
   core: asset(three + 'build/three.core.min.js', 'text/javascript'),
   three: moduleURL(
@@ -60,6 +64,6 @@ const page = text('public/index.html')
   .replace(
     '</body>',
     () =>
-      `<script type="text/plain" id="licenses">${licenses}</script><script>const photos=${JSON.stringify(art)};\n${shop}</script><script type="module">${model}</script></body>`,
+      `<script type="text/plain" id="licenses">${licenses}</script><script>window.dishes=${JSON.stringify(dishes)};const photos=${JSON.stringify(art)};\n${shop}</script><script type="module">${model}</script></body>`,
   )
 write('Burger-Theory.html', page)

@@ -2,47 +2,53 @@ const $ = (s) => document.querySelector(s)
 const products = [
   [
     'Double Theory',
-    'Double smash, American cheese, pickles, lettuce and house sauce on sesame brioche.',
+    'Two smashed beef patties, melted cheddar, tomato and crisp greens on toasted brioche.',
     850,
     'double',
     'Burgers',
   ],
   [
     'Golden Bird',
-    'Crispy fried chicken, cabbage slaw and hot honey mayo on brioche.',
+    'Crispy chicken, tomato and hot honey mayo on a flour-dusted bun, served with fries.',
     795,
     'bird',
     'Burgers',
   ],
   [
-    'Green Room',
-    'Black bean patty, avocado, lettuce, red onion and tomato on a sesame bun.',
+    'Bacon Club',
+    'Smoky bacon, beef, cheddar and shredded lettuce, tucked into a sesame bun.',
     775,
-    'bean',
+    'bacon',
     'Burgers',
   ],
   [
-    'Crinkle Fries',
-    'Golden crinkles tossed in sea salt. House sauce on the side.',
+    'Sea Fries',
+    'Thick-cut potatoes fried twice for a crisp shell, finished with flaky sea salt.',
     350,
     'fries',
     'Sides',
   ],
   [
-    'Onion Rings',
-    'Thick-cut sweet onions in a crunchy peppered crumb.',
-    425,
-    'rings',
-    'Sides',
+    'House Board',
+    'Our single cheeseburger with lettuce, house sauce and a generous pile of fries.',
+    1095,
+    'board',
+    'Combos',
   ],
   [
     'Berry Shake',
-    'Strawberries, vanilla ice cream and whipped cream with a cherry on top.',
+    'Vanilla ice cream blended with strawberries, finished with syrup and a fresh berry.',
     525,
     'shake',
     'Drinks',
   ],
-  ['House Cola', 'Ice-cold cola with a slice of lemon.', 275, 'cola', 'Drinks'],
+  [
+    'House Cola',
+    'A tall pour of spiced cola over ice, with a foamy finish.',
+    275,
+    'cola',
+    'Drinks',
+  ],
 ]
 const places = [
   ['Flatiron', 'Broadway & W 23rd St, New York, NY 10010'],
@@ -53,7 +59,7 @@ let qty = products.map(() => 0),
   locationId = 0,
   timer
 try {
-  const stored = JSON.parse(localStorage.burgerTheory)
+  const stored = JSON.parse(localStorage.burgerTheoryV2)
   if (
     stored.length === qty.length &&
     stored.every((v) => Number.isInteger(v) && v >= 0 && v <= 99)
@@ -61,7 +67,7 @@ try {
     qty = stored
 } catch {}
 
-$('.filters').innerHTML = ['All', 'Burgers', 'Sides', 'Drinks']
+$('.filters').innerHTML = ['All', 'Burgers', 'Sides', 'Combos', 'Drinks']
   .map(
     (name, i) =>
       '<button aria-pressed="' + (i === 0) + '">' + name + '</button>',
@@ -110,7 +116,7 @@ const dialog = $('dialog')
 function update() {
   $('#count').textContent = qty.reduce((sum, q) => sum + q, 0)
   try {
-    localStorage.burgerTheory = JSON.stringify(qty)
+    localStorage.burgerTheoryV2 = JSON.stringify(qty)
   } catch {}
 }
 update()
@@ -179,10 +185,10 @@ const slides = [
   ['Double Theory', 'House classic', '#c43219', '#ffcf3b', '#fff5dd'],
   ['In layers', 'Our theory', '#a82a13', '#ffb33c', '#fff2d4'],
   ['Golden Bird', 'Hot honey chicken', '#a42816', '#ffed96', '#ffbc4f'],
-  ['Green Room', 'Plant powered', '#175536', '#d0ec71', '#f4f4cc'],
-  ['Crinkle Fries', 'Salt & sunshine', '#b22814', '#ffb92c', '#fff1cd'],
-  ['Onion Rings', 'Full circle', '#542d79', '#fabb58', '#f1d8fe'],
-  ['Berry Shake', 'Cherry on top', '#932039', '#fff4ce', '#ffbbcf'],
+  ['Bacon Club', 'Smoke & fire', '#175536', '#d0ec71', '#f4f4cc'],
+  ['Sea Fries', 'Salt & sunshine', '#b22814', '#ffb92c', '#fff1cd'],
+  ['House Board', 'The combo', '#542d79', '#fabb58', '#f1d8fe'],
+  ['Berry Shake', 'Berry season', '#932039', '#fff4ce', '#ffbbcf'],
   ['House Cola', 'Ice cold', '#124563', '#79d8ec', '#e7f5ec'],
   ['Find us', 'Two NYC counters', '#b72917', '#ffc94d', '#fff4dc'],
 ]
@@ -202,19 +208,6 @@ for (const [i, article] of Array.from($('#food').children).entries()) {
   show.dataset.scene = i ? i + 1 : 0
   article.append(show)
 }
-const artwork = $('.sparks'),
-  signature = artwork.innerHTML
-const accents = [
-  signature,
-  '',
-  '<path d="M83 141Q12 103 70 54Q61 84 88 85Q121 103 83 141M509 338Q538 326 529 307Q575 346 522 365Z" fill="#ce3013"/><path d="M51 149q-23-10-26-28m80-43q6-14 2-22M538 389l19-12"/>',
-  '<g fill="#255d37"><path d="M104 138Q42 139 40 77Q108 78 104 138L60 96ZM525 331Q574 318 567 378Q513 379 525 331L551 359Z"/><path d="M88 162q-22 16-48-7 17-6 48 7"/></g>',
-  '<path d="M53 184 8 144 46 151 32 104 87 166 51 160ZM500 358 542 355 533 389 578 381 531 411 521 368Z"/>',
-  '<g stroke-width="5" fill="none"><ellipse cx="80" cy="95" rx="54" ry="23" transform="rotate(-36 80 95)"/><ellipse cx="537" cy="364" rx="40" ry="18" transform="rotate(27 537 364)"/></g>',
-  '<path fill="#c82040" d="M102 113C75 58 21 112 103 156 181 81 116 69 102 113M494 315C461 285 435 322 494 350 553 309 507 288 494 315"/>',
-  '<g fill="none" stroke-width="5"><circle cx="121" cy="155" r="27"/><circle cx="85" cy="103" r="12"/><circle cx="144" cy="65" r="7"/><circle cx="467" cy="356" r="23"/><circle cx="505" cy="293" r="13"/></g>',
-  signature,
-]
 let current = -1,
   span,
   queued = false,
@@ -243,7 +236,21 @@ function setSlide(i) {
     [name, tag, ink, field, ground] = slides[i],
     product = products[index]
   heroView.dataset.shot = i
-  artwork.innerHTML = accents[i]
+  heroView.style.setProperty(
+    '--wash',
+    [
+      '#bc2414',
+      '#671d13',
+      '#983206',
+      '#641724',
+      '#7e290f',
+      '#143e36',
+      '#8b1e43',
+      '#12374f',
+      '#b92714',
+    ][i],
+  )
+
   $('canvas').setAttribute(
     'aria-label',
     name +
@@ -260,7 +267,7 @@ function setSlide(i) {
     .join(' <br>')
   $('#recipe').textContent =
     i === 1
-      ? 'A crisp edge needs a soft bun. Rich cheese needs a sharp pickle. Good things come in layers.'
+      ? 'A crisp edge needs a soft bun. Rich cheese needs a bright tomato. Good things come in layers.'
       : i === 8
         ? 'A long day needs a friend across the table stealing your fries. Meet us in Flatiron or Greenwich Village.'
         : product[1]
@@ -347,3 +354,12 @@ $('#next').onclick = () => go(current + 1)
 $('#explode').onclick = () => go(current === 8 ? 9 : current ? 0 : 1)
 measure()
 if (location.hash === '#theory') go(1)
+
+$('#board').innerHTML = products
+  .map(
+    ([name, info, price, art], i) =>
+      `<div><button data-scene="${i ? i + 1 : 0}" aria-label="Explore ${name}"><img loading="lazy" src="art/${art}.webp" alt=""><span>${name}</span></button><b>${money(price)}</b><button data-add="${i}" aria-label="Add ${name}">+</button></div>`,
+  )
+  .join('')
+
+$('#review').onclick = () => $('#open').click()

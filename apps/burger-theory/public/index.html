@@ -19,10 +19,7 @@
 <div class="stage"><div id="shadow"></div>
 <img id="poster" src="art/double.webp" alt="">
 <canvas tabindex="0" aria-label="Rotate the dish using drag or left and right arrows"></canvas>
-<svg class="sparks" viewBox="0 0 600 500" preserveAspectRatio="none" aria-hidden="true">
-<path d="M83 139 36 97 52 89ZM99 121 82 60 96 65ZM66 158 17 151 21 137ZM495 372 557 398 544 412ZM511 354 575 351 567 369Z"/>
-<path d="M60 318q0 28-25 29 25 2 25 29 1-27 25-29-25-1-25-29M471 40q0 24-21 25 21 1 21 25 1-24 21-25-21-1-21-25"/>
-</svg>
+<div class="sparks"></div>
 <div id="price">$8.50</div>
 <div class="legend" hidden></div>
 <div class="hint"><svg viewBox="0 0 42 22"><path d="M14 6C-7 9 1 18 21 18S49 9 28 6M13 1l3 5-5 5"/></svg>Drag to spin</div>
@@ -37,6 +34,7 @@
 <a class="scroll" href="#theory">Scroll to explore <span>↓</span></a></div>
 <div class="meter"></div>
 </section></div>
+<section class="counter"><div><p>BURGER THEORY &nbsp; / &nbsp; NEW YORK CITY</p><h2>Across<br>the table.</h2><p>Fries taste better stolen. A shake tastes better with two straws. Our theory is simple. The best part of a meal is who’s sitting across from you.</p><button class="dark" id="review">Review bag <svg><use href="#bag"/></svg></button></div><div id="board" aria-label="Quick menu"></div></section>
 <section id="locations"><div><h2>Find us</h2><div id="places"></div><p>Every day · 11 am – 10 pm</p>
 <a class="phone" href="tel:+12125550147">(212) 555-0147</a><small>Demo locations and fictional phone number</small></div>
 <div id="map">
@@ -58,5 +56,13 @@
 <g class="pin"><path d="M255 213Q193 161 200 128A56 56 0 1 1 310 128Q310 165 255 213Z" fill="#cf321c" stroke-width="4"/><image href="mark.svg" x="218" y="86" width="74" height="68"/></g>
 </svg>
 <a id="directions" target="_blank" rel="noopener">Open in Google Maps <svg><use href="#arrow"/></svg></a></div></section></main>
-<footer>© Burger Theory NYC <a href="#top">Back to top ↑</a></footer>
+<details><summary>3D artwork &amp; licenses</summary><p>Adapted from Sketchfab via Objaverse. We optimized geometry and textures, adjusted materials and rearranged the layers. Models and their menu renders retain the individual licenses linked below.</p><ul><li><a href="https://sketchfab.com/3d-models/back-yard-burgers-classic-burger-6e13942ff76d4129b06e097cdd060adb">Back Yard Burgers - Classic Burger</a> by Ehsan Abbasi · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC-BY-SA-4.0</a></li>
+<li><a href="https://sketchfab.com/3d-models/crispy-chicken-burger-37007daa91f34701ac6165c553d59200">Crispy Chicken Burger</a> by ARtemis 3D · <a href="https://creativecommons.org/licenses/by/4.0/">CC-BY-4.0</a></li>
+<li><a href="https://sketchfab.com/3d-models/habit-cheeseburger-08aa1eecd4b94ca795c2124035f693d2">Habit Cheeseburger</a> by jtressle · <a href="https://creativecommons.org/licenses/by/4.0/">CC-BY-4.0</a></li>
+<li><a href="https://sketchfab.com/3d-models/oc-chips-reduced-quality-24903f39680a4ed18fff062261ae1a9e">OC Chips (Reduced Quality)</a> by Jimmy Gunawan · <a href="https://creativecommons.org/licenses/by/4.0/">CC-BY-4.0</a></li>
+<li><a href="https://sketchfab.com/3d-models/burger-0d339a3a91304192b4fc8d61ebd48bb1">Burger</a> by Keith Ito · <a href="https://creativecommons.org/licenses/by/4.0/">CC-BY-4.0</a></li>
+<li><a href="https://sketchfab.com/3d-models/milkshake-e20277f803644eb4babe3fe649c85ee8">Milkshake</a> by haifa_123 · <a href="https://creativecommons.org/licenses/by/4.0/">CC-BY-4.0</a></li>
+<li><a href="https://sketchfab.com/3d-models/pepsi-glass-3december2020-day13-36a874c792ca401e851faab0fe747bfa">Pepsi Glass - #3December2020 Day13</a> by LordDiego · <a href="https://creativecommons.org/licenses/by/4.0/">CC-BY-4.0</a></li>
+
+</ul></details><footer>© Burger Theory NYC <a href="#top">Back to top ↑</a></footer>
 <dialog aria-labelledby="title"><div class="row"><h2 id="title">Your bag</h2><button id="close" aria-label="Close bag">×</button></div><div id="contents"></div><p id="status" role="status"></p></dialog><div role="status" id="toast"></div><dialog id="menu" aria-label="Full menu"><div class="row"><h2>Full menu</h2><button id="dismiss" aria-label="Close menu">×</button></div><div class="filters" role="group" aria-label="Category"></div><div id="food"></div></dialog></body></html>

@@ -11,10 +11,10 @@ The server listens only at http://127.0.0.1:8099. Run `node standalone.mjs` to r
 
 ## What to try
 
-- Scroll to orbit the burger and separate its ingredients. Scrolling back reassembles it. Continue past the chicken and bean burgers to the falling fries, tumbling onion rings, shake, cola and miniature diner. Each product can be spun independently by dragging or using the arrow keys. Full menu bypasses the tour. Reduced motion jumps between poses.
+- Scroll to orbit the burger and separate its ingredients. Scrolling back reassembles it. Continue past the chicken and bacon burgers to the fries, combo board, shake, cola and miniature diner. Each product can be spun independently by dragging or using the arrow keys. Full menu bypasses the tour. Reduced motion jumps between poses.
 - Filter the menu, add the double and fries, and check the $12 subtotal. Change quantities and choose a pickup point. Simulation clears the bag. No orders, payments or personal details leave the page.
 - Switch between Flatiron and Greenwich Village. The maps are original schematic illustrations of real intersections, not exact street surveys or actual restaurant addresses. The Maps action searches the selected intersection. The fictional 212-555-0147 number is in NANPA's 555-0100–0199 range.
-- Disable WebGL to see the photographic fallback. The menu and bag require JavaScript. Only the external Google Maps links require connectivity.
+- Disable WebGL to see the pre-rendered fallback. The menu and bag require JavaScript. In the portable build only the external map and attribution links require connectivity.
 
 ## Research and art direction
 
@@ -23,20 +23,33 @@ A visitor wants to know what is under the bun before choosing lunch. The premise
 | Evidence from the Ashwove research archive | Decision | Test |
 |---|---|---|
 | Original comparisons 03 Camsunder and 07 Folio Room | The car cutout sat beside the offer. The books defined the composition. Here the rotating object shares the frame with an illustrated menu board. Opening it reveals its contents. | Can visitors read the brand and see a whole sandwich before interacting, including at 320 px? |
-| Cinematic fieldbook, garage 9.17–10.67 and the AUDIO-F01 pose evaluator referenced in DESIGN-ENGINEERING-INDEX.md | Generate custom geometry and evaluate assembled and separated positions from one reversible progress value. Project ingredient heights through the camera. Retain the menu and bag independently. | Check before, intermediate and open states, keyboard input, interrupted motion, and reduced motion. A fixed video could not support arbitrary viewing angles. |
+| Cinematic fieldbook, garage 9.17–10.67 and the AUDIO-F01 pose evaluator referenced in DESIGN-ENGINEERING-INDEX.md | Rig existing textured meshes and evaluate assembled and separated positions from one reversible progress value. Project ingredient heights through the camera. Retain the menu and bag independently. | Check before, intermediate and open states, keyboard input, interrupted motion, and reduced motion. A fixed video could not support arbitrary viewing angles. |
 | Live studies, Noho detail selection | Keep the current selection while changing supporting views. | Switch categories, reopen bag, select pickup and verify the corresponding map. |
 
-No supplied movie or third-party burger model is bundled. The custom Three.js scene sweeps procedural surfaces for bread, beef, cheese, sauce, pickles and lettuce, with individually placed sesame geometry. The model is stylised and the contact shading approximate. Product images are original AI-generated demonstration artwork, cut to WebP from a double burger and a six-product sheet. The face mark and street diagrams are original SVG. Three.js 0.180.0 uses MIT. Anton, DM Sans and Caveat Brush came from Fontsource under OFL with notices in public/fonts.
+## Models and rights
+
+The seven model files in public/models are adapted from Sketchfab GLBs obtained through [Objaverse](https://huggingface.co/datasets/allenai/objaverse). Each file header and the site credits identify the original author, title, source and license. The adapted meshes and corresponding WebP renders are offered under the same individual licenses. Double Theory uses CC BY-SA 4.0. The other six use CC BY 4.0. Preserve the authors, source links, license links and adaptation notices when sharing. No endorsement is implied.
+
+- [Back Yard Burgers - Classic Burger](https://sketchfab.com/3d-models/back-yard-burgers-classic-burger-6e13942ff76d4129b06e097cdd060adb) by Ehsan Abbasi · [CC-BY-SA-4.0](https://creativecommons.org/licenses/by-sa/4.0/)
+- [Crispy Chicken Burger](https://sketchfab.com/3d-models/crispy-chicken-burger-37007daa91f34701ac6165c553d59200) by ARtemis 3D · [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/)
+- [Habit Cheeseburger](https://sketchfab.com/3d-models/habit-cheeseburger-08aa1eecd4b94ca795c2124035f693d2) by jtressle · [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/)
+- [OC Chips (Reduced Quality)](https://sketchfab.com/3d-models/oc-chips-reduced-quality-24903f39680a4ed18fff062261ae1a9e) by Jimmy Gunawan · [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/)
+- [Burger](https://sketchfab.com/3d-models/burger-0d339a3a91304192b4fc8d61ebd48bb1) by Keith Ito · [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/)
+- [Milkshake](https://sketchfab.com/3d-models/milkshake-e20277f803644eb4babe3fe649c85ee8) by haifa_123 · [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/)
+- [Pepsi Glass - #3December2020 Day13](https://sketchfab.com/3d-models/pepsi-glass-3december2020-day13-36a874c792ca401e851faab0fe747bfa) by LordDiego · [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/)
+
+The Double Theory model has independently transformable meshes. We duplicated the patty and cheese, adjusted the bun and greens, baked edge shading into vertex colors and pivoted each layer around its own center. Single-piece food scans retain their natural surface details but cannot be disassembled. Some undersides and glass edges have capture artifacts. The onion ring scans included too much of the table or wrapper for a clean fly-through. Two rotating product arcs now hand off the frame. The board replaces the rings and the bacon burger replaces the bean burger. The miniature diner is intentionally stylized.
+
+Processing comprised flattening the node transforms with glTF Transform, normalizing positions, simplifying geometry with meshoptimizer, quantizing vertex data and converting textures to WebP. The JS files export base64 data. See unpack() in public/burger.js for the little-endian JSON header length, metadata, aligned vertex streams, triangle indices and texture payloads. Each product loads independently on the server. The portable build embeds all seven. The menu and fallback use matching renders.
+
+The face mark and street diagrams are original SVG. Three.js 0.180.0 uses MIT. Anton, DM Sans and Caveat Brush came from Fontsource under OFL with notices in public/fonts.
 
 ## Review
 
 Headless Chrome with SwiftShader enabled and emulated viewports at 1440×900, 1024×768, 768×844, 390×844 and 320×844. Inspected initial, interrupted, expanded and narrow views. Checked width, projected label bounds, drag pixel change, keyboard and reduced motion, menu filtering, quantities, location queries, simulated checkout and a forced WebGL failure. Server routes for the home page, renderer, geometry helpers and poster returned 200. Physical touch devices, Safari, external Maps results and sustained GPU frame rates remain untested.
 
+## Render verification
 
-## Scroll revision
+The opening shot measured 25,856 triangles across 13 WebGL draws in a 790 × 626 drawing buffer at 1440 × 900. The previous procedural shot measured 37,504 across 10 draws. The textured materials cost more per pixel. The renderer updates on demand and can step down resolution during sustained slow updates. A 97-position forward and reverse pass on the warmed local server stayed in 3D for all samples. This measures availability, not device frame rate.
 
-The garage reference informed the separation of product, copy and navigation. A continuous camera path replaces the original isolated toggle. Document scroll is normalised over eight intervals with short holds around each stop. The ring-to-shake cut uses an approaching torus and the next object at increasing scale. A street counter turns into view before the ordinary HTML location controls. The supplementary photo menu, bag and maps stay usable independently of WebGL.
-
-**Rendering evidence.** Instrumenting WebGL draw calls for the opening burger in Chrome at 1440×900 gave 144,866 triangles across 18 calls before and 37,504 across 10 calls after. The drawing buffer changed from 835×612 to 719×570 at that viewport. Lower segment counts, shared ingredient geometry, merged meshes and cheaper lighting reduce work. The resolution cap can step down once after repeated slow updates. The 161-position forward/reverse test returned to the original chapter with no canvas resizes. Timings for keyboard rotation in headless Chrome varied between trials, so no device-specific FPS gain is claimed.
-
-For regression review, check that scroll positions 0 through 8 give Double Theory, In layers, Golden Bird, Green Room, Crinkle Fries, Onion Rings, Berry Shake, House Cola and Find us in both directions. Use the menu shortcut to add fries and the hero to add a double. Verify $12.00, then $20.50 for one more double. Test the alternate pickup location and disabled WebGL before shipping. Local screenshots are review evidence only.
+Local review images under evidence include live.jpg, during.jpg, detail.jpg, f390-1.jpg, counter320.jpg and end.jpg. Recheck the double and fries at $12.00, then $20.50 with one more double. Confirm that the quick menu adds a $5.25 shake and that switching counters changes the Maps query.
