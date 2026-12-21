@@ -15,3 +15,14 @@ for(const b of bikes){
  for(const suffix of ['','s'])copy(b[1]+suffix+'.webp')
 }
 console.log(bikes.length,'records verified')
+for(const [index,min] of [[1,12],[2,4],[4,3]]){
+ assert(new Set(bikes.map(row=>row[index])).size>=min)
+}
+for(const row of bikes){
+ const [id,img]=row
+ assert(/^[a-z0-9-]+$/.test(id))
+ assert(credits[img][0].startsWith('https://commons.wikimedia.org/wiki/File:'))
+ assert(credits[img][2].startsWith('https://creativecommons.org/'))
+ for(const key of [9,12,13,14])assert(Number.isFinite(row[key])&&row[key]>0,id)
+ for(const key of [17,18,21,22])assert(row[key]>=0&&row[key]<=100,id)
+}

@@ -66,3 +66,31 @@ article,.details{display:flex;flex-direction:column;gap:0}
 body{font-size:15px}header{padding:12px 0;gap:12px}nav{width:100%}.crumb,label,small{font-size:12px}.crumb{letter-spacing:0;padding:15px 0}.intro h1{font-size:10.5vw}.grid{grid-template-columns:1fr}.facts{grid-template-columns:1fr 1fr}.facts div+div{border:0;padding:0}.strip{gap:6px}.strip button{flex-direction:column;gap:5px;font-size:13px}i{width:65px}.row,.duo,form{gap:8px}.row,.duo{font-size:13px;overflow-wrap:anywhere}.sticky select,form>*{padding:10px 5px}.pin{width:32px;height:32px}.duo svg{width:100%}footer{font-size:12px}.intro p{margin:10px 0 20px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 .mount{position:relative;width:100%;height:100%;margin:auto;overflow:hidden}.mount:has(img[src="8.webp"]){width:56.5%}
+.frame{aspect-ratio:1.77}
+.frame .mount:has(img){width:min(100%,calc(var(--ratio) * 56.497%))}
+.frame:has(img[hidden]) .pin{display:none}
+.frame:has(img[hidden]) .mount{display:grid;place-items:center}
+@media(max-width:850px){
+.frame{aspect-ratio:clamp(.9,var(--ratio),1.77);max-height:65vh;container-type:size;width:100%}
+.frame .mount:has(img){width:min(100%,calc(var(--ratio) * 100cqh))}
+.intro p{display:none}.actions{margin-top:12px}
+}
+@media(min-width:851px){.intro h1{font-size:min(5.86vw,103px)}}
+body{container-type:inline-size}
+@container (max-width:290px){
+nav,.actions,.crumb,footer,.strip{flex-wrap:wrap;gap:6px}
+.brand{font-size:20px;flex-wrap:wrap}
+.crumb span{display:none}
+.facts,form,.details .row{grid-template-columns:1fr}
+.intro h1{font-size:19px}
+main,header,footer{overflow-wrap:anywhere}
+}
+.sticky select{font-weight:bold;background:var(--ink);color:white}
+.sticky option{background:white;color:#142f29}
+.sticky option:disabled{color:#717171}
+@media(max-width:350px){.crumb span{display:none}}
+@media(prefers-reduced-motion:no-preference){.zoom img{will-change:transform}}
+@media(max-width:850px){.lens{max-width:100%}}
+@media(min-width:851px){article{grid-template-columns:minmax(0,34%) minmax(0,64%)}}
+@media(max-width:600px){.sticky select{font-size:14px}.strip button{min-height:44px}}
+html{background:#f6f4eb}.grid small{margin-top:10px;font-size:12px}.grid small a{text-decoration:underline}.grid>div{min-width:0}.grid h2{overflow-wrap:normal}.frame:has(img[hidden])+.strip i{display:none}
