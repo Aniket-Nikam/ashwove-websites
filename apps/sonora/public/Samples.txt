@@ -1,0 +1,8 @@
+FluidR3_GM by Frank Wen, MP3 renderings by the MIDI.js Soundfonts project (gleitz and contributors).
+CC BY 3.0 https://creativecommons.org/licenses/by/3.0/
+https://github.com/gleitz/midi-js-soundfonts/tree/gh-pages/FluidR3_GM
+Unmodified MP3 subsets, renamed by bank and MIDI number. Playback resamples at runtime.
+0 acoustic_grand_piano 48–84
+1 acoustic_guitar_steel 40–72
+2 electric_guitar_clean 40–72
+Every fourth semitone. See samples.mjs for exact extraction. No third-party composition.
