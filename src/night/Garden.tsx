@@ -1,3 +1,4 @@
+import { useState } from "react";
 function Flower({ name }: { name: string }) {
 	const src = "/night/" + name;
 	return (
@@ -95,18 +96,109 @@ function Fern({ side }: { side: string }) {
 	);
 }
 const services = [
-	[
-		"Site structure",
-		"See how Little Rill helps parents plan a visit.",
-		"little-rill",
-	],
-	["Visual design", "Try nail colours in Vellum’s salon mirror.", "vellum"],
-	[
-		"Development",
-		"Play a cassette in the Frequency listening room.",
-		"frequency",
-	],
+	{
+		name: "Site structure",
+		project: "Little Rill",
+		id: "little-rill",
+		art: "l/garden-desktop",
+		detail: "l/paper-bird",
+		copy: "Parents can follow a school day through the garden or go straight to planning a visit.",
+	},
+	{
+		name: "Visual design",
+		project: "Vellum",
+		id: "vellum",
+		art: "v/13020889",
+		detail: "v/15491629",
+		copy: "Clients can compare nail colours in the salon mirror before choosing a finish.",
+	},
+	{
+		name: "Development",
+		project: "Frequency",
+		id: "frequency",
+		art: "f/print0",
+		detail: "f/f01",
+		copy: "The cassette reels follow the music, even when a listener skips ahead.",
+	},
 ];
+
+function Services() {
+	const [selected, select] = useState(0);
+	const current = services[selected];
+	return (
+		<section id="roots" className="services" aria-labelledby="serviceTitle">
+			<h2 id="serviceTitle" className="eyebrow">
+				Our redesign services
+			</h2>
+			<fieldset className="disciplines" aria-label="Choose a service">
+				{services.map(({ name, id }, i) => (
+					<button
+						key={id}
+						type="button"
+						aria-pressed={selected === i}
+						aria-controls="serviceExample"
+						onClick={() => select(i)}
+					>
+						<Star points={9 + i * 4} />
+						{name}
+					</button>
+				))}
+			</fieldset>
+			<div id="serviceExample" aria-live="polite" aria-atomic="true">
+				<p>{current.copy}</p>
+				<a href={"#" + current.id}>
+					Explore {current.project}
+					<Star points={16} />
+				</a>
+			</div>
+			<div className="serviceFlower" aria-hidden="true">
+				<svg viewBox="0 0 500 500" className="petalTrace" aria-hidden="true">
+					<defs>
+						<path
+							id="servicePetals"
+							d="M250 62 C314 -37 399 6 395 107 C503 96 532 193 437 250 C532 314 497 402 394 394 C401 495 310 531 250 437 C186 531 97 500 106 394 C3 404 -32 311 63 250 C-32 185 4 98 106 106 C94 -1 191 -28 250 62Z"
+						/>
+						<clipPath id="serviceCut" clipPathUnits="objectBoundingBox">
+							<use href="#servicePetals" transform="scale(.002)" />
+						</clipPath>
+					</defs>
+					<use
+						href="#servicePetals"
+						fill="none"
+						stroke="currentColor"
+						strokeWidth="1.1"
+						transform="rotate(-10 250 250) scale(1.04)"
+						x="-10"
+						y="-10"
+					/>
+					<use
+						href="#servicePetals"
+						fill="none"
+						stroke="currentColor"
+						opacity=".5"
+						transform="rotate(11 250 250)"
+					/>
+				</svg>
+				<div className="petalWindow" key={current.id}>
+					<img
+						loading="lazy"
+						alt=""
+						className={"serviceArt art-" + current.id}
+						src={"/art/" + current.art + ".webp"}
+					/>
+				</div>
+				<img
+					loading="lazy"
+					className={"serviceDetail detail-" + current.id}
+					key={current.detail}
+					src={"/art/" + current.detail + ".webp"}
+					alt=""
+				/>
+			</div>
+		</section>
+	);
+}
+
 export function Garden() {
 	return (
 		<>
@@ -155,53 +247,7 @@ export function Garden() {
 					What we do
 				</a>
 			</section>
-			<section id="roots" className="roots">
-				<div className="rootTitle">
-					<div className="eyebrow">Our redesign services</div>
-					<h2>
-						What we
-						<br />
-						change
-					</h2>
-					<p>
-						We redesign existing websites around what customers come to do. Pick
-						a service to see it at work.
-					</p>
-				</div>
-				<div className="specimens">
-					<svg
-						className="branches"
-						viewBox="0 0 160 300"
-						preserveAspectRatio="none"
-						aria-hidden="true"
-					>
-						{services.map(([label], i) => (
-							<g key={label} data-live="true">
-								<path
-									d={
-										"M2 300 C 74 232 2 " +
-										(45 + i * 90) +
-										" 160 " +
-										(30 + i * 94)
-									}
-								/>
-							</g>
-						))}
-					</svg>
-					{services.map(([name, desc, id], i) => (
-						<a key={id} href={"#" + id}>
-							<Star points={9 + i * 5} />
-							<span>
-								{name}
-								<small>{desc}</small>
-							</span>
-						</a>
-					))}
-				</div>
-				<a className="toWork" href="#work">
-					Explore selected work
-				</a>
-			</section>
+			<Services />
 		</>
 	);
 }

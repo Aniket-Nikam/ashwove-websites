@@ -134,7 +134,7 @@ function App() {
 		const garden = document.querySelector<HTMLElement>(".habitat");
 		const work = document.getElementById("work")!;
 		const bloom = garden?.querySelector<HTMLElement>(".sun");
-		const branches = document.querySelector(".branches");
+		const flower = document.querySelector(".serviceFlower");
 		const tracks = document.querySelectorAll<HTMLElement>(
 			".plate,#studio,#fees,#start,#roots,footer",
 		);
@@ -155,7 +155,7 @@ function App() {
 			// Read geometry together before changing inherited properties or navigation state.
 			const workTop = work.getBoundingClientRect().top;
 			const rootTop = garden ? all[1].getBoundingClientRect().top : 0;
-			const branch = mobile.matches ? null : branches?.getBoundingClientRect();
+			const target = mobile.matches ? null : flower?.getBoundingClientRect();
 			const bounds = Array.from(tracks, (piece) => ({
 				piece,
 				b: piece.getBoundingClientRect(),
@@ -207,12 +207,12 @@ function App() {
 			}
 			if (garden && !mobile.matches) {
 				const p = depth(rootTop);
-				if (bloom && branch && innerWidth > 740) {
+				if (bloom && target) {
 					const progress = Number(p);
 					const ease = progress * progress * (3 - 2 * progress);
 					const drop = 1 - (1 - progress) ** 3;
-					const destination = branch.bottom - rootTop;
-					const x = (branch.left - innerWidth * 0.81) * ease;
+					const destination = target.top + target.height / 2 - rootTop;
+					const x = (target.left + target.width / 2 - innerWidth * 0.81) * ease;
 					const y = (destination - height * 0.23) * drop + Math.min(0, rootTop);
 					bloom.style.transform =
 						"translate(-50%,-50%) translate(" +
@@ -222,11 +222,9 @@ function App() {
 						"px) rotate(" +
 						-45 * progress +
 						"deg) scale(" +
-						(1 - 0.59 * drop) +
+						(1 - 0.24 * drop) +
 						")";
-					bloom.style.opacity = String(
-						Math.max(0.06, 1 - Math.sin(Math.PI * progress) ** 2 * 0.99),
-					);
+					bloom.style.opacity = String(1 - ease * 0.87);
 				} else if (bloom) {
 					bloom.style.removeProperty("transform");
 					bloom.style.removeProperty("opacity");

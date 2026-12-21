@@ -66,8 +66,48 @@ try {
 				await page.waitForTimeout(350);
 			};
 			await jump("#roots");
+			await page.locator(".serviceArt").evaluate((img) => img.decode());
 			await shot("services");
-			await page.locator(".specimens a").first().focus();
+			const controls = page.locator(".disciplines button");
+			const top = await controls
+				.first()
+				.evaluate((el) => el.getBoundingClientRect().top);
+			for (const [i, project] of [
+				[1, "vellum"],
+				[2, "frequency"],
+				[0, "little-rill"],
+			]) {
+				const button = controls.nth(i);
+				if (width === 390) await button.tap();
+				else {
+					await button.focus();
+					await page.keyboard.press("Space");
+				}
+				await page
+					.locator(".detail-" + project)
+					.evaluate((img) => img.decode());
+				await page.locator(".serviceArt").evaluate((img) => img.decode());
+				if (i === 1) await shot("switch");
+				await page.waitForTimeout(650);
+				assert.equal(await button.getAttribute("aria-pressed"), "true");
+				const link = page.locator("#serviceExample a");
+				assert.equal(await link.getAttribute("href"), "#" + project);
+				await link.hover();
+				assert.equal(
+					await link.evaluate((el) => getComputedStyle(el).textDecorationLine),
+					"none",
+				);
+				assert(
+					Math.abs(
+						(await controls
+							.first()
+							.evaluate((el) => el.getBoundingClientRect().top)) - top,
+					) < 2,
+					"controls shifted at " + width,
+				);
+				await shot("service-" + project);
+			}
+			await page.locator("#serviceExample a").focus();
 			await page.keyboard.press("Enter");
 			await page.waitForURL("**/#little-rill");
 			await page.waitForTimeout(1200);

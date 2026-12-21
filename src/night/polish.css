@@ -290,20 +290,11 @@
 .garden #start .advance button:not(.forward) {
 	min-width: 44px;
 }
-@media (hover: hover) {
-	.garden
-		:is(
-			.brief,
-			.descend,
-			.toWork,
-			.harvest a,
-			.decisions a,
-			.plate .story .choices a
-		):hover {
-		text-decoration: underline;
-		text-decoration-thickness: 1px;
-		text-underline-offset: 0.24em;
-	}
+.garden :is(header, #top, #roots, #work, .harvest) a:hover {
+	text-decoration: none;
+}
+.garden :is(#top, #work, .harvest) a:hover {
+	color: #fff;
 }
 @media (min-width: 741px) {
 	.garden .exhibit:not(.single) .plate.vellum {
@@ -409,35 +400,6 @@
 	}
 }
 
-.specimens a {
-	display: flex;
-	gap: 1.4vw;
-	padding: 2.2svh 0;
-	color: var(--gold);
-	font:
-		clamp(32px, 3.15vw, 70px) / 1 Italiana,
-		serif;
-	letter-spacing: -0.04em;
-}
-.specimens a small {
-	display: block;
-	font:
-		400 clamp(16px, 1.2vw, 22px) / 1.35 "DM Sans Variable",
-		sans-serif;
-	letter-spacing: -0.015em;
-	margin-top: 8px;
-}
-.specimens a .star {
-	flex: none;
-	width: 1.23em;
-}
-.specimens a:hover {
-	text-decoration: none;
-}
-.specimens a:is(:hover, :focus-visible) small {
-	text-decoration: underline;
-	text-underline-offset: 4px;
-}
 .diner {
 	display: grid;
 	grid-template-columns: 1fr 1fr;
@@ -534,23 +496,6 @@
 	.garden main::after {
 		display: none;
 	}
-	.specimens a {
-		gap: 15px;
-		padding: 14px 0;
-		font-size: clamp(29px, 8vw, 40px);
-	}
-	.specimens a .star {
-		width: 40px;
-	}
-	.specimens a small {
-		font-size: 15px;
-	}
-	.garden #roots .specimens {
-		padding-left: 0;
-	}
-	.garden #roots .specimens::before {
-		left: 20px;
-	}
 	.diner {
 		grid-template-columns: 1fr;
 		margin: 70px 1vw 40px;
@@ -593,8 +538,191 @@
 	}
 }
 
-@media (min-width: 741px) and (max-width: 1100px) {
-	.garden #roots .rootTitle p {
-		max-width: 32vw;
+.garden #roots.services {
+	display: grid;
+	grid-template-columns: 49% 51%;
+	grid-template-rows: auto auto auto;
+	align-content: center;
+	padding-inline: 8vw 6vw;
+	row-gap: 2vw;
+}
+#serviceTitle {
+	align-self: end;
+	margin: 0;
+	color: #fef6de;
+}
+.disciplines {
+	border: 0;
+	padding: 0;
+	margin: 0;
+	min-width: 0;
+	display: grid;
+	justify-items: start;
+	align-self: center;
+	gap: 0.7vw;
+}
+.disciplines button {
+	font:
+		400 5.45vw / 1.12 Italiana,
+		serif;
+	letter-spacing: -0.071em;
+	gap: 0.28em;
+	color: #bdc9f5;
+}
+.disciplines button .star {
+	width: 0.68em;
+	scale: 0.48;
+	opacity: 0.58;
+}
+.disciplines button:is(:hover, :focus-visible) {
+	color: #fff;
+}
+.disciplines button:is(:hover, :focus-visible) .star {
+	scale: 0.78;
+	opacity: 1;
+}
+.disciplines button[aria-pressed="true"] {
+	color: var(--gold);
+}
+.disciplines button[aria-pressed="true"] .star {
+	scale: 1;
+	opacity: 1;
+}
+#serviceExample {
+	align-self: start;
+	max-width: 34ch;
+	font-size: clamp(18px, 1.48vw, 28px);
+	letter-spacing: -0.025em;
+}
+#serviceExample p {
+	min-height: 4.35em;
+}
+#serviceExample a {
+	color: var(--gold);
+	gap: 0.6em;
+	margin-top: 0.55em;
+}
+#serviceExample a:hover {
+	color: white;
+}
+#serviceExample .star {
+	width: 1.1em;
+}
+.serviceFlower {
+	grid-column: 2;
+	grid-row: 1 / 4;
+	align-self: center;
+	justify-self: center;
+	width: min(44vw, 72svh);
+	aspect-ratio: 1;
+	position: relative;
+}
+.petalTrace {
+	width: 100%;
+	height: 100%;
+	overflow: visible;
+	color: var(--gold);
+	display: block;
+}
+.petalWindow {
+	position: absolute;
+	inset: 0;
+	clip-path: url(#serviceCut);
+	overflow: hidden;
+}
+.serviceArt {
+	width: 100%;
+	height: 100%;
+	position: absolute;
+	inset: 0;
+	object-fit: cover;
+}
+.art-frequency {
+	object-position: center 96%;
+	scale: 1.33;
+}
+.serviceDetail {
+	position: absolute;
+	pointer-events: none;
+}
+.detail-little-rill {
+	width: 36%;
+	right: -6%;
+	top: 1%;
+	rotate: 9deg;
+}
+.detail-vellum {
+	width: 35%;
+	left: 0;
+	bottom: 3%;
+	border-radius: 50%;
+	rotate: 18deg;
+	box-shadow: 0 0 0 2px var(--gold);
+}
+.detail-frequency {
+	width: 72%;
+	bottom: 2%;
+	right: -4%;
+	rotate: -12deg;
+}
+@media (prefers-reduced-motion: no-preference) {
+	.disciplines button {
+		transition: color 0.22s;
+	}
+	.disciplines button .star {
+		transition:
+			scale 0.35s,
+			rotate 0.5s,
+			opacity 0.3s;
+	}
+	.petalWindow {
+		transform-origin: center;
+		animation: openFlower 0.55s cubic-bezier(0.2, 0.7, 0.2, 1);
+	}
+	.serviceDetail {
+		animation: arrive 0.58s cubic-bezier(0.22, 0.72, 0.32, 1);
+	}
+	@keyframes openFlower {
+		from {
+			opacity: 0.28;
+			transform: scale(0.92) rotate(-6deg);
+		}
+	}
+	@keyframes arrive {
+		from {
+			opacity: 0;
+			translate: -18% 16%;
+			transform: rotate(-14deg);
+		}
+	}
+}
+@media (max-width: 740px) {
+	.garden #roots.services {
+		grid-template-columns: 1fr;
+		grid-template-rows: auto auto auto auto;
+		row-gap: 18px;
+		padding: 82px 6vw 18px;
+	}
+	.serviceFlower {
+		grid-column: 1;
+		grid-row: 2;
+		width: min(68vw, 33svh);
+		margin-block: 6px;
+	}
+	.disciplines {
+		gap: 0;
+	}
+	.disciplines button {
+		font-size: clamp(33px, 10.6vw, 53px);
+		min-height: 46px;
+	}
+	#serviceExample {
+		font-size: 17px;
+	}
+	#serviceExample a {
+		margin-top: 0.15em;
+	}
+	#serviceTitle {
+		text-align: center;
 	}
 }
