@@ -2,7 +2,7 @@ const $ = (s) => document.querySelector(s)
 const products = [
   [
     'Double Theory',
-    'Two smashed beef patties, melted cheddar, tomato and crisp greens on a toasted roll.',
+    'Two smashed beef patties, melted cheddar, tomato and crisp greens on a toasted sesame roll.',
     850,
     'double',
     'Burgers',

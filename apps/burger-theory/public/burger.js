@@ -176,11 +176,19 @@ function start() {
       const beef = i === 7 || i === 8,
         bread = i === 6 || i === 0
       if (material.roughnessMap || i >= 10) return
-      material.roughness = beef ? 0.64 : bread ? 0.65 : i === 5 ? 0.42 : 0.5
+      material.roughness = beef
+        ? 0.57
+        : bread
+          ? 0.65
+          : i === 5
+            ? 0.41
+            : i === 9
+              ? 0.58
+              : 0.34
       const strength = soft
         ? 0.16
         : beef
-          ? 1.35
+          ? 0.33
           : bread
             ? 0.46
             : i === 9
@@ -243,8 +251,8 @@ function start() {
         legend.append(b)
       }
     }
-    for (const n of [7, 8]) parts[n].material.color.setRGB(0.39, 0.27, 0.21)
-    parts[9].material.color.setRGB(0.93, 1.42, 0.57)
+    for (const n of [7, 8]) parts[n].material.color.setRGB(0.93, 0.8, 0.7)
+    parts[9].material.color.setRGB(0.75, 0.86, 0.49)
     for (const i of [0, 6]) {
       parts[i].material.color.setRGB(1.07, 0.71, 0.46)
       parts[i].material.normalScale.setScalar(0.85)
@@ -261,12 +269,35 @@ function start() {
         if (i === 6) value = 0.51 + 0.55 * T.MathUtils.smoothstep(y, 0.08, 0.43)
         if (i === 0) value = 1 - 0.55 * T.MathUtils.smoothstep(y, -0.57, -0.35)
         if (i === 7 || i === 8)
-          value *= 0.8 + 0.26 * Math.sin(72 * y + 4 * Math.cos(64 * r))
+          value *= 0.93 + 0.05 * Math.sin(72 * y + 4 * Math.cos(64 * r))
         if (i === 5)
           value *= 0.74 + 0.35 * T.MathUtils.smoothstep(r, 0.65, 0.98)
         shade.fill(value, k * 3, k * 3 + 3)
       }
       // Fade occlusion as neighbouring ingredients lift away from one another.
+      if (i >= 1 && i <= 4) {
+        material.normalScale.setScalar(0.45)
+        material.color.setRGB(0.87, 0.74, 0.61)
+        const addTexture = material.onBeforeCompile
+        material.onBeforeCompile = (shader, gl) => {
+          addTexture(shader, gl)
+          shader.vertexShader =
+            'varying float cut;\n' +
+            shader.vertexShader.replace(
+              '#include <begin_vertex>',
+              '#include <begin_vertex>\ncut=abs(normal.y);',
+            )
+          shader.fragmentShader =
+            'varying float cut;\n' +
+            shader.fragmentShader.replace(
+              '#include <roughnessmap_fragment>',
+              `
+            diffuseColor.rgb=mix(vec3(.63,.014,.006)*(.98+pores*.3),diffuseColor.rgb,smoothstep(.64,.98,cut));
+            #include <roughnessmap_fragment>
+          `,
+            )
+        }
+      }
       const setup = material.onBeforeCompile
       material.customProgramCacheKey = () => 'stack-' + setup.toString()
       material.onBeforeCompile = (shader, gl) => {
@@ -290,8 +321,8 @@ function start() {
         const r = Math.hypot(a.getX(n), a.getZ(n)),
           y = a.getY(n)
         const inset = 1 - T.MathUtils.smoothstep(r, 0.63, 1.01)
-        if (i === 0 || i === 6) cover[n] = 0
-        else if (i >= 10) cover[n] = 0.18 + 0.73 * inset
+        if (i === 0 || i === 6 || i === 12) cover[n] = 0
+        else if (i >= 10) cover[n] = 0.42 + 0.5 * inset
         else if (i === 7 || i === 8)
           cover[n] =
             inset * (0.25 + 0.51 * T.MathUtils.smoothstep(y, -0.28, -0.15))
@@ -302,14 +333,14 @@ function start() {
       material.vertexColors = true
       geometry.setAttribute('color', new T.BufferAttribute(shade, 3))
     })
-    slice([0, 10], -0.57, -0.67, -1.91, 0.94, 'Toasted heel')
-    slice([7, 8], -0.25, -0.43, -1.32, 0.8, 'Beef', 1.4, 1.05)
+    slice([0, 10], -0.57, -0.65, -1.91, 0.82, 'Toasted heel', 0, 0.994)
+    slice([7], -0.25, -0.43, -1.32, 0.8, 'Beef', 1.4, 1.05)
     slice([5], -0.18, -0.35, -0.89, 0.84, 'Cheddar', 1.06, 1.06)
-    slice([7, 8], -0.25, -0.19, -0.36, 0.8, 'Beef', 0, 1.07)
+    slice([8], -0.25, -0.19, -0.36, 0.8, 'Beef', 0, 1.07)
     slice([5], -0.18, -0.105, 0.08, 0.95, 'Cheddar', 0, 1.08)
-    slice([1, 2, 3, 4], 0, 0.08, 0.59, 1.14, 'Tomato', 0, 1.13)
-    slice([9], -0.03, 0.163, 1.13, 0.72, 'Greens', 0, 1.07)
-    slice([6, 11], 0.43, 0.578, 1.87, 0.81, 'Golden bun', 0.42, 1.055)
+    slice([1, 2, 3, 4], 0, 0.059, 0.59, 0.83, 'Tomato', 0, 1.13)
+    slice([9], -0.03, 0.172, 1.13, 1.06, 'Greens', 0, 1.07)
+    slice([6, 11, 12], 0.43, 0.551, 1.87, 0.81, 'Golden bun', 0.42, 1.055)
   }
   const files = [
     'double',
@@ -546,17 +577,17 @@ function start() {
     for (const [n, g] of layers.entries()) {
       const { y, open } = g.userData
       g.position.y = mix(y, open, apart)
-      g.position.x = 0.12 * apart * sin(n * 2 + p * 4)
-      g.rotation.z = 0.045 * apart * cos(n * 3) + 0.085 * travel * sin(n * 1.9)
+      g.position.x = 0.08 * apart * sin(n * 2 + p * 4)
+      g.rotation.z = 0.034 * apart * cos(n * 3) + 0.053 * travel * sin(n * 1.9)
 
       g.rotation.y = 0.51 * apart * cos(n * 3)
     }
     const angle = blend(angles),
       elevation =
-        blend(tilt) + travel * (i === 0 ? 0.18 : i === 2 ? 0.43 : 0.088)
+        blend(tilt) + travel * (i === 0 ? 0.135 : i === 2 ? 0.43 : 0.088)
     const distance =
       blend(radii) *
-      (1 - (i === 0 ? 0.035 : i === 2 ? 0.13 : 0.06) * travel) *
+      (1 - (i === 0 ? -0.012 : i === 2 ? 0.13 : 0.06) * travel) *
       max(1, (1.19 - 0.38 * apart) / camera.aspect)
     camera.position
       .set(
