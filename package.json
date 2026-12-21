@@ -3,6 +3,7 @@
 	"private": true,
 	"type": "module",
 	"scripts": {
+		"package:vercel": "node hosting/build.mjs",
 		"build": "vite build",
 		"check": "tsc --noEmit",
 		"lint": "biome lint src",

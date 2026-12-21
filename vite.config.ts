@@ -9,13 +9,15 @@ export default defineConfig(({ mode }) => {
 	const site = origins[0];
 	if (mode === "staging" || origins.some(Boolean)) {
 		if (
-			new Set(origins).size !== 4 ||
+			(env.VITE_PROJECT_COPIES === "yes"
+				? ![1, 4].includes(new Set(origins).size)
+				: new Set(origins).size !== 4) ||
 			origins.some(
 				(v) => !v || !v.startsWith("https://") || new URL(v).origin !== v,
 			)
 		)
 			throw Error(
-				"Set four distinct HTTPS origins without trailing slashes. See RELEASE.md.",
+				"Use distinct HTTPS origins or one shared origin for local project copies. See RELEASE.md.",
 			);
 	}
 	return {

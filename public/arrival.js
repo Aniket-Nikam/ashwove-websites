@@ -6,7 +6,7 @@
 		? new URL(document.referrer).origin
 		: settings?.studio;
 	if (!origin) return;
-	const local = location.hostname === "127.0.0.1";
+	const local = location.hostname === "127.0.0.1" && !settings?.home;
 	const trusted = local
 		? [
 				"http://127.0.0.1:4310",
@@ -16,7 +16,14 @@
 				"http://127.0.0.1:5173",
 			]
 		: [settings?.studio];
-	if (!trusted.includes(origin) || (!local && !origin.startsWith("https://")))
+	if (
+		!(
+			settings?.home &&
+			origin === location.origin &&
+			location.hostname === "127.0.0.1"
+		) &&
+		(!trusted.includes(origin) || (!local && !origin.startsWith("https://")))
+	)
 		return;
 	const project = local
 		? {

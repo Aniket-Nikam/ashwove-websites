@@ -162,12 +162,61 @@ export function Exhibition({ study }: { study?: Project }) {
 			{!study && (
 				<div className="catalogue">
 					<h2>Selected work</h2>
-					<span>Three demos · Use fictional details</span>
+					<span>Use fictional details in demos</span>
 				</div>
 			)}
 			{(study ? [study] : projects).map((p) => (
 				<Plate key={p.id} p={p} study={!!study} />
 			))}
+			{!study && import.meta.env.VITE_BURGER === "yes" && (
+				<>
+					<article id="burger-theory" className="diner">
+						<div>
+							<div className="eyebrow">Restaurant · Interactive menu</div>
+							<h3>Burger Theory</h3>
+							<p>
+								Turn a double smash burger, pull apart the layers and build a
+								sample pickup order.
+							</p>
+							<a
+								className="action"
+								href="/projects/burger-theory/"
+								onClick={() =>
+									history.replaceState(
+										{ ...history.state, caseOrigin: scrollY },
+										"",
+									)
+								}
+							>
+								<Star points={12} />
+								Explore website
+							</a>
+						</div>
+						<figure>
+							<img
+								loading="lazy"
+								decoding="async"
+								src="/projects/burger-theory/art/double.webp"
+								alt="Double Theory smash burger"
+							/>
+							<figcaption>
+								Adapted from{" "}
+								<a href="https://sketchfab.com/3d-models/back-yard-burgers-classic-burger-6e13942ff76d4129b06e097cdd060adb">
+									Ehsan Abbasi’s burger
+								</a>{" "}
+								·{" "}
+								<a href="https://creativecommons.org/licenses/by-sa/4.0/">
+									CC BY-SA 4.0
+								</a>
+							</figcaption>
+						</figure>
+					</article>
+					<aside className="nextStudy">
+						<span className="eyebrow">In development</span>
+						<p>Sonora · School of Music</p>
+					</aside>
+				</>
+			)}
 		</section>
 	);
 }

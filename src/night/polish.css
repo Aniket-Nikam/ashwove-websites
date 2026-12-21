@@ -408,3 +408,150 @@
 		margin-block: 12px 0.5rem;
 	}
 }
+
+.specimens a {
+	display: flex;
+	gap: 1.4vw;
+	padding: 2.2svh 0;
+	color: var(--gold);
+	font:
+		clamp(32px, 3.15vw, 70px) / 1 Italiana,
+		serif;
+	letter-spacing: -0.04em;
+}
+.specimens a small {
+	display: block;
+	font:
+		400 clamp(16px, 1.2vw, 22px) / 1.35 "DM Sans Variable",
+		sans-serif;
+	letter-spacing: -0.015em;
+	margin-top: 8px;
+}
+.specimens a .star {
+	flex: none;
+	width: 1.23em;
+}
+.specimens a:hover {
+	text-decoration: none;
+}
+.specimens a:is(:hover, :focus-visible) small {
+	text-decoration: underline;
+	text-underline-offset: 4px;
+}
+.diner {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	align-items: center;
+	gap: 4vw;
+	margin: 6vw 4vw;
+	scroll-margin-top: 90px;
+}
+.diner h3,
+.nextStudy p {
+	font:
+		400 8.8vw / 0.94 Italiana,
+		serif;
+	letter-spacing: -0.075em;
+	margin: 0.25em 0;
+}
+.diner p {
+	max-width: 32ch;
+	font-size: clamp(19px, 1.6vw, 30px);
+}
+.diner .action {
+	color: var(--gold);
+	gap: 12px;
+	margin-top: 1em;
+}
+.diner figure {
+	margin: 0;
+	text-align: center;
+}
+.diner img {
+	width: 100%;
+	max-height: 60svh;
+	object-fit: contain;
+	transform: rotate(-8deg);
+}
+.diner figcaption {
+	font-size: 14px;
+}
+.diner figcaption a {
+	text-decoration: underline;
+}
+.nextStudy {
+	margin: 6vw 4vw 0;
+	color: var(--gold);
+}
+.nextStudy p {
+	font-size: clamp(30px, 4.4vw, 86px);
+	color: #fffaeb;
+}
+@media (max-width: 740px) {
+	.garden .habitat {
+		position: absolute;
+		inset: 0 0 auto;
+		height: 100svh;
+		overflow: visible;
+		opacity: 1;
+	}
+	.garden main::after {
+		display: none;
+	}
+	.specimens a {
+		gap: 15px;
+		padding: 14px 0;
+		font-size: clamp(29px, 8vw, 40px);
+	}
+	.specimens a .star {
+		width: 40px;
+	}
+	.specimens a small {
+		font-size: 15px;
+	}
+	.garden #roots .specimens {
+		padding-left: 0;
+	}
+	.garden #roots .specimens::before {
+		left: 20px;
+	}
+	.diner {
+		grid-template-columns: 1fr;
+		margin: 70px 1vw 40px;
+	}
+	.diner h3 {
+		font-size: 14vw;
+	}
+	.diner img {
+		max-height: 35svh;
+	}
+	.nextStudy {
+		margin-inline: 1vw;
+	}
+}
+@supports (animation-timeline: scroll()) {
+	@media (max-width: 740px) and (prefers-reduced-motion: no-preference) {
+		.garden .bloom {
+			animation: drift linear both;
+			animation-timeline: scroll(root);
+			animation-range: 0 95svh;
+		}
+		.garden .moon {
+			animation-direction: reverse;
+		}
+		@keyframes drift {
+			from {
+				translate: 0 0;
+			}
+			to {
+				translate: 0 3svh;
+			}
+		}
+	}
+}
+
+@media (min-width: 741px) and (max-width: 1100px) {
+	.garden #roots .rootTitle p {
+		max-width: 32vw;
+	}
+}

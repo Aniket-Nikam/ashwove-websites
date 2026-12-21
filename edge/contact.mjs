@@ -50,7 +50,7 @@ export async function endpoint(request, env) {
 	}
 }
 
-async function token(env, send) {
+export async function token(env, send) {
 	const res = await send("https://oauth2.googleapis.com/token", {
 		method: "POST",
 		redirect: "error",
@@ -135,41 +135,7 @@ export async function deliver(sql, env, request, send = fetch) {
 		].length
 	)
 		return response(503);
-	const content = btoa(
-		String.fromCharCode(
-			...new TextEncoder().encode(JSON.stringify(brief, null, 2)),
-		),
-	)
-		.match(/.{1,76}/g)
-		.join("\r\n");
-	const raw = btoa(
-		[
-			"From: " + env.MAILBOX,
-			"To: " + env.MAILBOX,
-			"Subject: Ashwove enquiry " + row.receipt,
-			"MIME-Version: 1.0",
-			"Content-Type: text/plain; charset=UTF-8",
-			"Content-Transfer-Encoding: base64",
-			"",
-			content,
-		].join("\r\n"),
-	)
-		.replaceAll("+", "-")
-		.replaceAll("/", "_")
-		.replace(/=+$/, "");
-	const result = await send(
-		"https://gmail.googleapis.com/gmail/v1/users/me/messages/send",
-		{
-			method: "POST",
-			redirect: "error",
-			signal: AbortSignal.timeout(5000),
-			headers: {
-				Authorization: "Bearer " + access,
-				"Content-Type": "application/json",
-			},
-			body: JSON.stringify({ raw }),
-		},
-	);
+	const result = await sendBrief(brief, row.receipt, env.MAILBOX, access, send);
 	if (!result.ok) {
 		if ([400, 401, 403, 429].includes(result.status))
 			sql.exec(
@@ -186,6 +152,41 @@ export async function deliver(sql, env, request, send = fetch) {
 		row.receipt,
 	);
 	return accepted();
+}
+
+export async function sendBrief(brief, receipt, mailbox, access, send) {
+	const content = btoa(
+		String.fromCharCode(
+			...new TextEncoder().encode(JSON.stringify(brief, null, 2)),
+		),
+	)
+		.match(/.{1,76}/g)
+		.join("\r\n");
+	const raw = btoa(
+		[
+			"From: " + mailbox,
+			"To: " + mailbox,
+			"Subject: Ashwove enquiry " + receipt,
+			"MIME-Version: 1.0",
+			"Content-Type: text/plain; charset=UTF-8",
+			"Content-Transfer-Encoding: base64",
+			"",
+			content,
+		].join("\r\n"),
+	)
+		.replaceAll("+", "-")
+		.replaceAll("/", "_")
+		.replace(/=+$/, "");
+	return send("https://gmail.googleapis.com/gmail/v1/users/me/messages/send", {
+		method: "POST",
+		redirect: "error",
+		signal: AbortSignal.timeout(5000),
+		headers: {
+			Authorization: "Bearer " + access,
+			"Content-Type": "application/json",
+		},
+		body: JSON.stringify({ raw }),
+	});
 }
 
 export function init(sql) {

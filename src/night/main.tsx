@@ -19,7 +19,7 @@ document.body.className = "garden";
 history.scrollRestoration = "manual";
 grain();
 const links = [
-	["roots", "Approach"],
+	["roots", "Services"],
 	["work", "Work"],
 	["studio", "Studio"],
 	["fees", "Pricing"],
@@ -122,7 +122,7 @@ function App() {
 			.querySelector('meta[name="description"]')
 			?.setAttribute("content", study.intro);
 	}, [study]);
-	const [kept, set] = useState<number[]>(() => history.state?.kept ?? [0]);
+	const [kept, set] = useState<number[]>(() => history.state?.kept ?? []);
 	useLayoutEffect(() => {
 		history.replaceState({ ...history.state, kept }, "");
 	}, [kept]);
@@ -147,6 +147,7 @@ function App() {
 			return v * v * (3 - 2 * v);
 		};
 		let raf = 0;
+		let lastSection = "";
 		function draw() {
 			raf = 0;
 			let current = "top";
@@ -154,7 +155,7 @@ function App() {
 			// Read geometry together before changing inherited properties or navigation state.
 			const workTop = work.getBoundingClientRect().top;
 			const rootTop = garden ? all[1].getBoundingClientRect().top : 0;
-			const branch = branches?.getBoundingClientRect();
+			const branch = mobile.matches ? null : branches?.getBoundingClientRect();
 			const bounds = Array.from(tracks, (piece) => ({
 				piece,
 				b: piece.getBoundingClientRect(),
@@ -165,11 +166,13 @@ function App() {
 			const away = scrollY > 85;
 			for (const s of all)
 				if (s.getBoundingClientRect().top < height * 0.4) current = s.id;
-			for (const a of document.querySelectorAll("header a")) {
-				if (a.getAttribute("href") === "#" + current)
-					a.setAttribute("aria-current", "location");
-				else a.removeAttribute("aria-current");
-			}
+			if (current !== lastSection)
+				for (const a of document.querySelectorAll("header a")) {
+					if (a.getAttribute("href") === "#" + current)
+						a.setAttribute("aria-current", "location");
+					else a.removeAttribute("aria-current");
+				}
+			lastSection = current;
 			const depth = (top: number) => {
 				const f = Math.max(0, Math.min(1, 1 - top / height));
 				return String(reduce.matches ? Math.round(f) : f);
@@ -202,7 +205,7 @@ function App() {
 						String(reduce.matches ? 1 : smooth((t - 0.12) / 0.39)),
 					);
 			}
-			if (garden) {
+			if (garden && !mobile.matches) {
 				const p = depth(rootTop);
 				if (bloom && branch && innerWidth > 740) {
 					const progress = Number(p);
@@ -232,6 +235,11 @@ function App() {
 				garden.style.setProperty("--q", q);
 				all[0].style.setProperty("--p", p);
 				garden.hidden = workTop < -height * 0.3;
+			} else if (garden && (garden.hidden || garden.hasAttribute("style"))) {
+				garden.hidden = false;
+				garden.removeAttribute("style");
+				bloom?.removeAttribute("style");
+				all[0].style.removeProperty("--p");
 			}
 			work.style.setProperty("--q", q);
 			document.body.classList.toggle("away", away);
@@ -292,7 +300,7 @@ function App() {
 						</clipPath>
 					</defs>
 				</svg>
-				{!study && <Garden kept={kept} set={set} />}
+				{!study && <Garden />}
 				<Portfolio study={study} />
 				{!study && <Business kept={kept} set={set} />}
 				<Closing study={!!study} kept={study ? [0, 1, 2] : kept} />

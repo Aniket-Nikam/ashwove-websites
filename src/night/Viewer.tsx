@@ -560,7 +560,7 @@ function Portal({ p, done }: { p: Project; done: () => void }) {
 					>
 						Retry
 					</button>{" "}
-					<a href={configuredOrigin || url}>Open directly</a>
+					<a href={url}>Open directly</a>
 				</div>
 			)}
 		</dialog>

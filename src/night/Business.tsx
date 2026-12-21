@@ -475,10 +475,10 @@ export function Business({ kept, set }: Props) {
 							</div>
 							<div className="carry">
 								<span>
-									From Discovery　<em>{keep}</em>
+									What stays　<em>{keep}</em>
 								</span>
 								<details>
-									<summary>Change what stays</summary>
+									<summary>Choose what to keep</summary>
 									{preserve}
 								</details>
 							</div>
@@ -601,11 +601,13 @@ export function Business({ kept, set }: Props) {
 								{import.meta.env.VITE_SITE_ORIGIN &&
 									import.meta.env.VITE_PUBLIC_LAUNCH !== "yes" &&
 									"Private preview. Use fictional details only. "}
-								{import.meta.env.VITE_NETLIFY_FORMS === "yes"
-									? "Netlify stores the brief and screens submissions for spam with Akismet. Netlify sends verified submissions to our Gmail inbox. We remove initial enquiries within 30 days unless needed for active projects or legal obligations. For access or deletion, contact ashwovestudio@gmail.com. "
-									: import.meta.env.VITE_SITE_ORIGIN
-										? "Cloudflare stores the brief for 30 days and processes network details to limit spam. A separate copy goes to Google Mail. Ask us to access or delete your details at ashwovestudio@gmail.com. "
-										: "Local test only. Use fictional details. Records expire after 30 days. "}
+								{import.meta.env.VITE_VERCEL_SITE === "yes"
+									? "Vercel processes your brief for delivery to our Gmail inbox. We use temporary identifiers in Upstash to limit spam and duplicate enquiries. Contact ashwovestudio@gmail.com for access or deletion. "
+									: import.meta.env.VITE_NETLIFY_FORMS === "yes"
+										? "Netlify stores the brief and screens submissions for spam with Akismet. Netlify sends verified submissions to our Gmail inbox. We remove initial enquiries within 30 days unless needed for active projects or legal obligations. For access or deletion, contact ashwovestudio@gmail.com. "
+										: import.meta.env.VITE_SITE_ORIGIN
+											? "Cloudflare stores the brief for 30 days and processes network details to limit spam. A separate copy goes to Google Mail. Ask us to access or delete your details at ashwovestudio@gmail.com. "
+											: "Local test only. Use fictional details. Records expire after 30 days. "}
 								<a
 									download="Ashwove-brief.txt"
 									href={

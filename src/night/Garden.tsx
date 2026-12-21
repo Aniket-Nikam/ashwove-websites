@@ -73,30 +73,41 @@ function Fern({ side }: { side: string }) {
 							stroke="#a0cbff"
 							strokeWidth=".65"
 						/>
-						{sequence(13).map((n) => (
-							<path
-								key={35 + n * 2.5}
-								fill="none"
-								stroke="#99d5ff85"
-								strokeWidth=".5"
-								d={
-									"M0 0 Q" + (35 + n * 2.5) + " " + (-67 + n * 4.7) + " 143 -91"
-								}
-							/>
-						))}
+						<path
+							fill="none"
+							stroke="#99d5ff85"
+							strokeWidth=".5"
+							d={sequence(13)
+								.map(
+									(n) =>
+										"M0 0 Q" +
+										(35 + n * 2.5) +
+										" " +
+										(-67 + n * 4.7) +
+										" 143 -91",
+								)
+								.join(" ")}
+						/>
 					</g>
 				);
 			})}
 		</svg>
 	);
 }
-export function Garden({
-	kept,
-	set,
-}: {
-	kept: number[];
-	set: (v: number[]) => void;
-}) {
+const services = [
+	[
+		"Site structure",
+		"See how Little Rill helps parents plan a visit.",
+		"little-rill",
+	],
+	["Visual design", "Try nail colours in Vellum’s salon mirror.", "vellum"],
+	[
+		"Development",
+		"Play a cassette in the Frequency listening room.",
+		"frequency",
+	],
+];
+export function Garden() {
 	return (
 		<>
 			<div className="habitat" aria-hidden="true">
@@ -141,20 +152,20 @@ export function Garden({
 				</div>
 				<a className="descend" href="#roots">
 					<Star points={12} />
-					Begin at the roots
+					What we do
 				</a>
 			</section>
 			<section id="roots" className="roots">
 				<div className="rootTitle">
-					<div className="eyebrow">Discovery　 /　 Your redesign brief</div>
+					<div className="eyebrow">Our redesign services</div>
 					<h2>
-						What should
+						What we
 						<br />
-						we keep?
+						change
 					</h2>
 					<p>
-						Choose what you’d like to keep. You can change these choices when
-						you contact us.
+						We redesign existing websites around what customers come to do. Pick
+						a service to see it at work.
 					</p>
 				</div>
 				<div className="specimens">
@@ -164,8 +175,8 @@ export function Garden({
 						preserveAspectRatio="none"
 						aria-hidden="true"
 					>
-						{roots.map(([label], i) => (
-							<g key={label} data-live={kept.includes(i)}>
+						{services.map(([label], i) => (
+							<g key={label} data-live="true">
 								<path
 									d={
 										"M2 300 C 74 232 2 " +
@@ -177,24 +188,14 @@ export function Garden({
 							</g>
 						))}
 					</svg>
-					{roots.map(([name, desc], i) => (
-						<button
-							type="button"
-							key={name}
-							aria-pressed={kept.includes(i)}
-							onClick={() => {
-								set(
-									kept.includes(i) ? kept.filter((n) => i !== n) : [...kept, i],
-								);
-							}}
-						>
+					{services.map(([name, desc, id], i) => (
+						<a key={id} href={"#" + id}>
 							<Star points={9 + i * 5} />
 							<span>
 								{name}
 								<small>{desc}</small>
 							</span>
-							<b>{kept.includes(i) ? "✓" : "+"}</b>
-						</button>
+						</a>
 					))}
 				</div>
 				<a className="toWork" href="#work">

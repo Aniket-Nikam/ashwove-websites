@@ -9,7 +9,11 @@ import { join } from "node:path";
 import sharp from "sharp";
 
 // Use only the approved public static artifacts. Never include worker configs or private previews.
-export async function projects(out, source) {
+export async function projects(
+	out,
+	source,
+	origin = "https://ashwove.netlify.app",
+) {
 	if (!/^candidate\/\d+$/.test(source))
 		throw Error("Expected a public portfolio bundle");
 	for (const id of ["frequency", "vellum", "little-rill"]) {
@@ -52,7 +56,10 @@ export async function projects(out, source) {
 				let s = readFileSync(file, "utf8");
 				if (item.name.endsWith(".html")) {
 					s = s
-						.replaceAll(studio, studio + ' data-home="' + base + '"')
+						.replaceAll(
+							studio,
+							'data-studio="' + origin + '" data-home="' + base + '"',
+						)
 						.replace(
 							/(\b(?:href|src|poster|action|data-visit-endpoint)=["'])\/(?!\/)/g,
 							"$1" + base,
