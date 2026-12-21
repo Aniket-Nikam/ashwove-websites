@@ -1,0 +1,15 @@
+Stillstand • Digital sculpture collection
+CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+Ducati Panigale V4 by ROY
+https://sketchfab.com/3d-models/ducati-panigale-v4-47f87e3d70f644289e34cbff91255d0c
+Kawasaki Z250/Z300 by Ulfangz
+https://sketchfab.com/3d-models/kawasaki-z250z300-38173a8b42c04a229f66c1ff60197fc3
+BIKE cofeeraser Honda cb 450 by dqpb1969
+https://sketchfab.com/3d-models/bike-cofeeraser-honda-cb-450-ae347d5f692a4251984a29ce9ff2c0be
+Adapted by Ashwove for web display. Mesh optimization, compression, texture conversion, material studies, orientation and lighting. Artist interpretations, independent of manufacturers. No endorsement implied.
+GLBs via Objaverse (Deitke et al.) https://huggingface.co/datasets/allenai/objaverse
+Database ODC-By 1.0 https://opendatacommons.org/licenses/by/1-0/
+Studio Small 01 by Greg Zaal · Poly Haven · CC0 https://polyhaven.com/a/studio_small_01
+Barlow Condensed · OFL.txt
+Three.js · three.txt
+Meshoptimizer · Copyright (c) 2016-2026 Arseny Kapoulkine · MIT, same terms as three.txt

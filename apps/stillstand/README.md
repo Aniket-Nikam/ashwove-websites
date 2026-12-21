@@ -1,8 +1,16 @@
 # Stillstand
 
-Independent, fixed-photograph motorcycle atlas. Use Node 22 or newer. From apps/stillstand run `npm ci`, `npm test`, `npm run build` and `npm start`. Open http://127.0.0.1:8176/ or append #collection, #gt, #compare/gt/grom or #compare/gt/uk. The server binds only to loopback. Build output in dist is disposable. No tracking, remote media, GPU renderer, audio or account.
+Multi-brand motorcycle showroom and separate photographic atlas. Use Node 22 or newer. From apps/stillstand run `npm ci`, `npm test`, `npm start`. Open http://127.0.0.1:8177/ or append #showroom/kawasaki, #showroom/honda, #collection, #gt or #compare/gt/uk. The server binds only to loopback. Build output in dist is disposable.
 
-## Editorial direction
+## Three machines at rest
+
+What can a parked motorcycle tell you about the way it moves? Select Profile to read the silhouette, then Cockpit to compare where the bars sit relative to the tank. Change manufacturers without losing the selected preset. Rim lighting traces the outline. Studio lighting reveals the construction. Drag, arrow keys and zoom explore beyond the presets. Home restores framing. Each artist model is framed independently. These are visual studies, unsuitable for calibrated fit or measurements.
+
+The opening uses local Three.js, meshopt GLBs and an HDR environment. Only the active model is requested. The photographic catalogue covers different motorcycles and retains its own saved and comparison flows. See [model rights](credits.txt) and [photo rights](SOURCES.md). The Honda and Kawasaki received custom material assignments because their source files provided only one material. These are interpretive finishes. All three files retain source attribution in asset.extras.
+
+The [Guggenheim exhibition](https://www.guggenheim.org/exhibition/the-art-of-the-motorcycle-3) prompted a study of each machine as sculpture. [Little Workshop's Cowboy production](https://www.littleworkshop.fr/projects/cowboy/) informed close inspection and geometry optimisation. The Ashwove fieldbook's Video-64501 frames 249–264 keep a reference point through changes of view. Here gallery.js uses a common target, interruptible camera moves and persistent presets across model swaps. A layout plan would add little to this question, so the transferable element is orientation. Test a half-finished cockpit move followed by a different make. The new model should open at its own controls. No generated poster is shipped.
+
+## Earlier photographic collection
 
 A silhouette-first visitor wants to see how a bike is put together. A shared-link visitor needs the correct market and edition. Both should reach a manufacturer document with the selection intact. A user can also compare or save locally. The editorial owner must refresh a record when its source changes.
 

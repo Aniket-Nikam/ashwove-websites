@@ -104,10 +104,28 @@ function compare(a,b){
 const positions={}
 let restoreSlot
 history.scrollRestoration='manual'
-function route(){
+let cleanGallery
+async function route(){
+ cleanGallery?.()
+ cleanGallery=undefined
  main.querySelectorAll("img").forEach(img=>{if(!img.complete){img.onerror=null;img.removeAttribute("src")}})
- const [id,a,b,...rest]=(location.hash.slice(1)||'gt').split('/')
+ const [id,a,b,...rest]=(location.hash.slice(1)||'showroom').split('/')
  mode=id
+ document.body.classList.toggle('exhibit',id==='showroom')
+ if(id==='showroom'){
+   main.innerHTML='<p role="status">Preparing the showroom…</p>'
+   document.title='Stillstand · 3D Showroom'
+   scrollTo(0,0)
+   const key=location.hash
+   try{
+     const {gallery}=await import('./gallery.js')
+     if(location.hash===key&&!cleanGallery)cleanGallery=gallery(main,a)
+   }catch(error){
+     console.error(error)
+     if(location.hash===key)main.innerHTML='<p>Showroom unavailable. <a href="#collection">Explore the photo collection</a></p>'
+   }
+   return
+ }
  if((id==='collection'||id==='saved')&&a===undefined)collection()
  else if(id==='compare'&&get(a)&&get(b)&&a!==b&&!rest.length)compare(get(a),get(b))
  else if(get(id)&&a===undefined)bike(get(id))
