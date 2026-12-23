@@ -1,22 +1,50 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Afterlight · The model apartment</title><link rel="stylesheet" href="./style.css"></head>
-<body>
-<main>
-<img alt="Cutaway apartment with a window seat and a walnut dining table" id="still" src="./wide0000.webp">
-<canvas aria-label="Three-dimensional apartment. Scroll to inspect the light." hidden></canvas>
-<header><button id="home" aria-label="Afterlight, return to the apartment">Afterlight</button>
-<nav><button id="time">See it at dusk</button><button id="spec">Specifications ↗</button></nav></header>
-<div id="places"><svg width="100%" height="100%" aria-hidden="true"><path/><path/></svg>
-<button id="read">Reading <span>+</span></button><button id="dine">Dining <span>●</span></button></div>
-<button id="enter">Scroll to enter ↓</button>
-<noscript>Afterlight is an illustrative lighting study. Enable JavaScript to explore the apartment.</noscript>
-<dialog aria-labelledby="title"><form method="dialog"><button aria-label="Close">×</button></form>
-<h2 id="title">The pendant</h2><p>Three curved leaves overlap around a concealed light. Compare the glow over a book or a table.</p>
-<fieldset><legend>Placement</legend><button data-r="0">Dining</button><button data-r="1">Reading</button></fieldset>
-<fieldset><legend>Finish</legend><button data-f="0">Brushed brass</button><button data-f="1">Blackened bronze</button></fieldset>
-<fieldset><legend>Light</legend><button data-d="0">Daylight</button><button data-d="1">Dusk</button><button data-d="auto">Follow scroll</button></fieldset>
-<p>Illustrative lighting study</p>
-<button id="inspect">Inspect the fold ↗</button> <button id="mode">Use stills</button>
-<hr><h3>Project brief</h3><output></output><a download="Afterlight.txt">Save brief ↓</a>
-</dialog></main>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Afterlight — Fold 01, a pendant for the table</title>
+<meta name="description" content="Explore Fold 01 from daylight to supper. Open the studio’s reading copy and prepare a lighting brief for your room.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="./style.css">
+</head><body>
+<main id="journey" aria-label="Fold 01 lighting study">
+<div id="stage">
+<img id="poster" src="./reading/0.webp" alt="A cutaway apartment with a bronze pendant above a walnut table and a book on a red chair.">
+<canvas id="room" aria-hidden="true"></canvas><canvas id="ink" aria-hidden="true" hidden></canvas>
+<div id="scrim"></div>
+<header><button id="home" aria-label="Afterlight, return to the apartment">afterlight</button>
+<nav><button id="contents" aria-haspopup="dialog">Index</button><button id="project" aria-haspopup="dialog">Project brief <span>↗</span></button></nav></header>
+<section id="intro">
+<h1>A light for<br>the <em>table.</em></h1>
+<button id="enter">Scroll to enter <span>↓</span></button>
+</section>
+<section id="story" aria-live="polite" aria-atomic="true"><h2></h2><p></p></section>
+<button id="paper" aria-label="Plan a light for your room" hidden></button>
+<section id="fallback" hidden><h2>First, the surface.</h2><p>We design pendant lighting for homes, restaurants and hotels.</p><button id="alternate">Plan a light for your room ↗</button></section>
+<noscript>Afterlight designs pendant lighting for homes and hospitality spaces. Enable JavaScript to visit the apartment and prepare a brief.</noscript>
+</div></main>
+<dialog id="index" aria-labelledby="indexTitle">
+<button class="close" aria-label="Close index">×</button>
+<h2 id="indexTitle">In this room</h2>
+<div id="chapters">
+<button data-to="0">The apartment</button>
+<button data-to="96">Fold 01 in daylight</button>
+<button data-to="136">After supper</button>
+<button data-to="201">Inside the shade</button>
+<button data-to="266">The reading chair</button>
+<button data-to="360">Studio notes</button>
+</div>
+<button id="motion"></button>
+</dialog>
+<dialog id="brief" aria-labelledby="briefTitle">
+<button class="close" aria-label="Close project brief">×</button>
+<form id="briefForm">
+<h2 id="briefTitle">Your lighting brief</h2>
+<p>Where will the light fall?</p>
+<label>Room or setting<input name="space" required maxlength="80" placeholder="Dining room, restaurant, reading nook…" pattern=".*\S.*"></label>
+<label>Surface and size<input name="surface" required maxlength="100" pattern=".*\S.*" placeholder="A walnut table, 180 × 90 cm"></label>
+<label>Ceiling height <small>Optional</small><input name="height" maxlength="40" placeholder="2.8 m"></label>
+<label>What would you like to see more clearly?<textarea name="notes" maxlength="800" rows="2" placeholder="Faces across the table, a book after dinner…"></textarea></label>
+<button type="submit" id="save">Save my brief ↓</button>
+<small id="status" role="status">A text file for your records. Nothing is sent.</small>
+</form></dialog>
 <script type="module" src="./main.js"></script></body></html>

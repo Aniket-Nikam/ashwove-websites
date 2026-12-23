@@ -1,61 +1,63 @@
-@import '@fontsource/dm-sans/latin-900.css';
-@import '@fontsource/dm-sans/latin-600.css';
+@import '@fontsource/dm-sans/latin-500.css';
+@import '@fontsource/dm-sans/latin-700.css';
+@import '@fontsource/bodoni-moda/latin-400.css';
+@import '@fontsource/bodoni-moda/latin-400-italic.css';
+:root{font:500 16px/1.4 'DM Sans',sans-serif;color:#251c17;--g:clamp(22px,4.6vw,112px);--paper:#dcdad8;--wine:#842e19}
 *{box-sizing:border-box}
-body{margin:0;height:560vh;font:600 16px 'DM Sans',sans-serif;--red:#df180e;--ink:#10100f}
-main,canvas,#still,#places,svg{position:fixed;inset:0;width:100%;height:100%;height:100dvh}
-main{isolation:isolate;background:white}
-canvas,#still{z-index:-1;object-fit:contain}
-button,a{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;text-decoration:none;letter-spacing:-.045em}
-button:focus-visible,a:focus-visible{outline:3px solid #ff5924;outline-offset:4px}
-header{position:absolute;inset:0 0 auto;display:flex;justify-content:space-between;align-items:flex-start;padding:1.35vw 2.15vw;pointer-events:none;color:var(--ink);z-index:3}
-header button,#places button{pointer-events:auto}
-#home{font-size:14.3vw;letter-spacing:-.105em;font-weight:900;line-height:.82;transform-origin:top left;margin-left:-.55vw}
-nav{display:grid;justify-items:end;font-size:clamp(17px,1.7vw,29px);gap:3px}
-#time{font-weight:900;font-size:1.28em;letter-spacing:-.07em}
-#places{pointer-events:none;color:var(--red)}
-#places button,#enter{position:absolute;font-weight:900;font-size:clamp(20px,2.3vw,45px);letter-spacing:-.065em;transform:translateY(-50%)}
-#places span{font-size:.72em;vertical-align:.1em}
-#read{left:2.3%;top:50%}#dine{right:2.3%;top:46%}
-path{stroke:currentColor;stroke-width:2;fill:none}
-#enter{left:2.25%;top:25%;font-size:clamp(16px,1.35vw,24px);letter-spacing:-.035em}
-button:hover,a:hover{text-decoration:underline;text-underline-offset:.14em}
-.inside header{color:#fff;text-shadow:0 1px 10px #20120966;background:linear-gradient(#160d08ba,transparent);height:120px}
-.inside nav{font-size:18px} header{transition:background-color .25s}
-.inside nav button{text-shadow:inherit}
-dialog{margin:0 0 0 auto;height:100%;max-height:100%;width:min(100%,465px);max-width:none;padding:32px;border:0;color:var(--ink)}
-dialog::backdrop{background:#201b1544}
-form{float:right;font-size:34px}
-h2{font-size:42px;letter-spacing:-.075em;margin:0;line-height:1.1}
-p,output{line-height:1.5}
-fieldset{margin:24px 0;border:none;padding:0}
-legend{padding:0;color:#736859;font-size:14px}
-dialog button,a{margin:6px 16px 4px 0}
-dialog button[aria-pressed=true],a{color:#c51308;text-decoration:underline;text-underline-offset:4px}
-hr{border:0;border-bottom:1px solid;margin:24px 0}
-output,a{display:block}
-@media(min-aspect-ratio:17/10){
- #home{font-size:22vh}
- #enter{top:32%}
-}
-@media(max-height:500px) and (orientation:landscape){
- #home{font-size:19vh}
- #enter{top:30%}
- #places button{font-size:20px}
-}
+body{margin:0;background:var(--paper)}
+button,input,textarea{color:inherit;font:inherit}
+button{background:none;border:0;cursor:pointer;min-height:44px;padding:0;text-align:left}
+button:hover{text-decoration:underline;text-underline-offset:.27em}
+:focus-visible{outline:3px solid currentColor;outline-offset:4px}
+[hidden]{display:none!important}
+#journey{height:1050svh}
+#stage{position:fixed;inset:0;isolation:isolate;overflow:hidden;background:var(--paper)}
+canvas,#poster,#scrim{pointer-events:none;width:100%;height:100%;position:absolute;inset:0;object-fit:contain}
+#scrim{background:linear-gradient(180deg,#0f0b0a85,transparent 19%),linear-gradient(0deg,#11090793,transparent 32%);opacity:0}
+header{position:absolute;inset:clamp(15px,3.5vh,52px) var(--g) auto;display:flex;justify-content:space-between;align-items:center;z-index:3}
+#home{font-size:clamp(26px,2.6vw,46px);font-weight:700;letter-spacing:-.085em;line-height:1}
+#home:hover{text-decoration:none}
+nav{display:flex;gap:clamp(20px,3.4vw,60px);font-size:clamp(15px,1.2vw,21px);letter-spacing:-.03em}
+nav span{margin-left:.16em}
+#intro,#story,#fallback{position:absolute;left:var(--g)}
+#intro{top:44%;transform:translateY(-40%)}
+h1,h2{font:400 clamp(55px,min(6.7vw,12vh),155px)/.99 'Bodoni Moda',Georgia,serif;letter-spacing:-.073em;margin:0}
+em{font-weight:400;color:var(--wine)}
+#enter{margin-top:clamp(18px,3vh,52px);font-size:clamp(15px,1.16vw,21px)}
+#enter span{display:inline-block;margin-left:.48em;font-size:1.25em}
+#story{bottom:7vh;opacity:0;max-width:90vw;pointer-events:none}
+#story h2,#fallback h2{font-size:clamp(40px,5vw,94px);font-style:italic;letter-spacing:-.055em}
+#story p,#fallback p{font-size:clamp(16px,1.26vw,23px);max-width:34ch;line-height:1.35;margin:14px 0 0;text-wrap:pretty}
+#story,#stage.dark header{color:#fff9ed;text-shadow:0 1px 8px #10070077}
+#paper{position:absolute;z-index:2;min-height:44px}
+#paper:hover,#paper:focus-visible{outline:1px solid #802311;outline-offset:2px}
+#fallback{top:50%;transform:translateY(-50%);color:#231912;background:#faefda;padding:5vmin;right:var(--g);width:min(88vw,490px);margin:auto}
+#alternate{margin-top:24px;text-decoration:underline;color:var(--wine)}
+dialog{border:none;background:#faf4e8;color:#2d211a;width:min(95vw,560px);padding:clamp(24px,4vw,64px);max-height:94dvh;overscroll-behavior:contain}
+dialog::backdrop{background:#12060599}
+dialog h2{font-size:clamp(38px,4.2vw,62px);margin:16px 0 24px;letter-spacing:-.055em}
+.close{font:400 32px/1 Arial;position:absolute;right:10px;top:8px;text-align:center;width:44px}
+#chapters button{display:block;width:100%;border-top:1px solid #3b170e36;font-size:19px;min-height:54px}
+#motion,#save{margin-top:18px;color:var(--wine);text-decoration:underline;text-underline-offset:6px}
+#save{font-size:21px}
+label{display:block;margin:15px 0;font-size:15px}
+input,textarea{display:block;background:none;width:100%;border:0;border-bottom:1px solid #6d503b;padding:9px 0;font-size:16px;border-radius:0;resize:vertical}
+small{font-size:13px;color:#60473a}
+#status{display:block;margin-top:10px}
+body:has(dialog[open]){overflow:hidden}
+body:has(#brief[open]) #ink{z-index:1}
+#brief{margin:auto 6vw auto auto}
+noscript{position:absolute;bottom:10%;left:5%;max-width:24em}
 @media(max-aspect-ratio:1/1){
-header{padding:24px 5vw;display:block}
-#home{font-size:20vw}
-nav{display:flex;align-items:center;justify-content:space-between;margin-top:18px;font-size:16px}
-#enter{top:min(25%,40vw);left:5%}
-@media(min-aspect-ratio:3/5){
- #home{font-size:13vw}
- header{display:flex;justify-content:space-between;padding:2vw}
- nav{display:grid;margin-top:0}
- #enter{top:16%}
- #read{top:87%}#dine{top:86%}
+ #intro{top:15%;transform:none}
+ h1{font-size:clamp(46px,12vw,90px)}
+ #enter{margin-top:5px}
+ #story{bottom:7svh;max-width:calc(100% - 2 * var(--g))}
+ #story h2{font-size:clamp(40px,10vw,72px)}
+ #story p{margin-top:10px}
+ #brief{margin:auto}
+ header{top:15px}
 }
-#read{top:75%;left:5%}#dine{top:71%;right:5%}
-.inside nav{position:absolute;right:4%;top:5px;display:grid;font-size:14px;gap:10px}
-.inside #home{transform-origin:left 5%}
-dialog{padding:24px}
-}
+@media(max-width:400px){nav{font-size:14px;gap:14px}#home{font-size:24px}#intro{top:14%}}
+@media(max-height:540px){header{top:6px}#story{bottom:5vh}#story h2{font-size:34px}#story p{font-size:14px;margin-top:6px}h1{font-size:44px}}
+@media(prefers-reduced-motion:reduce){#journey{height:720svh}}
